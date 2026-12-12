@@ -133,7 +133,7 @@ export function Guestbook({
   async function refreshEntries(): Promise<void> {
     const response = await fetch('/api/guestbook');
     if (!response.ok) {
-      throw new Error('Failed to refresh guestbook entries.');
+      throw new Error('Your message was posted. Reload the page to see the latest entries.');
     }
     const payload = (await response.json()) as GuestbookResponse;
     setEntries(payload.data?.entries ?? payload.entries ?? []);
@@ -185,12 +185,12 @@ export function Guestbook({
             data-entity-label="Leave a guestbook message"
           >
             <Plus size={18} className="mr-2" />
-            Compose Message
+            Write a message
           </Button>
         </div>
       ) : (
         <div className="relative z-10 space-y-6">
-          <p className="text-center font-mono text-xs text-text-tertiary">Add your voice to the guestbook</p>
+          <p className="text-center font-mono text-xs text-text-tertiary">Guestbook messages are public.</p>
           <Button
             variant="default"
             size="md"
@@ -329,7 +329,7 @@ title={heroTitle}
               Guestbook
             </h2>
             <p className="mt-4 text-base leading-relaxed text-text-secondary md:text-lg">
-              A few words from people who stopped by. Reactions, notes, and quick hellos.
+              Say hello or tell me which project caught your eye.
             </p>
 
             <div className="relative mt-12">

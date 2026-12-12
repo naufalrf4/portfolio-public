@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -23,9 +23,12 @@ interface CardItemProps {
 
 export function ThreeDCard({ children, className, maxTilt = 12, glare = true }: ThreeDCardProps) {
   const reduceMotion = useReducedMotion() ?? false;
-  const isTouch =
-    typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-  const tiltEnabled = !reduceMotion && !isTouch;
+  const [canTilt, setCanTilt] = useState(false);
+  const tiltEnabled = canTilt && !reduceMotion;
+
+  useEffect(() => {
+    setCanTilt(!('ontouchstart' in window || navigator.maxTouchPoints > 0));
+  }, []);
 
   const ref = useRef<HTMLDivElement | null>(null);
   const rx = useMotionValue(0);

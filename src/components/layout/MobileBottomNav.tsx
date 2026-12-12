@@ -1,137 +1,131 @@
-import { cn } from '../../lib/utils';
-import { useState } from 'react';
-import {
-  Home,
-  User,
-  FolderKanban,
-  FileText,
-  Mail,
-  MoreHorizontal,
-  X,
-  ExternalLink,
-} from 'lucide-react';
-import { OTHER_LINKS } from '../../lib/constants';
+import { useEffect, useRef, useState } from 'react';
+import { MoreHorizontal, X, ExternalLink } from 'lucide-react';
+import { NAV_ITEMS, OTHER_LINKS } from '../../lib/constants';
 import { useAstroPathname } from '../../lib/useAstroPathname';
-
-const navItems = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/about', label: 'About', icon: User },
-  { href: '/projects', label: 'Projects', icon: FolderKanban },
-  { href: '/publications', label: 'Publication', icon: FileText },
-  { href: '/contact', label: 'Contact', icon: Mail },
-];
+import { cn } from '../../lib/utils';
 
 interface MobileBottomNavProps {
   currentPath: string;
 }
 
+const itemStyle =
+  'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-1 text-[0.6875rem] leading-tight font-medium [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-teal';
+const activeStyle =
+  'text-text-primary before:absolute before:-top-1.5 before:h-0.5 before:w-6 before:rounded-full before:bg-teal';
+
 export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
   const pathname = useAstroPathname(currentPath);
+  const menu = useRef<HTMLDialogElement>(null);
   const [otherOpen, setOtherOpen] = useState(false);
 
-  const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    return pathname.startsWith(href);
-  };
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
+  const otherActive = OTHER_LINKS.some((link) => !link.external && isActive(link.href));
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const close = () => menu.current?.close();
+    desktop.addEventListener('change', close);
+    document.addEventListener('astro:before-swap', close);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('astro:before-swap', close);
+    };
+  }, []);
 
   return (
-    <>
-      {otherOpen && (
-        <div className="fixed inset-0 z-40 md:hidden" onClick={() => setOtherOpen(false)} data-analytics-button data-entity-type="mobile_nav_overlay" data-entity-id="other-links-overlay" data-entity-label="Close other links overlay">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+    >
+      <div className="mx-auto grid max-w-lg grid-cols-[1fr_1fr_1.05fr_1.4fr_1.05fr_1fr] gap-0.5 rounded-xl border border-line bg-bg-card px-0.5 py-1.5 shadow-lg">
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = isActive(href);
+          return (
+            <a
+              key={href}
+              href={href}
+              className={cn(itemStyle, active ? activeStyle : 'text-text-secondary hover:text-text-primary')}
+              aria-current={active ? 'page' : undefined}
+              aria-label={label}
+              data-entity-type="mobile_nav_link"
+              data-entity-id={href}
+              data-entity-label={label}
+              data-entity-url={href}
+            >
+              <Icon size={20} strokeWidth={active ? 2.5 : 2} className={active ? 'text-teal' : undefined} />
+              {label}
+            </a>
+          );
+        })}
 
-          <div
-            className="absolute bottom-24 right-4 w-56 py-3 rounded-xl border border-line bg-bg-card shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)] animate-in slide-in-from-bottom-4 fade-in duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-4 pb-2 mb-2 border-b border-line">
-              <span className="text-sm font-semibold text-text-primary">Other Links</span>
-              <button
-                onClick={() => setOtherOpen(false)}
-                data-analytics-button
-                data-entity-type="mobile_nav_close"
-                data-entity-id="other-links-menu"
-                data-entity-label="Close other links menu"
-                className="p-1 rounded-lg text-text-secondary hover:text-teal"
-              >
-                <X size={18} />
-              </button>
-            </div>
+        <button
+          type="button"
+          onClick={() => {
+            menu.current?.showModal();
+            setOtherOpen(true);
+          }}
+          data-analytics-button
+          data-entity-type="mobile_nav_other_toggle"
+          data-entity-id="other-links-toggle"
+          data-entity-label={otherOpen ? 'Close other links' : 'Open other links'}
+          className={cn(itemStyle, otherOpen || otherActive ? activeStyle : 'text-text-secondary hover:text-text-primary')}
+          aria-label="Other links"
+          aria-haspopup="dialog"
+          aria-controls="mobile-other-links"
+          aria-expanded={otherOpen}
+        >
+          <MoreHorizontal size={20} className={otherActive ? 'text-teal' : undefined} />
+          Other
+        </button>
+      </div>
 
-            {OTHER_LINKS.map((link) => {
-              const Icon = link.icon;
-              const isExternal = link.external;
-
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                  className="flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:text-teal hover:bg-bg-elevated transition-colors"
-                  onClick={() => setOtherOpen(false)}
-                  data-entity-type={link.external ? 'mobile_nav_external' : 'mobile_nav_internal'}
-                  data-entity-id={link.label}
-                  data-entity-label={link.label}
-                  data-entity-url={link.href}
-                >
-                  <Icon size={20} />
-                  <span className="flex-1">{link.label}</span>
-                  {link.external && <ExternalLink size={14} className="text-text-tertiary" />}
-                </a>
-              );
-            })}
+      <dialog
+        ref={menu}
+        id="mobile-other-links"
+        aria-labelledby="mobile-other-title"
+        onClose={() => setOtherOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="fixed inset-x-2 top-auto bottom-[max(0.5rem,env(safe-area-inset-bottom))] mx-auto max-h-[90dvh] w-auto max-w-lg overflow-y-auto overscroll-contain rounded-xl border border-line bg-bg-card text-text-primary shadow-lg backdrop:bg-[var(--surface-scrim)]"
+      >
+        <div className="p-2">
+          <div className="mb-1 flex items-center justify-between border-b border-line pb-1 pl-3">
+            <span id="mobile-other-title" className="text-sm font-semibold">Other Links</span>
+            <button
+              type="button"
+              aria-label="Close other links"
+              onClick={() => menu.current?.close()}
+              data-analytics-button
+              data-entity-type="mobile_nav_close"
+              data-entity-id="other-links-menu"
+              data-entity-label="Close other links menu"
+              className="grid size-11 place-items-center rounded-lg text-text-secondary hover:bg-bg-elevated focus-visible:outline-2 focus-visible:outline-teal"
+            >
+              <X size={18} />
+            </button>
           </div>
+          {OTHER_LINKS.map(({ href, label, icon: Icon, external }) => (
+            <a
+              key={href}
+              href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+              aria-current={!external && isActive(href) ? 'page' : undefined}
+              className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 text-sm hover:bg-bg-elevated focus-visible:outline-2 focus-visible:outline-teal aria-[current=page]:bg-bg-elevated aria-[current=page]:font-semibold"
+              onClick={() => menu.current?.close()}
+              data-entity-type={external ? 'mobile_nav_external' : 'mobile_nav_internal'}
+              data-entity-id={label}
+              data-entity-label={label}
+              data-entity-url={href}
+            >
+              <Icon size={20} />
+              <span className="flex-1">{label}</span>
+              {external && <ExternalLink size={14} className="text-text-secondary" />}
+            </a>
+          ))}
         </div>
-      )}
-
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden px-4 pb-4 safe-area-pb">
-        <div className="flex items-center justify-around px-1 py-2 rounded-xl border border-line bg-bg-card/95 backdrop-blur-md shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)]">
-          {navItems.map((item) => {
-            const active = isActive(item.href);
-            const Icon = item.icon;
-
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2 py-1.5 rounded-xl transition-all duration-200',
-                  active
-                    ? 'text-teal bg-[var(--teal-soft)]'
-                    : 'text-text-secondary hover:text-teal'
-                )}
-                aria-label={item.label}
-                data-entity-type="mobile_nav_link"
-                data-entity-id={item.href}
-                data-entity-label={item.label}
-                data-entity-url={item.href}
-              >
-                <Icon size={20} strokeWidth={active ? 2.5 : 2} />
-                <span className="text-[10px] mt-0.5 font-medium">{item.label}</span>
-              </a>
-            );
-          })}
-
-          <button
-            onClick={() => setOtherOpen(!otherOpen)}
-            data-analytics-button
-            data-entity-type="mobile_nav_other_toggle"
-            data-entity-id="other-links-toggle"
-            data-entity-label={otherOpen ? 'Close other links' : 'Open other links'}
-            className={cn(
-              'flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2 py-1.5 rounded-xl transition-all duration-200',
-              otherOpen
-                ? 'text-teal bg-[var(--teal-soft)]'
-                : 'text-text-secondary hover:text-teal'
-            )}
-            aria-label="Other links"
-          >
-            <MoreHorizontal size={20} strokeWidth={otherOpen ? 2.5 : 2} />
-            <span className="text-[10px] mt-0.5 font-medium">Other</span>
-          </button>
-        </div>
-      </nav>
-    </>
+      </dialog>
+    </nav>
   );
 }

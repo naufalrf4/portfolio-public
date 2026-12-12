@@ -10,6 +10,7 @@ import ServicesPreview from '../components/home/ServicesPreview.astro';
 import { Meteors } from '../components/ui/Meteors';
 import { getAbout, getProjects, getBlogs, getGuestbookEntries, getAchievements, ApiFetchFailedError } from '../lib/api';
 import { serviceUnavailableResponse } from '../lib/site';
+import { SITE_DESCRIPTION } from '../lib/seo';
 
 let about, projectsData, blogsData, guestbookData, achievementsData;
 try {
@@ -36,11 +37,9 @@ const turnstileSiteKey =
 // people who already know the name search for, and Google's site-name system
 // reads it. Non-branded targeting belongs on the pages that describe the work.
 const title = 'NaufalRF Portfolio';
-const description =
-  'Full-stack and IoT engineer in Depok, Indonesia. Builds custom hardware, cloud systems, and modern web apps, with AI workflows grounded in real data.';
 ---
 
-<PageLayout title={title} description={description}>
+<PageLayout title={title} description={SITE_DESCRIPTION}>
   <Fragment slot="head">
     <meta name="author" content="Naufal Rizqullah Firdaus" />
   </Fragment>

@@ -65,6 +65,7 @@ export function formatMonthYear(value: string | Date): string {
   if (typeof value === 'string') {
     const trimmed = value.trim();
     if (/^\d{4}$/.test(trimmed)) return trimmed;
+    if (/^\d{4}\s*\(ongoing\)$/i.test(trimmed)) return trimmed;
 
     const parsed = new Date(trimmed);
     if (Number.isNaN(parsed.getTime())) return trimmed;

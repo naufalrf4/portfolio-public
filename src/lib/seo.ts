@@ -1,6 +1,9 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
 import { getSiteUrl } from './site';
 
+export const SITE_DESCRIPTION =
+  'Naufal Rizqullah Firdaus builds web applications, IoT devices and AI workflows in Depok, Indonesia. Explore his projects, publications and services.';
+
 /**
  * Canonical `@id` fragments. Schema graphs only resolve into a single entity
  * when every page references the *same* identifier, so these are centralized
@@ -74,15 +77,11 @@ function isoDate(value: string | null | undefined): string | undefined {
 // of being guessed at.
 function isoPartialDate(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
-  const trimmed = value.trim();
-  if (/^\d{4}(-\d{2}){0,2}$/.test(trimmed)) return trimmed;
-
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-
-  return parsed
-    .toLocaleDateString('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Jakarta' })
-    .slice(0, 7);
+  // The CMS also contains "2026 (ongoing)". Date.parse would invent January.
+  const date = value.trim().replace(/^(\d{4})\s*\(ongoing\)$/i, '$1');
+  if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) return undefined;
+  // A round trip catches impossible dates such as February 30.
+  return isoDate(date)?.startsWith(date) ? date : undefined;
 }
 
 export interface BreadcrumbCrumb {

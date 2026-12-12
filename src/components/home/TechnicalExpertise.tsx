@@ -15,7 +15,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Frontend',
     description:
-      'Interfaces built for speed and clarity, with type safety from the first component onward.',
+      'React and Next.js are my usual starting point for web interfaces.',
     technologies: [
       { label: 'Next.js', tone: 'accent' },
       { label: 'React', tone: 'neutral' },
@@ -29,7 +29,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Backend',
     description:
-      'APIs and services that stay predictable under load, in whichever language the job calls for.',
+      'I use Node.js and Express for APIs, Laravel for web apps, and Python for automation.',
     technologies: [
       { label: 'Node.js', tone: 'accent' },
       { label: 'Express.js', tone: 'neutral' },
@@ -42,7 +42,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Database',
     description:
-      'Schemas and query layers designed for the shape of the data, not just the shape of the ORM.',
+      'PostgreSQL is my usual choice for new projects. I also use MySQL with Laravel.',
     technologies: [
       { label: 'PostgreSQL', tone: 'accent' },
       { label: 'MySQL', tone: 'neutral' },
@@ -57,7 +57,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'DevOps & Cloud',
     description:
-      'Deployment, infrastructure, and the daily-driver toolchain that keeps systems running.',
+      'I package apps with Docker and write shell scripts for deployment.',
     technologies: [
       { label: 'Docker', tone: 'accent' },
       { label: 'Bash', tone: 'neutral' },
@@ -70,7 +70,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Agentic AI',
     description:
-      'LLM-driven automation: agent orchestration, retrieval pipelines, and AI-assisted workflows.',
+      'Coding agents help me write software. I use n8n to automate repetitive tasks.',
     technologies: [
       { label: 'Claude Code', tone: 'accent' },
       { label: 'n8n', tone: 'neutral' },
@@ -82,7 +82,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'IoT & Hardware',
     description:
-      'Connected devices and embedded systems bridging physical sensors with real-time software.',
+      'I wire and calibrate sensors, then send readings to a dashboard over MQTT.',
     technologies: [
       { label: 'ESP32', tone: 'accent' },
       { label: 'IoT', tone: 'neutral' },
@@ -93,7 +93,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Testing & Automation',
     description:
-      'Coverage that catches regressions before a user does, across the browser and the backend.',
+      'I use Playwright for end-to-end tests and Selenium to automate browser tasks.',
     technologies: [
       { label: 'Playwright', tone: 'accent' },
       { label: 'Jest', tone: 'neutral' },
@@ -103,7 +103,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Tools & Design',
     description:
-      'The workflow layer around the code: version control, handoff, and quick visual iteration.',
+      'I sketch interfaces in Figma, check APIs in Postman, and track changes in Git.',
     technologies: [
       { label: 'Git', tone: 'accent' },
       { label: 'Postman', tone: 'neutral' },
@@ -115,7 +115,7 @@ const skillGroups: readonly SkillGroup[] = [
   {
     title: 'Systems & Languages',
     description:
-      'Lower-level work for when performance and memory safety actually matter to the outcome.',
+      'I used Rust and Tauri to build a photo booth app that controls a camera and a thermal printer.',
     technologies: [
       { label: 'Rust', tone: 'accent' },
       { label: 'Tauri', tone: 'outline' },
@@ -186,7 +186,7 @@ export function TechnicalExpertise() {
                   Technical Expertise
                 </h2>
                 <p className="max-w-md text-base leading-relaxed text-text-secondary">
-                  I work across software, cloud, IoT, and AI, using one connected stack to bring them together.
+                  For SIMONAIR, I wired the aquarium sensors and built the dashboard researchers use to track water quality.
                 </p>
                 <div className="flex items-baseline gap-3 font-mono text-xs uppercase tracking-widest text-text-tertiary">
                   <span className="text-3xl font-bold text-teal md:text-4xl">
@@ -197,7 +197,7 @@ export function TechnicalExpertise() {
                   <span className="text-3xl font-bold text-text-primary md:text-4xl">
                     <NumberTicker value={cloudIcons.length} />+
                   </span>
-                  <span>stack depth</span>
+                  <span>tools</span>
                 </div>
               </div>
             </BlurFade>

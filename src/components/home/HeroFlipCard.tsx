@@ -1,293 +1,122 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useReducedMotion, AnimatePresence } from 'framer-motion';
-import type { AboutData } from '@/types';
+import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { RotateCw } from 'lucide-react';
+import { ThreeDCard } from '@/components/ui/ThreeDCard';
 import { cn } from '@/lib/utils';
 
 interface HeroFlipCardProps {
-  about: AboutData;
+  fullName: string;
+  roles: string[];
+  location: string | null;
+  avatarUrl: string;
+  onImageError: () => void;
 }
 
-export function HeroFlipCard({ about }: HeroFlipCardProps) {
-  const reduceMotion = useReducedMotion() ?? false;
-  const isTouch =
-    typeof window !== 'undefined' &&
-    ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-  const tiltEnabled = !reduceMotion && !isTouch;
+const whoami = 'whoami';
+const identity = 'cat ~/identity.txt';
+const photo = 'feh ~/photo.jpg';
+const identityStart = whoami.length + 1;
+const photoStart = identityStart + identity.length + 1;
 
-  const [flipped, setFlipped] = useState(false);
+function Prompt({ command, count }: { command: string; count: number }) {
+  return (
+    <div className={cn('text-text-primary', count < 0 && 'invisible')}>
+      <span className="font-semibold text-teal">nopal:~$ </span>
+      {command.slice(0, Math.max(0, count))}
+      {count <= command.length && (
+        <span aria-hidden className="ml-1 inline-block h-[1em] w-[0.56em] bg-teal align-[-0.15em] motion-safe:animate-pulse" />
+      )}
+    </div>
+  );
+}
 
-  const ref = useRef<HTMLDivElement | null>(null);
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const springCfg = { stiffness: 180, damping: 18, mass: 0.6 };
-  const rxs = useSpring(rx, springCfg);
-  const rys = useSpring(ry, springCfg);
-
-  const fullName = about.fullName?.trim() || 'NaufalRF';
-const role = about.roles?.[0] ?? 'System & Automation Engineer';
-
-  function handleMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!tiltEnabled || !ref.current || !flipped) return;
-    const rect = ref.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    ry.set((px - 0.5) * 24);
-    rx.set((0.5 - py) * 24);
-  }
-
-  function handleLeave() {
-    rx.set(0);
-    ry.set(0);
-  }
-
-  function toggleFlip() {
-    setFlipped((f) => !f);
-    if (flipped) {
-      rx.set(0);
-      ry.set(0);
-    }
-  }
-
-  const cmdWhoami = 'whoami';
-  const outWhoami = 'visitor';
-  const cmdCat = 'cat ~/identity.txt';
-  const cmdFeh = 'feh ~/photo.jpg';
-  const [booted, setBooted] = useState(false);
-  const [line1Cmd, setLine1Cmd] = useState('');
-  const [line1Out, setLine1Out] = useState(false);
-  const [line2Cmd, setLine2Cmd] = useState('');
-  const [identityLines, setIdentityLines] = useState<string[]>([]);
-  const [line3Cmd, setLine3Cmd] = useState('');
+export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageError }: HeroFlipCardProps) {
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const [manualFace, setManualFace] = useState<'photo' | 'terminal' | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const end = photoStart + (avatarUrl ? photo.length : 0);
+  const progress = manualFace ? end : step;
+  const flipped = !!avatarUrl && (manualFace === 'photo' ||
+    (!manualFace && !reduced && loaded && step > end));
 
   useEffect(() => {
-    if (reduceMotion) {
-      setBooted(true);
-      setLine1Cmd(cmdWhoami);
-      setLine1Out(true);
-      setLine2Cmd(cmdCat);
-      setIdentityLines([fullName, role]);
-      setLine3Cmd(cmdFeh);
+    if (reduced) {
+      setStep(end);
       return;
     }
-
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const intervals: ReturnType<typeof setInterval>[] = [];
-
-    function typeCmd(cmd: string, set: (s: string) => void, done: () => void, speed = 95) {
-      let i = 0;
-      const iv = setInterval(() => {
-        i++;
-        set(cmd.slice(0, i));
-        if (i >= cmd.length) {
-          clearInterval(iv);
-          done();
-        }
-      }, speed);
-      intervals.push(iv);
-    }
-
-    timers.push(setTimeout(() => setBooted(true), 350));
-
-    timers.push(
-      setTimeout(() => {
-        typeCmd(cmdWhoami, setLine1Cmd, () => {
-          timers.push(
-            setTimeout(() => {
-              setLine1Out(true);
-              timers.push(
-                setTimeout(() => {
-                  typeCmd(cmdCat, setLine2Cmd, () => {
-                    [fullName, role].forEach((line, li) => {
-                      timers.push(
-                        setTimeout(() => {
-                          setIdentityLines((prev) => [...prev, line]);
-                          if (li === 1) {
-                            timers.push(
-                              setTimeout(() => {
-                                typeCmd(cmdFeh, setLine3Cmd, () => {
-                                  timers.push(setTimeout(() => setFlipped(true), 700));
-                                }, 75);
-                              }, 700)
-                            );
-                          }
-                        }, 380 + li * 300)
-                      );
-                    });
-                  }, 95);
-                }, 500)
-              );
-            }, 400)
-          );
-        });
-      }, 950)
-    );
-
-    return () => {
-      timers.forEach(clearTimeout);
-      intervals.forEach(clearInterval);
-    };
-  }, [reduceMotion, fullName, role]);
+    if (manualFace || step > end) return;
+    const pause = step === end ? 1000 : step === 0 || step === whoami.length || step === photoStart - 1 ? 400 : 75;
+    const timer = window.setTimeout(() => setStep(step + 1), pause);
+    return () => window.clearTimeout(timer);
+  }, [step, end, manualFace, reduced]);
 
   return (
-    <div
-      ref={ref}
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      onClick={toggleFlip}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleFlip();
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      className="group relative mx-auto w-full max-w-[360px] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg [perspective:1400px]"
-      aria-label="Flip card to reveal photo or terminal"
-    >
-      <motion.div
-        className="relative aspect-[3/4] w-full"
-        style={{ transformStyle: 'preserve-3d' }}
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={reduceMotion ? { duration: 0 } : { duration: 0.8, ease: [0.34, 1.3, 0.64, 1] }}
-      >
-        {}
+    <ThreeDCard maxTilt={5} glare={false} className="mx-auto w-full max-w-[23rem] [overflow-wrap:anywhere]">
+      <div className={cn(
+        'grid rounded-2xl shadow-[var(--shadow-raised-lg)] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out',
+        flipped && '[transform:rotateY(180deg)]'
+      )}>
         <div
-          className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-bg shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]"
-          style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+          aria-hidden={flipped}
+          className="col-start-1 row-start-1 flex min-h-64 min-w-0 flex-col overflow-hidden rounded-2xl border border-line-hover bg-bg-card [backface-visibility:hidden] md:min-h-80 lg:min-h-96"
         >
-          {}
-          <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-line/60 bg-bg-elevated/50 px-3">
-            <div className="h-2 w-2 rounded-full bg-[#ff5f57]" />
-            <div className="h-2 w-2 rounded-full bg-[#febc2e]" />
-            <div className="h-2 w-2 rounded-full bg-[#28c840]" />
-            <span className="ml-2 truncate font-mono text-[9px] text-text-tertiary">nopal: ~</span>
+          <div className="flex h-11 items-center gap-1.5 border-b border-line bg-bg-elevated px-4">
+            <span className="size-2.5 rounded-full bg-[var(--error)]" />
+            <span className="size-2.5 rounded-full bg-amber" />
+            <span className="size-2.5 rounded-full bg-green" />
+            <span className="ml-2 font-mono text-xs text-text-secondary">nopal: ~</span>
           </div>
-
-          {}
-          <div className="p-4 font-mono text-[11px] leading-[1.8] text-text-secondary sm:p-5 sm:text-xs">
-            <AnimatePresence>
-              {booted && (
-                <motion.div
-                  initial={{ opacity: 0, scaleY: 0.6, transformOrigin: 'top' }}
-                  animate={{ opacity: 1, scaleY: 1 }}
-                  transition={{ duration: 0.3, ease: 'easeOut' }}
-                >
-                  {}
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 text-teal">nopal:~$</span>
-                    <span className="text-text-primary">
-                      {line1Cmd}
-                      {line1Cmd.length < cmdWhoami.length && (
-                        <span className="ml-1 inline-block h-3 w-[7px] animate-pulse bg-text-primary align-middle" />
-                      )}
-                    </span>
-                  </div>
-                  {line1Out && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-text-primary">
-                      {outWhoami}
-                    </motion.div>
-                  )}
-
-                  {}
-                  {(line1Out) && (
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="shrink-0 text-teal">nopal:~$</span>
-                      <span className="text-text-primary">
-                        {line2Cmd}
-                        {line2Cmd.length < cmdCat.length && line2Cmd !== '' && (
-                          <span className="ml-1 inline-block h-3 w-[7px] animate-pulse bg-text-primary align-middle" />
-                        )}
-                      </span>
-                    </div>
-                  )}
-                  {identityLines.map((line, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.25, ease: 'easeOut' }}
-                      className={i === 0 ? 'font-semibold text-teal' : 'text-text-secondary'}
-                    >
-                      {line}
-                    </motion.div>
-                  ))}
-
-                  {}
-                  {identityLines.length === 2 && (
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="shrink-0 text-teal">nopal:~$</span>
-                      <span className="text-text-primary">
-                        {line3Cmd}
-                        {line3Cmd.length < cmdFeh.length && (
-                          <span className="ml-1 inline-block h-3 w-[7px] animate-pulse bg-text-primary align-middle" />
-                        )}
-                      </span>
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div aria-hidden className="flex flex-1 flex-col gap-3 p-4 font-mono text-xs leading-relaxed text-text-secondary md:gap-5 lg:p-6 lg:text-sm">
+            <div>
+              <Prompt command={whoami} count={progress} />
+              <div className={progress < identityStart ? 'invisible' : ''}>visitor</div>
+            </div>
+            <div>
+              <Prompt command={identity} count={progress - identityStart} />
+              <div className={cn('mt-1', progress < photoStart && 'invisible')}>
+                <strong className="block text-teal">{fullName}</strong>
+                {roles.slice(0, 3).map(role => <div key={role}>{role}</div>)}
+                {location && <div className="mt-1 text-text-secondary">{location}</div>}
+              </div>
+            </div>
+            <Prompt command={avatarUrl ? photo : ''} count={avatarUrl ? progress - photoStart : Math.min(0, progress - photoStart)} />
           </div>
+          <span className="sr-only">{[fullName, ...roles, location].filter(Boolean).join(', ')}</span>
         </div>
-
-        {/*
-          iOS Safari drops `backface-visibility: hidden` for a face whose subtree
-          spawns its own compositing layer, which is how the photo caption used to
-          bleed through the terminal side. So the back face keeps a 3D context only
-          when the tilt actually needs one - tilt is off for touch, which is exactly
-          where the bleed showed up. The caption itself stays flat: no translateZ,
-          no backdrop-filter.
-        */}
-        <div
-          className="absolute inset-0"
-          style={{
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-            transformStyle: tiltEnabled ? 'preserve-3d' : 'flat',
-          }}
-        >
-          <motion.div
-            className="relative h-full w-full overflow-hidden rounded-2xl border border-line bg-bg-card shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)]"
-            style={tiltEnabled && flipped ? { rotateX: rxs, rotateY: rys, transformStyle: 'flat' } : { transformStyle: 'flat' }}
+        {avatarUrl && (
+          <div
+            aria-hidden={!flipped}
+            className="relative col-start-1 row-start-1 overflow-hidden rounded-2xl border border-line-hover bg-bg-card [backface-visibility:hidden] [transform:rotateY(180deg)]"
           >
-            {}
-            <div className="absolute inset-y-0 left-0 z-20 w-1 bg-gradient-to-b from-teal via-teal/40 to-transparent" />
-
-            {}
-            <div className="absolute inset-0">
-              {about.avatarUrl ? (
-                <img
-                  src={about.avatarUrl}
-                  alt={fullName}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="sync"
-                  className="h-full w-full object-cover opacity-90 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-bg-elevated">
-                  <span className="font-display text-5xl sm:text-6xl md:text-7xl font-bold text-teal">
-                    {fullName.charAt(0)}
-                  </span>
-                </div>
-              )}
-              <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg/95 via-bg/40 to-transparent" />
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              fetchPriority="high"
+              onLoad={() => setLoaded(true)}
+              onError={onImageError}
+              className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
+            />
+            <div className="absolute inset-x-0 bottom-0 border-l-4 border-teal bg-bg/95 px-4 py-3">
+              <p className="font-display text-lg font-bold text-text-primary">{fullName}</p>
+              {roles[0] && <p className="font-mono text-xs text-teal">{roles[0]}</p>}
             </div>
-
-            {}
-            <div className="absolute inset-x-0 bottom-0 z-20 border-t border-line/60 bg-bg/90 px-5 py-4">
-              <p className="font-display text-lg font-bold leading-tight text-text-primary">
-                {fullName}
-              </p>
-              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-teal">
-                {role}
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
-    </div>
+          </div>
+        )}
+      </div>
+      {avatarUrl && (
+        <button
+          type="button"
+          onClick={() => setManualFace(flipped ? 'terminal' : 'photo')}
+          className="absolute inset-0 flex cursor-pointer items-start justify-end rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
+          aria-label={flipped ? 'Show terminal' : 'Show profile photo'}
+        >
+          <span className={cn('m-1 flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs text-text-primary', flipped && 'bg-bg/90')}>
+            <RotateCw size={14} aria-hidden />
+            {flipped ? 'Terminal' : 'Photo'}
+          </span>
+        </button>
+      )}
+    </ThreeDCard>
   );
 }

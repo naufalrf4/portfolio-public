@@ -37,11 +37,6 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
   }, []);
 
   const handleToggle = useCallback(() => {
-    if (window.innerWidth < 768) {
-      window.location.href = '/ai-chatbot';
-      return;
-    }
-
     if (isOpen) {
       setIsOpen(false);
       sessionStorage.removeItem(WIDGET_STATE_KEY);
@@ -65,15 +60,15 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
       <button
         onClick={handleToggle}
         className={cn(
-          'fixed bottom-28 md:bottom-6 left-4 md:left-auto md:right-6 z-[60]',
+          'fixed bottom-6 right-6 z-[60] hidden md:flex',
           'w-14 h-14 rounded-full',
-          'bg-teal text-bg',
+          'bg-teal text-on-accent',
           'shadow-[0_8px_24px_-8px_var(--teal-glow)]',
           'hover:shadow-[0_12px_32px_-8px_var(--teal-glow)]',
           'hover:scale-105',
           'active:scale-95',
           'transition-transform duration-300',
-          'flex items-center justify-center'
+          'items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
         )}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
@@ -88,7 +83,7 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'fixed z-[60] bottom-24 right-6 w-96 h-[500px]'
+              'fixed z-[60] bottom-24 right-6 hidden w-96 h-[500px] md:block'
             )}
           >
             <ChatWindow onClose={handleClose} />

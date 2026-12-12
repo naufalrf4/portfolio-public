@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/globals.css';
 import { getAboutSafe } from '@/lib/api';
 import { getSiteUrl, getPresenceSocketUrl } from '@/lib/site';
+import { SITE_DESCRIPTION } from '@/lib/seo';
 import Navbar from '../components/layout/Navbar.astro';
 import Footer from '../components/layout/Footer.astro';
 import { MobileBottomNav } from '../components/layout/MobileBottomNav';
@@ -68,7 +69,9 @@ const socialTitle = rawTitle;
 
 const currentPath = Astro.url.pathname;
 const siteUrl = getSiteUrl();
-const canonical = new URL(canonicalUrl || currentPath, siteUrl).href;
+const canonical = noindex && !canonicalUrl
+  ? undefined
+  : new URL(canonicalUrl || currentPath.replace(/\/+$/, '') || '/', siteUrl).href;
 const presenceSocketUrl = getPresenceSocketUrl();
 
 const personSchema = {
@@ -77,7 +80,7 @@ const personSchema = {
   '@id': `${siteUrl}/#person`,
   name: about.fullName || 'Naufal Rizqullah Firdaus',
   alternateName: 'NaufalRF',
-  description: about.shortBio || about.tagline || description,
+  description: about.shortBio || about.tagline || undefined,
   // Both this global Person and the ProfilePage on /about publish under the
   // same `@id`, so hardcoding a title here contradicted the CMS-driven one and
   // asserted two different job titles for one entity. Read the real value and
@@ -106,7 +109,7 @@ const websiteSchema = {
   alternateName: 'NaufalRF',
   url: siteUrl,
   inLanguage: 'en',
-  description,
+  description: SITE_DESCRIPTION,
   publisher: {
     '@id': `${siteUrl}/#person`,
   },
@@ -140,13 +143,13 @@ const websiteSchema = {
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     {noindex ? <meta name="robots" content="noindex, follow" /> : null}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="NaufalRF Portfolio" />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(ogImage, siteUrl).href} />
@@ -157,7 +160,7 @@ const websiteSchema = {
     <meta name="twitter:card" content="summary_large_image" />
     {twitterHandle ? <meta name="twitter:site" content={`@${twitterHandle}`} /> : null}
     {twitterHandle ? <meta name="twitter:creator" content={`@${twitterHandle}`} /> : null}
-    <meta name="twitter:url" content={canonical} />
+    {canonical && <meta name="twitter:url" content={canonical} />}
     <meta name="twitter:title" content={socialTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, siteUrl).href} />
@@ -242,7 +245,6 @@ const websiteSchema = {
       })();
     </script>
     <script is:inline>
-      {`
         (function () {
           if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -355,7 +357,6 @@ const websiteSchema = {
 
           trackPageView();
         })();
-      `}
     </script>
   </body>
 </html>

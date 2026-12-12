@@ -270,11 +270,8 @@ export function LiveCursorBand({ currentPath, socketUrl }: LiveCursorBandProps) 
         </AnimatePresence>
       </div>
 
-      <motion.div
+      <div
         className="hidden md:flex fixed right-4 top-20 z-[52] justify-end px-4 md:right-6 md:top-20 md:px-0 lg:left-6 lg:right-auto lg:top-auto lg:bottom-8"
-        initial={reduceMotion ? undefined : { opacity: 0, y: 10 }}
-        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="pointer-events-auto flex flex-col items-end gap-3 lg:items-start">
           <button
@@ -345,7 +342,7 @@ export function LiveCursorBand({ currentPath, socketUrl }: LiveCursorBandProps) 
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
     </>
   );
 }
