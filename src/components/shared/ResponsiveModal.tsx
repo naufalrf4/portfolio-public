@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -24,6 +24,8 @@ const overlayTransition = { duration: 0.28, ease: [0.22, 1, 0.36, 1] };
 const desktopTransition = { duration: 0.34, ease: [0.34, 1.56, 0.64, 1] };
 const mobileTransition = { duration: 0.38, ease: [0.22, 1, 0.36, 1] };
 const reducedTransition = { duration: 0 };
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function ResponsiveModal({
   isOpen,
@@ -42,6 +44,13 @@ export function ResponsiveModal({
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const reduceMotion = useReducedMotion();
+  const onCloseRef = useRef(onClose);
+  const disableCloseRef = useRef(disableClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    disableCloseRef.current = disableClose;
+  }, [disableClose, onClose]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -65,11 +74,56 @@ export function ResponsiveModal({
     }
 
     const previousOverflow = document.body.style.overflow;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = titleId
+      ? document.getElementById(titleId)?.closest<HTMLElement>('[role="dialog"]')
+      : null;
     document.body.style.overflow = 'hidden';
 
+    const getFocusableElements = () =>
+      dialog
+        ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+            (element) =>
+              !element.hasAttribute('hidden') &&
+              element.getAttribute('aria-hidden') !== 'true' &&
+              element.getClientRects().length > 0,
+          )
+        : [];
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const firstElement = getFocusableElements()[0];
+      (firstElement ?? dialog)?.focus({ preventScroll: true });
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !disableClose) {
-        onClose();
+      if (event.key === 'Escape' && !disableCloseRef.current) {
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) {
+        return;
+      }
+
+      const focusableElements = getFocusableElements();
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const focusIsOutsideDialog =
+        document.activeElement instanceof Node && !dialog.contains(document.activeElement);
+
+      if (!firstElement || !lastElement) {
+        event.preventDefault();
+        dialog.focus({ preventScroll: true });
+      } else if (focusIsOutsideDialog) {
+        event.preventDefault();
+        (event.shiftKey ? lastElement : firstElement).focus();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
       }
     };
 
@@ -78,8 +132,12 @@ export function ResponsiveModal({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      window.cancelAnimationFrame(focusFrame);
+      if (previousFocus?.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
-  }, [disableClose, isOpen, onClose]);
+  }, [isMounted, isOpen, titleId]);
 
   if (!isMounted) {
     return null;
@@ -116,6 +174,8 @@ export function ResponsiveModal({
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
+              aria-describedby={description ? `${titleId}-description` : undefined}
+              tabIndex={-1}
               onClick={(event) => event.stopPropagation()}
               variants={panelVariants}
               transition={panelTransition}
@@ -142,7 +202,10 @@ export function ResponsiveModal({
                       {title}
                     </h3>
                     {description ? (
-                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary md:text-base">
+                      <p
+                        id={`${titleId}-description`}
+                        className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary md:text-base"
+                      >
                         {description}
                       </p>
                     ) : null}

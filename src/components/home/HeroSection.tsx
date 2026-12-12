@@ -6,18 +6,22 @@ import {
   Linkedin,
   Twitter,
   Mail,
+  Clock,
   Download,
   ArrowRight,
   Instagram,
   Youtube,
 } from 'lucide-react';
 import { Button } from '@/components/shared/Button';
+import { ResponsiveModal } from '@/components/shared/ResponsiveModal';
+import { formatMonthYear } from '@/lib/utils';
 import { HeroFlipCard } from './HeroFlipCard';
-import type { AboutData } from '@/types';
+import type { AboutData, Project } from '@/types';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 
 interface HeroSectionProps {
   about: AboutData;
+  featuredProjects: Project[];
 }
 
 const GREETINGS = {
@@ -43,18 +47,27 @@ const socialIcons: Record<string, React.ComponentType<{ size?: number; className
   email: Mail,
 };
 
-export function HeroSection({ about }: HeroSectionProps) {
+export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
   const [isRoleVisible, setIsRoleVisible] = useState(true);
   const [isGreetingVisible, setIsGreetingVisible] = useState(true);
+  const [isIntroOpen, setIsIntroOpen] = useState(false);
 
-  const roles = about.roles?.length ? about.roles : ['System & Automation Engineer'];
+  const realRoles = (about.roles ?? []).map((role) => role.trim()).filter(Boolean);
+  const roles = realRoles.length ? realRoles : ['System & Automation Engineer'];
   const socialLinks = filterPublicSocialLinks(about.socialLinks);
   const heroBio =
     about.shortBio?.trim() ||
+    about.bio?.trim() ||
     "I like turning messy problems into things that just work. Code, systems, whatever it takes.";
+  const resumeUrl = about.resumeUrl?.trim() || '';
+  const workExperience = (about.experience ?? [])
+    .filter((item) => item.type === 'work')
+    .sort((left, right) => right.startDate.localeCompare(left.startDate))
+    .slice(0, 3);
+  const highlights = (featuredProjects ?? []).slice(0, 3);
   const fullName = about.fullName?.trim() || 'Naufal Rizqullah Firdaus';
   const firstName = fullName.split(' ')[0];
   const reduceMotion = useReducedMotion() ?? false;
@@ -169,33 +182,40 @@ export function HeroSection({ about }: HeroSectionProps) {
           transition={{ duration: 0.7, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
 
-          <div className="flex flex-row items-center gap-3 md:gap-4">
-            <a href="/about">
-              <Button
-                variant="accent"
-                size="sm"
-                className="group px-5 py-2.5 text-sm md:px-7 md:py-3 md:text-base"
+          <div className="flex flex-wrap items-center gap-3 md:gap-4">
+            <Button
+              type="button"
+              variant="accent"
+              size="sm"
+              onClick={() => setIsIntroOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={isIntroOpen}
+              data-analytics-button
+              data-entity-type="hero_intro_open"
+              data-entity-id="hero-intro-modal"
+              data-entity-label="30-second intro"
+              className="group min-h-[44px] px-5 py-2.5 text-sm text-on-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:px-7 md:py-3 md:text-base"
+            >
+              <Clock
+                className="mr-1.5 shrink-0 transition-transform duration-300 ease-out group-hover:scale-105 md:mr-2"
+                size={16}
+                aria-hidden="true"
+              />
+              Meet me in 30 seconds
+            </Button>
+            {resumeUrl && (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-bg-elevated px-5 py-2.5 text-sm font-medium text-text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-line-hover hover:text-teal active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:px-7 md:py-3 md:text-base"
               >
-                See what I've made
-                <ArrowRight
-                  className="ml-1 transition-transform duration-300 ease-out group-hover:translate-x-1 group-hover:text-amber md:ml-2"
+                <Download
+                  className="mr-1.5 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 md:mr-2"
                   size={16}
+                  aria-hidden="true"
                 />
-              </Button>
-            </a>
-            {about.resumeUrl && (
-              <a href={about.resumeUrl} target="_blank" rel="noopener noreferrer">
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="group px-5 py-2.5 text-sm md:px-7 md:py-3 md:text-base"
-                >
-                  <Download
-                    className="mr-1 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 md:mr-2"
-                    size={16}
-                  />
-                  Grab my CV
-                </Button>
+                Grab my CV
               </a>
             )}
           </div>
@@ -288,6 +308,210 @@ export function HeroSection({ about }: HeroSectionProps) {
 
       {}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[var(--bg)] to-transparent" />
+
+      <ResponsiveModal
+        isOpen={isIntroOpen}
+        onClose={() => setIsIntroOpen(false)}
+        title={`${firstName} in 30 seconds`}
+        titleId="hero-intro-modal-title"
+        description="A quick look at my work, background, and the skills I bring to a project."
+        desktopWidthClassName="max-w-4xl"
+        closeLabel="Close 30-second intro"
+        footer={
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            {resumeUrl ? (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-bg-elevated px-5 py-2.5 text-sm font-medium text-text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-line-hover hover:text-teal active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
+              >
+                <Download
+                  className="mr-2 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
+                  size={16}
+                  aria-hidden="true"
+                />
+                Grab my CV
+              </a>
+            ) : null}
+            <a
+              href="/about"
+              className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-transparent bg-teal px-5 py-2.5 text-sm font-semibold text-on-accent transition-all duration-300 ease-out hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_-8px_var(--teal-glow)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
+            >
+              Open full profile
+              <ArrowRight
+                className="ml-2 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1"
+                size={16}
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+        }
+      >
+        <div className="space-y-7">
+          <section className="grid gap-5 sm:grid-cols-[132px_minmax(0,1fr)] sm:items-start">
+            <div className="mx-auto h-28 w-28 overflow-hidden rounded-full border border-line bg-bg-elevated sm:mx-0 sm:h-32 sm:w-32">
+              {about.avatarUrl ? (
+                <img
+                  src={about.avatarUrl}
+                  alt={fullName}
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div
+                  role="img"
+                  className="flex h-full w-full items-center justify-center font-display text-4xl font-bold text-teal"
+                  aria-label="Profile photo not available"
+                >
+                  {fullName.charAt(0)}
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 space-y-3 text-center sm:text-left">
+              {about.tagline ? (
+                <p className="font-display text-lg font-semibold text-text-primary md:text-xl">
+                  {about.tagline}
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+                {realRoles.map((role) => (
+                  <span
+                    key={role}
+                    className="rounded-full border border-line bg-bg-elevated px-3 py-1.5 font-mono text-[11px] text-text-primary md:text-xs"
+                  >
+                    {role}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-text-secondary sm:justify-start md:text-sm">
+                {about.location ? <span>{about.location}</span> : null}
+                {about.availabilityStatus ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'h-2 w-2 rounded-full',
+                        about.availabilityStatus === 'available'
+                          ? 'bg-teal'
+                          : about.availabilityStatus === 'busy'
+                            ? 'bg-amber'
+                            : 'bg-text-tertiary'
+                      )}
+                    />
+                    {about.availabilityStatus === 'available'
+                      ? 'Available for projects'
+                      : about.availabilityStatus === 'busy'
+                        ? 'Limited availability'
+                        : 'Not available'}
+                  </span>
+                ) : null}
+              </div>
+
+              <div>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-text-tertiary">
+                  In one breath
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-text-primary md:text-base">
+                  {heroBio}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {highlights.length > 0 ? (
+            <section aria-labelledby="hero-intro-work-title">
+              <h4
+                id="hero-intro-work-title"
+                className="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-text-tertiary"
+              >
+                Selected work
+              </h4>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {highlights.map((project) => (
+                  <a
+                    key={project.id}
+                    href={`/projects/${project.slug}`}
+                    className="group min-w-0 rounded-xl border border-line bg-bg-elevated p-4 transition-colors hover:border-line-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card"
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-tertiary">
+                      {project.category}
+                    </span>
+                    <h5 className="mt-1 font-display text-sm font-semibold text-text-primary transition-colors group-hover:text-teal md:text-base">
+                      {project.title}
+                    </h5>
+                    <p className="mt-2 text-xs leading-relaxed text-text-secondary md:text-sm">
+                      {project.summary}
+                    </p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {workExperience.length > 0 ? (
+            <section aria-labelledby="hero-intro-experience-title">
+              <h4
+                id="hero-intro-experience-title"
+                className="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-text-tertiary"
+              >
+                Experience
+              </h4>
+              <ul className="space-y-3">
+                {workExperience.map((item) => (
+                  <li
+                    key={`${item.organization}-${item.title}-${item.startDate}`}
+                    className="grid gap-1 border-l border-line pl-3 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <span className="font-mono text-[10px] text-text-tertiary md:text-xs">
+                      {formatMonthYear(item.startDate)} –{' '}
+                      {item.endDate ? formatMonthYear(item.endDate) : 'Present'}
+                    </span>
+                    <span className="text-sm leading-relaxed text-text-primary">
+                      <strong>{item.title}</strong>
+                      {item.organization ? ` · ${item.organization}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {(about.skills?.length ?? 0) > 0 ? (
+            <section aria-labelledby="hero-intro-skills-title">
+              <h4
+                id="hero-intro-skills-title"
+                className="mb-3 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-text-tertiary"
+              >
+                Skills I use
+              </h4>
+              <ul className="flex flex-wrap gap-2">
+                {about.skills.slice(0, 8).map((skill) => (
+                  <li
+                    key={skill.name}
+                    className="rounded-full border border-line px-3 py-1.5 font-mono text-[11px] text-text-secondary md:text-xs"
+                  >
+                    {skill.name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {realRoles.length === 0 &&
+          workExperience.length === 0 &&
+          highlights.length === 0 &&
+          (about.skills?.length ?? 0) === 0 ? (
+            <p className="rounded-xl border border-line bg-bg-elevated p-4 text-sm text-text-secondary">
+              I’m still adding profile details. The full profile has the latest information.
+            </p>
+          ) : null}
+        </div>
+      </ResponsiveModal>
     </section>
   );
 }
