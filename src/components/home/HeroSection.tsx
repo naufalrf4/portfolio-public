@@ -151,7 +151,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
           </div>
         </div>
 
-        <div className="homepage-reveal-soft row-start-1 flex min-w-0 flex-col items-center gap-2 md:col-start-2 md:gap-4 md:border-l md:border-line md:py-8 md:pl-6 lg:pl-12">
+        <div className="homepage-reveal-soft flex min-w-0 flex-col items-center gap-2 md:col-start-2 md:row-start-1 md:gap-4 md:border-l md:border-line md:py-8 md:pl-6 lg:pl-12">
           <HeroFlipCard
             key={portrait}
             fullName={fullName}

@@ -271,6 +271,21 @@ const websiteSchema = {
             }
           }
 
+          function cleanUrl(value) {
+            try {
+              const url = new URL(value, window.location.origin);
+              url.search = '';
+              url.hash = '';
+              return url.href;
+            } catch {
+              return '';
+            }
+          }
+
+          function cleanId(value) {
+            return value.split(/[?#]/, 1)[0] || 'link';
+          }
+
           function sendAnalytics(payload) {
             const body = JSON.stringify(payload);
 
@@ -290,20 +305,19 @@ const websiteSchema = {
 
           function trackPageView() {
             const page = window.location.pathname || '/';
-            const pageKey = page + window.location.search;
-            if (pageKey === lastTrackedPage) return;
-            lastTrackedPage = pageKey;
+            if (page === lastTrackedPage) return;
+            lastTrackedPage = page;
 
             sendAnalytics({
               page,
               eventType: 'pageview',
               entityType: 'page',
-              entityId: pageKey,
+              entityId: page,
               userSession: getSessionId(),
               timezone: getTimezone(),
               data: {
                 title: document.title,
-                url: window.location.href,
+                url: cleanUrl(window.location.href),
               },
             });
           }
@@ -337,17 +351,18 @@ const websiteSchema = {
 
               const rawHref = anchor.getAttribute('href') || '';
               if (!rawHref || rawHref.startsWith('javascript:')) return;
+              const safeHref = cleanUrl(anchor.href);
 
               sendAnalytics({
                 page: window.location.pathname || '/',
                 eventType: anchor.dataset.eventType || 'click',
                 entityType: anchor.dataset.entityType || (anchor.target === '_blank' ? 'outbound_link' : 'link'),
-                entityId: anchor.dataset.entityId || rawHref,
+                entityId: cleanId(anchor.dataset.entityId || safeHref || rawHref),
                 userSession: getSessionId(),
                 timezone: getTimezone(),
                 data: {
                   label: anchor.dataset.entityLabel || anchor.textContent?.trim() || rawHref,
-                  url: anchor.dataset.entityUrl || anchor.href,
+                  url: cleanUrl(anchor.dataset.entityUrl || anchor.href),
                 },
               });
             }, { passive: true });
