@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { RotateCw } from 'lucide-react';
 import { ThreeDCard } from '@/components/ui/ThreeDCard';
@@ -6,8 +6,7 @@ import { cn } from '@/lib/utils';
 
 interface HeroFlipCardProps {
   fullName: string;
-  roles: string[];
-  location: string | null;
+  role: string | undefined;
   avatarUrl: string;
   onImageError: () => void;
 }
@@ -30,11 +29,18 @@ function Prompt({ command, count }: { command: string; count: number }) {
   );
 }
 
-export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageError }: HeroFlipCardProps) {
+export function HeroFlipCard({ fullName, role, avatarUrl, onImageError }: HeroFlipCardProps) {
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
   const [manualFace, setManualFace] = useState<'photo' | 'terminal' | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const portrait = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // The server-rendered image may finish before the React island hydrates.
+    if (!portrait.current?.complete) return;
+    if (portrait.current.naturalWidth) setLoaded(true);
+    else onImageError();
+  }, [avatarUrl, onImageError]);
   const end = photoStart + (avatarUrl ? photo.length : 0);
   const progress = manualFace ? end : step;
   const flipped = !!avatarUrl && (manualFace === 'photo' ||
@@ -46,28 +52,28 @@ export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageErro
       return;
     }
     if (manualFace || step > end) return;
-    const pause = step === end ? 1000 : step === 0 || step === whoami.length || step === photoStart - 1 ? 400 : 75;
+    const pause = step === end ? 700 : step === 0 || step === whoami.length || step === photoStart - 1 ? 450 : 95;
     const timer = window.setTimeout(() => setStep(step + 1), pause);
     return () => window.clearTimeout(timer);
   }, [step, end, manualFace, reduced]);
 
   return (
-    <ThreeDCard maxTilt={5} glare={false} className="mx-auto w-full max-w-[23rem] [overflow-wrap:anywhere]">
+    <ThreeDCard maxTilt={5} glare={false} className="mx-auto w-full max-w-[360px] [overflow-wrap:anywhere]">
       <div className={cn(
         'grid rounded-2xl shadow-[var(--shadow-raised-lg)] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out',
         flipped && '[transform:rotateY(180deg)]'
       )}>
         <div
           aria-hidden={flipped}
-          className="col-start-1 row-start-1 flex min-h-64 min-w-0 flex-col overflow-hidden rounded-2xl border border-line-hover bg-bg-card [backface-visibility:hidden] md:min-h-80 lg:min-h-96"
+          className="col-start-1 row-start-1 flex min-w-0 min-h-[min(420px,95vw)] md:min-h-[min(480px,40vw)] flex-col overflow-hidden rounded-2xl border border-line bg-bg [backface-visibility:hidden]"
         >
-          <div className="flex h-11 items-center gap-1.5 border-b border-line bg-bg-elevated px-4">
-            <span className="size-2.5 rounded-full bg-[var(--error)]" />
-            <span className="size-2.5 rounded-full bg-amber" />
-            <span className="size-2.5 rounded-full bg-green" />
+          <div className="flex h-10 items-center gap-1.5 border-b border-line/60 bg-bg-elevated/50 px-3">
+            <span className="size-2 rounded-full bg-[var(--error)]" />
+            <span className="size-2 rounded-full bg-amber" />
+            <span className="size-2 rounded-full bg-green" />
             <span className="ml-2 font-mono text-xs text-text-secondary">nopal: ~</span>
           </div>
-          <div aria-hidden className="flex flex-1 flex-col gap-3 p-4 font-mono text-xs leading-relaxed text-text-secondary md:gap-5 lg:p-6 lg:text-sm">
+          <div aria-hidden className="flex flex-1 flex-col gap-2 p-4 font-mono text-xs leading-[1.8] text-text-secondary sm:p-5 sm:text-[13px]">
             <div>
               <Prompt command={whoami} count={progress} />
               <div className={progress < identityStart ? 'invisible' : ''}>visitor</div>
@@ -76,13 +82,12 @@ export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageErro
               <Prompt command={identity} count={progress - identityStart} />
               <div className={cn('mt-1', progress < photoStart && 'invisible')}>
                 <strong className="block text-teal">{fullName}</strong>
-                {roles.slice(0, 3).map(role => <div key={role}>{role}</div>)}
-                {location && <div className="mt-1 text-text-secondary">{location}</div>}
+                {role && <div>{role}</div>}
               </div>
             </div>
             <Prompt command={avatarUrl ? photo : ''} count={avatarUrl ? progress - photoStart : Math.min(0, progress - photoStart)} />
           </div>
-          <span className="sr-only">{[fullName, ...roles, location].filter(Boolean).join(', ')}</span>
+          <span className="sr-only">{[fullName, role].filter(Boolean).join(', ')}</span>
         </div>
         {avatarUrl && (
           <div
@@ -90,6 +95,7 @@ export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageErro
             className="relative col-start-1 row-start-1 overflow-hidden rounded-2xl border border-line-hover bg-bg-card [backface-visibility:hidden] [transform:rotateY(180deg)]"
           >
             <img
+              ref={portrait}
               src={avatarUrl}
               alt={fullName}
               fetchPriority="high"
@@ -99,7 +105,7 @@ export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageErro
             />
             <div className="absolute inset-x-0 bottom-0 border-l-4 border-teal bg-bg/95 px-4 py-3">
               <p className="font-display text-lg font-bold text-text-primary">{fullName}</p>
-              {roles[0] && <p className="font-mono text-xs text-teal">{roles[0]}</p>}
+              {role && <p className="font-mono text-xs text-teal">{role}</p>}
             </div>
           </div>
         )}
@@ -107,8 +113,9 @@ export function HeroFlipCard({ fullName, roles, location, avatarUrl, onImageErro
       {avatarUrl && (
         <button
           type="button"
+          disabled={!loaded}
           onClick={() => setManualFace(flipped ? 'terminal' : 'photo')}
-          className="absolute inset-0 flex cursor-pointer items-start justify-end rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
+          className="disabled:invisible absolute inset-0 flex cursor-pointer items-start justify-end rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
           aria-label={flipped ? 'Show terminal' : 'Show profile photo'}
         >
           <span className={cn('m-1 flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs text-text-primary', flipped && 'bg-bg/90')}>

@@ -23,9 +23,9 @@ const isActive = (href: string) => {
     <div id="site-nav-inner" class="flex min-h-14 items-center justify-between md:min-h-16">
       <a
         href="/"
-        class="inline-flex min-h-11 min-w-11 items-center font-display text-xl font-bold text-teal"
+        class="inline-flex min-h-11 min-w-11 items-baseline pt-2 font-display text-xl font-bold text-teal"
       >
-        Nau.
+        <span class="font-mono text-sm" aria-hidden="true">~/</span>naufal
       </a>
 
       <div class="flex min-w-0 items-center gap-1">
@@ -37,7 +37,7 @@ const isActive = (href: string) => {
               data-nav-href={link.href}
               data-active={isActive(link.href) ? 'true' : undefined}
               aria-current={isActive(link.href) ? 'page' : undefined}
-              class="nav-link nav-primary inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium lg:px-4"
+              class="nav-link nav-primary inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium lg:px-4"
             >
               {link.label}
             </a>
@@ -47,11 +47,11 @@ const isActive = (href: string) => {
             <button
               id="other-dropdown-trigger"
               type="button"
-              class="nav-link nav-primary flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium lg:px-4"
+              class="nav-link nav-primary flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium lg:px-4"
               aria-controls="other-dropdown-menu"
               aria-expanded="false"
             >
-              Other
+              More
               <ChevronDown
                 size={16}
                 className="motion-safe:transition-transform"
@@ -99,7 +99,7 @@ const isActive = (href: string) => {
         {!isActive('/ai-chatbot') && (
           <a
             href="/ai-chatbot"
-            aria-label="Open chat"
+            aria-label="Open AI Assistant"
             class="grid size-11 shrink-0 place-items-center rounded-lg text-teal hover:bg-bg-elevated md:hidden"
           >
             <MessageCircle size={20} />

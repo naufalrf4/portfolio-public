@@ -181,8 +181,8 @@ export function ResponsiveModal({
               transition={panelTransition}
               className={cn(
                 isMobile
-                  ? 'w-full max-h-[92vh] overflow-hidden rounded-t-2xl border-t border-x border-line bg-bg-card shadow-[0_-16px_48px_rgba(0,0,0,0.4)]'
-                  : 'w-full max-h-[calc(100vh-4rem)] overflow-hidden rounded-xl border border-line bg-bg-card shadow-[0_24px_64px_-16px_rgba(0,0,0,0.5)]',
+                  ? 'w-full max-h-[92dvh] overflow-hidden rounded-t-2xl border-t border-x border-line bg-bg-card shadow-[0_-16px_48px_rgba(0,0,0,0.4)]'
+                  : 'w-full max-h-[calc(100dvh-4rem)] overflow-hidden rounded-xl border border-line bg-bg-card shadow-[0_24px_64px_-16px_rgba(0,0,0,0.5)]',
                 'pointer-events-auto',
                 !isMobile && (desktopWidthClassName || 'max-w-[min(960px,calc(100vw-4rem))]'),
                 contentClassName

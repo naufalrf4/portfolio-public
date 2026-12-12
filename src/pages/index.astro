@@ -47,12 +47,12 @@ const title = 'NaufalRF Portfolio';
   <HeroSection client:load about={about} featuredProjects={projectsData.projects} />
   <div class="relative z-10 w-full overflow-x-clip">
     <div>
+      <FeaturedProjects client:visible projects={projectsData.projects} />
+    </div>
+    <div>
       <TechnicalExpertise client:visible />
     </div>
     <ServicesPreview />
-    <div>
-      <FeaturedProjects client:visible projects={projectsData.projects} />
-    </div>
     <div>
       <AchievementsPreview client:visible achievements={achievementsData.achievements} />
     </div>
@@ -73,15 +73,15 @@ const title = 'NaufalRF Portfolio';
       <div class="relative z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 py-24 sm:flex-row sm:items-end sm:px-6 lg:px-8 lg:py-32">
         <div class="max-w-2xl">
           <h2 class="font-display text-4xl font-bold tracking-tight text-text-primary md:text-6xl lg:text-7xl">
-            Building<br/>something?
+            What are you working on?
           </h2>
           <p class="mt-6 text-base text-text-secondary md:text-lg">
-            Whether it is an IoT rollout, automation pipeline, or AI workflow, the conversation starts here.
+            Tell me what you’re trying to build, who it’s for, and where you’re stuck.
           </p>
         </div>
         <div class="mt-12 sm:mt-0 sm:text-right">
           <a href="/contact" class="glass-cta group relative inline-flex items-center gap-3 rounded-lg px-6 py-4 font-mono text-sm font-semibold uppercase tracking-widest transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0">
-            Start a conversation
+            Get in touch
             <span class="flex h-6 w-6 items-center justify-center transition-transform group-hover:translate-x-1">→</span>
           </a>
         </div>

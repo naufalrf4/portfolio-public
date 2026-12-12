@@ -180,13 +180,13 @@ export function TechnicalExpertise() {
             <BlurFade delay={0.1} inView>
               <div className="flex flex-col gap-5">
                 <span className="font-mono text-xs uppercase tracking-[0.25em] text-teal">
-                  01 / Domains & Stack
+                  02 / Tools
                 </span>
                 <h2 className="font-display text-4xl font-bold tracking-tight text-text-primary md:text-5xl lg:text-6xl">
-                  Technical Expertise
+                  How I build
                 </h2>
                 <p className="max-w-md text-base leading-relaxed text-text-secondary">
-                  For SIMONAIR, I wired the aquarium sensors and built the dashboard researchers use to track water quality.
+                  I use different tools for the hardware, the API, and the interface. Here’s where each fits.
                 </p>
                 <div className="flex items-baseline gap-3 font-mono text-xs uppercase tracking-widest text-text-tertiary">
                   <span className="text-3xl font-bold text-teal md:text-4xl">

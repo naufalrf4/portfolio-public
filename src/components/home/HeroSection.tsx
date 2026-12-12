@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { useInView, useReducedMotion } from 'framer-motion';
 import { cn, formatMonthYear } from '@/lib/utils';
 import { filterPublicSocialLinks } from '@/lib/social-links';
 import {
@@ -23,12 +23,6 @@ interface HeroSectionProps {
   featuredProjects: Project[];
 }
 
-const greetings = [
-  ['en', "Hi, I'm"], ['ms', 'Hai, saya'], ['de', 'Hallo, ich bin'],
-  ['nl', 'Hallo, ik ben'], ['pl', 'Cześć, jestem'], ['cs', 'Ahoj, jsem'],
-  ['ro', 'Salut, sunt'], ['tr', 'Merhaba, ben'], ['sw', 'Habari, mimi ni'],
-] as const;
-
 const socialIcons: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   github: Github,
   linkedin: Linkedin,
@@ -48,7 +42,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
   const heroBio = about.shortBio?.trim() || about.bio?.trim();
   const resumeUrl = about.resumeUrl?.trim() || '';
   const workExperience = (about.experience ?? [])
-    .filter((item) => item.type === 'work')
+    .filter((item) => item.type?.trim().toLowerCase() === 'work')
     .sort((left, right) => right.startDate.localeCompare(left.startDate))
     .slice(0, 3);
   const highlights = (featuredProjects ?? []).slice(0, 3);
@@ -59,13 +53,12 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
   const visible = useInView(hero);
   const reduced = useReducedMotion();
   const [cycle, setCycle] = useState(0);
-  const [language, greeting] = greetings[cycle % greetings.length];
 
   useEffect(() => {
-    if (reduced || !visible || isIntroOpen) return;
+    if (realRoles.length < 2 || reduced || !visible || isIntroOpen) return;
     const timer = window.setInterval(() => setCycle(index => index + 1), 4000);
     return () => window.clearInterval(timer);
-  }, [reduced, visible, isIntroOpen]);
+  }, [realRoles.length, reduced, visible, isIntroOpen]);
 
   return (
     <section ref={hero} data-scene="terrain" className="relative">
@@ -75,20 +68,10 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
         <div className="hero-glow-b absolute bottom-[8%] right-[8%] size-[30vh] rounded-full" />
         <div className="absolute inset-0 bg-gradient-to-r from-bg/80 via-bg/40 to-transparent" />
       </div>
-      <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 md:min-h-[calc(100svh-5rem)] md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:gap-8 md:py-16 lg:gap-16 lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 md:min-h-[min(48rem,calc(100svh-5rem))] md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:gap-8 md:py-16 lg:gap-16 lg:px-8">
         <div className="homepage-reveal min-w-0 [overflow-wrap:anywhere]">
-          <h1 className="font-display font-bold leading-none tracking-[-0.045em] text-text-primary">
-            <motion.span
-              lang={language}
-              key={language}
-              initial={reduced || !cycle ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="mb-1 block text-[clamp(1.75rem,4.1vw,3.75rem)] tracking-tight"
-            >
-              {greeting}
-            </motion.span>{' '}
-            <span className="block text-[clamp(3.5rem,9vw,7.75rem)]">{firstName}<span className="text-teal">.</span></span>
+          <h1 className="font-display text-[clamp(2.9rem,7.3vw,6.6rem)] font-bold leading-[1.02] tracking-[-0.06em] text-text-primary">
+            Hi, I’m {firstName}<span className="sr-only">{fullName.slice(firstName.length)}</span><span className="text-teal">.</span>
           </h1>
           {realRoles.length > 0 && (
             <p className="mt-4 grid font-display text-xl font-semibold leading-tight text-teal md:text-2xl lg:text-3xl">
@@ -96,7 +79,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
                 const active = index === cycle % realRoles.length;
                 return (
                   <span
-                    key={role}
+                    key={role + index}
                     aria-hidden={!active}
                     className={cn('col-start-1 row-start-1 motion-safe:transition-all motion-safe:duration-500',
                       active ? 'opacity-100' : 'pointer-events-none translate-y-1 select-none opacity-0')}
@@ -107,11 +90,9 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
               })}
             </p>
           )}
-          {heroBio && (
-            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-text-secondary md:mt-5 md:text-lg">
-              {heroBio}
-            </p>
-          )}
+          <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-text-secondary md:mt-5 md:text-lg">
+            I build web apps and connected devices. For SIMONAIR, I wired up aquarium sensors and built the dashboard researchers use to track water quality.
+          </p>
           <div className="mt-5 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3">
             <Button
               type="button"
@@ -145,18 +126,17 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
                   size={16}
                   aria-hidden="true"
                 />
-                Grab my CV
+                View CV
               </a>
             )}
           </div>
         </div>
 
-        <div className="homepage-reveal-soft flex min-w-0 flex-col items-center gap-2 md:col-start-2 md:row-start-1 md:gap-4 md:border-l md:border-line md:py-8 md:pl-6 lg:pl-12">
+        <div className="homepage-reveal-soft flex min-w-0 flex-col items-center gap-2 md:col-start-2 md:row-start-1 md:gap-4 md:pl-4">
           <HeroFlipCard
             key={portrait}
             fullName={fullName}
-            roles={realRoles}
-            location={about.location}
+            role={realRoles.length ? realRoles[cycle % realRoles.length] : undefined}
             avatarUrl={portrait}
             onImageError={() => setFailedAvatar(avatarUrl)}
           />
@@ -185,32 +165,32 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
       <ResponsiveModal
         isOpen={isIntroOpen}
         onClose={() => setIsIntroOpen(false)}
-        title={`${firstName} in 30 seconds`}
+        title="About me"
         titleId="hero-intro-modal-title"
         desktopWidthClassName="max-w-4xl"
         closeLabel="Close 30-second intro"
         footer={
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {resumeUrl ? (
               <a
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-bg-elevated px-5 py-2.5 text-sm font-medium text-text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-line-hover hover:text-teal active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
+                className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-bg-elevated px-3 py-2.5 text-sm font-medium text-text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-line-hover hover:text-teal active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
               >
                 <Download
                   className="mr-2 shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
                   size={16}
                   aria-hidden="true"
                 />
-                Grab my CV
+                View CV
               </a>
             ) : null}
             <a
               href="/about"
-              className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-transparent bg-teal px-5 py-2.5 text-sm font-semibold text-on-accent transition-all duration-300 ease-out hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_-8px_var(--teal-glow)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
+              className="group inline-flex min-h-[44px] items-center justify-center rounded-lg border border-transparent bg-teal px-3 py-2.5 text-sm font-semibold text-on-accent transition-all duration-300 ease-out hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_-8px_var(--teal-glow)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card md:text-base"
             >
-              Open full profile
+              Full profile
               <ArrowRight
                 className="ml-2 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1"
                 size={16}
@@ -220,7 +200,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
           </div>
         }
       >
-        <div className="space-y-6 [overflow-wrap:anywhere]">
+        <div className="space-y-4 [overflow-wrap:anywhere]">
           <section className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-5">
             <div className="aspect-square overflow-hidden rounded-full border border-line bg-bg-elevated">
               {portrait ? (
@@ -248,10 +228,9 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
                 {fullName}
               </p>
               {realRoles.length > 0 && (
-                <p className="text-sm leading-relaxed text-text-secondary">{realRoles.join(' · ')}</p>
+                <p className="text-sm leading-relaxed text-text-secondary">{realRoles[0]}</p>
               )}
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary md:text-sm">
-                {about.location ? <span>{about.location}</span> : null}
                 {about.availabilityStatus ? (
                   <span className="inline-flex items-center gap-2">
                     <span
@@ -290,22 +269,29 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
               >
                 Selected work
               </h4>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-3">
                 {highlights.map((project) => (
                   <a
                     key={project.id}
                     href={`/projects/${project.slug}`}
-                    className="group min-w-0 rounded-xl border border-line bg-bg-elevated p-4 transition-colors hover:border-line-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card"
+                    className="group flex min-w-0 items-start gap-3 rounded-lg sm:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card"
                   >
-                    <span className="font-mono text-xs uppercase tracking-wider text-text-secondary">
-                      {project.category}
-                    </span>
-                    <h5 className="mt-1 font-display text-sm font-semibold text-text-primary transition-colors group-hover:text-teal md:text-base">
-                      {project.title}
-                    </h5>
-                    <p className="mt-2 text-xs leading-relaxed text-text-secondary md:text-sm">
-                      {project.summary}
-                    </p>
+                    {(project.imageUrl || project.images?.[0]?.url) && (
+                      <img
+                        src={project.imageUrl || project.images?.[0]?.url}
+                        alt=""
+                        className="mb-2 aspect-[16/9] w-[32%] shrink-0 sm:w-full rounded-lg border border-line object-cover object-top"
+                        onError={event => { event.currentTarget.hidden = true; }}
+                      />
+                    )}
+                    <div>
+                      <h5 className="font-display text-sm font-semibold text-text-primary transition-colors group-hover:text-teal md:text-base">
+                        {project.title}
+                      </h5>
+                      <p className="mt-1 text-sm leading-snug text-text-secondary">
+                        {project.summary}
+                      </p>
+                    </div>
                   </a>
                 ))}
               </div>
@@ -320,7 +306,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
               >
                 Experience
               </h4>
-              <ul className="space-y-3">
+              <ul className="space-y-2">
                 {workExperience.map((item) => (
                   <li
                     key={`${item.organization}-${item.title}-${item.startDate}`}
@@ -346,7 +332,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
                 id="hero-intro-skills-title"
                 className="mb-3 font-mono text-xs font-medium uppercase tracking-wider text-text-secondary"
               >
-                Skills I use
+                Tools and skills
               </h4>
               <ul className="flex flex-wrap gap-2">
                 {about.skills.slice(0, 8).map((skill) => (

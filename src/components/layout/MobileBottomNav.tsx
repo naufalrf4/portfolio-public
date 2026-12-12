@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreHorizontal, X, ExternalLink } from 'lucide-react';
-import { NAV_ITEMS, OTHER_LINKS } from '../../lib/constants';
+import { MOBILE_NAV_ITEMS, MOBILE_MORE_LINKS } from '../../lib/constants';
 import { useAstroPathname } from '../../lib/useAstroPathname';
 import { cn } from '../../lib/utils';
 
@@ -9,7 +9,7 @@ interface MobileBottomNavProps {
 }
 
 const itemStyle =
-  'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-1 text-[0.6875rem] leading-tight font-medium [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-teal';
+  'relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-1 text-xs leading-tight font-medium [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-teal';
 const activeStyle =
   'text-text-primary before:absolute before:-top-1.5 before:h-0.5 before:w-6 before:rounded-full before:bg-teal';
 
@@ -19,7 +19,7 @@ export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
   const [otherOpen, setOtherOpen] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
-  const otherActive = OTHER_LINKS.some((link) => !link.external && isActive(link.href));
+  const otherActive = MOBILE_MORE_LINKS.some((link) => !link.external && isActive(link.href));
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 768px)');
@@ -37,8 +37,8 @@ export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-[1fr_1fr_1.05fr_1.4fr_1.05fr_1fr] gap-0.5 rounded-xl border border-line bg-bg-card px-0.5 py-1.5 shadow-lg">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5 rounded-xl border border-line bg-bg-card px-0.5 py-1.5 shadow-lg">
+        {MOBILE_NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
             <a
@@ -69,13 +69,13 @@ export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
           data-entity-id="other-links-toggle"
           data-entity-label={otherOpen ? 'Close other links' : 'Open other links'}
           className={cn(itemStyle, otherOpen || otherActive ? activeStyle : 'text-text-secondary hover:text-text-primary')}
-          aria-label="Other links"
+          aria-label="More links"
           aria-haspopup="dialog"
           aria-controls="mobile-other-links"
           aria-expanded={otherOpen}
         >
           <MoreHorizontal size={20} className={otherActive ? 'text-teal' : undefined} />
-          Other
+          More
         </button>
       </div>
 
@@ -91,7 +91,7 @@ export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
       >
         <div className="p-2">
           <div className="mb-1 flex items-center justify-between border-b border-line pb-1 pl-3">
-            <span id="mobile-other-title" className="text-sm font-semibold">Other Links</span>
+            <span id="mobile-other-title" className="text-sm font-semibold">More</span>
             <button
               type="button"
               aria-label="Close other links"
@@ -105,7 +105,7 @@ export function MobileBottomNav({ currentPath }: MobileBottomNavProps) {
               <X size={18} />
             </button>
           </div>
-          {OTHER_LINKS.map(({ href, label, icon: Icon, external }) => (
+          {MOBILE_MORE_LINKS.map(({ href, label, icon: Icon, external }) => (
             <a
               key={href}
               href={href}
