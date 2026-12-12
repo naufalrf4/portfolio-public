@@ -14,27 +14,85 @@ function getSessionId(): string {
   }
 }
 
-export function trackConversion(entityType: string, entityId: string): void {
-  if (typeof window === 'undefined') return;
+function cleanUrl(value: string): string {
+  try {
+    const url = new URL(value, document.baseURI);
+    if (!['http:', 'https:'].includes(url.protocol)) return url.protocol;
+    return url.origin + url.pathname;
+  } catch {
+    return '';
+  }
+}
 
+// A link's text, accessible name or tracking ID can itself contain a signed URL.
+function cleanLabel(value: string): string {
+  if (/^(?:https?:\/\/|\/\/|mailto:|tel:|data:)/i.test(value.trim())) return cleanUrl(value);
+  return value.split(/[?#](?=\S)|&(?=guestbook_|x-amz-|x-goog-|signature=)/i, 1)[0];
+}
+
+function sendAnalytics(event: {
+  eventType: string;
+  entityType: string;
+  entityId: string;
+  data?: { url: string; label?: string; title?: string };
+}): void {
   const body = JSON.stringify({
-    page: window.location.pathname || '/',
-    eventType: 'click',
-    entityType,
-    entityId,
+    ...event,
+    page: window.location.pathname,
     userSession: getSessionId(),
     timezone: getBrowserTimezone(),
   });
-
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon('/api/analytics', new Blob([body], { type: 'application/json' }));
-    return;
-  }
 
   fetch('/api/analytics', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
     keepalive: true,
+    referrerPolicy: 'no-referrer',
   }).catch(() => {});
+}
+
+export function trackConversion(entityType: string, entityId: string): void {
+  if (typeof window === 'undefined') return;
+  sendAnalytics({ eventType: 'click', entityType, entityId });
+}
+
+let lastTrackedPage = '';
+
+export function trackPageView(): void {
+  const page = window.location.pathname;
+  if (page === lastTrackedPage) return;
+  lastTrackedPage = page;
+  sendAnalytics({
+    eventType: 'pageview',
+    entityType: 'page',
+    entityId: page,
+    data: { title: cleanLabel(document.title), url: cleanUrl(window.location.href) },
+  });
+}
+
+export function trackClick(event: MouseEvent): void {
+  if (!(event.target instanceof Element)) return;
+  const target = event.target.closest<HTMLElement>('[data-analytics-button], a[href]');
+  if (!target) return;
+  const anchor =
+    target instanceof HTMLAnchorElement && !target.hasAttribute('data-analytics-button')
+      ? target
+      : null;
+  if (anchor && (!anchor.getAttribute('href') || anchor.protocol === 'javascript:')) return;
+
+  const { dataset } = target;
+  const href = anchor ? cleanUrl(anchor.href) : '';
+  const name = target.getAttribute('aria-label') || target.textContent?.trim();
+  const fallback = anchor ? href || 'link' : name || 'button';
+  const entityType = anchor ? (anchor.target === '_blank' ? 'outbound_link' : 'link') : 'button';
+  sendAnalytics({
+    eventType: dataset.eventType || 'click',
+    entityType: dataset.entityType || entityType,
+    entityId: cleanLabel(dataset.entityId || fallback) || entityType,
+    data: {
+      label: cleanLabel(dataset.entityLabel || name || fallback),
+      url: cleanUrl(dataset.entityUrl || anchor?.href || window.location.href),
+    },
+  });
 }
