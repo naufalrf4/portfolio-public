@@ -19,11 +19,13 @@ interface ChatWidgetProps {
 
 export function ChatWidget({ currentPath }: ChatWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const pathname = useAstroPathname(currentPath);
 
   const fullPage = pathname === '/ai-chatbot' || pathname === '/ai-chatbot/';
 
   useEffect(() => {
+    setReady(true);
     const desktop = window.matchMedia('(min-width: 64rem)');
     function syncWidget() {
       if (fullPage || !desktop.matches) {
@@ -69,7 +71,8 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
       <button
         type="button"
         onClick={handleToggle}
-        className={cn(launcher, 'bottom-6 right-6 hidden lg:flex')}
+        disabled={!ready}
+        className={cn(launcher, 'bottom-6 right-6 hidden lg:flex disabled:invisible')}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
