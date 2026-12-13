@@ -75,6 +75,7 @@ Authoritative AI control contract for this repository.
 - Project detail `content` from Admin may arrive as plain text/markdown or serialized Tiptap JSON, so public renderers must support both formats safely.
 - Public project detail pages now consume only the simplified slug contract (`summary`, `description`, `content`, `images`) and must not depend on legacy `contexts` payloads.
 - Public contact and booking flows go through local Astro API proxies (`src/pages/api/contact.ts`, `src/pages/api/bookings.ts`, `src/pages/api/bookings/available.ts`) so the browser never depends on the Admin base URL directly.
+- Below the `lg` breakpoint the floating chat launcher links to `/ai-chatbot` above mobile navigation. At `lg` and wider it toggles the floating panel. Hide both launchers on the AI page.
 - Public AI chat stays same-origin in the browser through `src/pages/api/rag/chat.ts`; the Astro route calls the Admin public RAG proxy over `ADMIN_API_URL`, and only Admin calls the private RAG service. Never expose a raw RAG hostname or service token to this app.
 - Public currently does not call Astro's server `Astro.session` API; if adding it, configure the Cloudflare `SESSION` KV binding in Wrangler and verify the Pages runtime.
 - Guestbook auth now returns directly to `/#guestbook`; `src/components/home/Guestbook.tsx` owns syncing `guestbook_*` query params into local storage and reopening the modal, so the guestbook sign-in flow should stay modal-based instead of routing users through a dedicated public sign-in page.

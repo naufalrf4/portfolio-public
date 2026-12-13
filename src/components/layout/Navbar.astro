@@ -1,7 +1,7 @@
 ---
 import { NAV_ITEMS, OTHER_LINKS } from '../../lib/constants';
 import { getPresenceSocketUrl } from '@/lib/site';
-import { ChevronDown, ExternalLink, MessageCircle } from 'lucide-react';
+import { ChevronDown, ExternalLink } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/ui';
 import { PresenceChip } from '@/components/shared';
 
@@ -96,15 +96,6 @@ const isActive = (href: string) => {
           </div>
         </div>
 
-        {!isActive('/ai-chatbot') && (
-          <a
-            href="/ai-chatbot"
-            aria-label="Open AI Assistant"
-            class="grid size-11 shrink-0 place-items-center rounded-lg text-teal hover:bg-bg-elevated md:hidden"
-          >
-            <MessageCircle size={20} />
-          </a>
-        )}
         <AnimatedThemeToggler client:load className="h-11 w-11 md:ml-1" />
         <PresenceChip client:load currentPath={currentPath} socketUrl={presenceSocketUrl} />
       </div>
