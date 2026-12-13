@@ -17,6 +17,7 @@ interface GuestbookUser {
 
 interface GuestbookModalProps {
   isOpen: boolean;
+  returnFocusRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   user: GuestbookUser | null;
   onSuccess: () => Promise<void> | void;
@@ -27,6 +28,7 @@ const CALLBACK_URL = '/#guestbook';
 
 export function GuestbookModal({
   isOpen,
+  returnFocusRef,
   onClose,
   user,
   onSuccess,
@@ -76,7 +78,7 @@ export function GuestbookModal({
     }
 
     if (hasTurnstile && !turnstileToken) {
-      setError('Complete the security check before posting.');
+      setError('Complete the CAPTCHA verification before posting.');
       return;
     }
 
@@ -136,6 +138,7 @@ export function GuestbookModal({
       onClose={onClose}
       title={title}
       titleId="guestbook-modal-title"
+      returnFocusRef={returnFocusRef}
       description={description}
       disableClose={isSubmitting || isSigningIn}
       bodyClassName="px-5 pb-5 md:px-7 md:pb-6"

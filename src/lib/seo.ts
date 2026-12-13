@@ -63,6 +63,11 @@ function isoDate(value: string | null | undefined): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
+];
+
 // `projectDate` is free text (`text()`, validated as `z.string().max(50)`), so it
 // carries values like '2025', '2024-06', or a range such as '2023 - 2024'. Schema.org
 // Date accepts ISO 8601 at reduced precision, so partial values are emitted as-is
@@ -71,7 +76,17 @@ function isoDate(value: string | null | undefined): string | undefined {
 function isoPartialDate(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
   // The CMS also contains "2026 (ongoing)". Date.parse would invent January.
-  const date = value.trim().replace(/^(\d{4})\s*\(ongoing\)$/i, '$1');
+  let date = value.trim().replace(/^(\d{4})\s*\(ongoing\)$/i, '$1');
+  // Keep the supplied precision for "Jun 2026", "June 5, 2026" and "5 June 2026".
+  const named = /^(?:(\d{1,2})\s+)?([a-z]+)(?:\s+(\d{1,2}),?)?\s+(\d{4})$/i.exec(date);
+  if (named) {
+    const [, dayFirst, monthName, dayLast, year] = named;
+    const name = monthName.toLowerCase();
+    const month = MONTHS.findIndex((m) => m === name || m.slice(0, 3) === name) + 1;
+    if (!month || (dayFirst && dayLast)) return undefined;
+    const day = dayFirst || dayLast;
+    date = year + '-' + String(month).padStart(2, '0') + (day ? '-' + day.padStart(2, '0') : '');
+  }
   if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) return undefined;
   // A round trip catches impossible dates such as February 30.
   return isoDate(date)?.startsWith(date) ? date : undefined;

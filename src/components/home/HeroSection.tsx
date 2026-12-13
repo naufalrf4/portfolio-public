@@ -91,7 +91,7 @@ export function HeroSection({ about, featuredProjects }: HeroSectionProps) {
             </p>
           )}
           <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-text-secondary md:mt-5 md:text-lg">
-            I build web apps and connected devices. For SIMONAIR, I wired up aquarium sensors and built the dashboard researchers use to track water quality.
+            {heroBio || 'I build web apps and connected devices. For SIMONAIR, I wired up aquarium sensors and built the dashboard researchers use to track water quality.'}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2 md:mt-8 md:gap-3">
             <Button

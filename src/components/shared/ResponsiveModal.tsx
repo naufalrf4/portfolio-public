@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -15,10 +15,14 @@ interface ResponsiveModalProps {
   bodyClassName?: string;
   contentClassName?: string;
   titleId?: string;
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
   closeLabel?: string;
   disableClose?: boolean;
 }
 
+// Independently hydrated islands can open a second dialog on an OAuth return.
+const openDialogs: HTMLElement[] = [];
+let previousOverflow = '';
 const MOBILE_BREAKPOINT = 768;
 const overlayTransition = { duration: 0.28, ease: [0.22, 1, 0.36, 1] };
 const desktopTransition = { duration: 0.34, ease: [0.34, 1.56, 0.64, 1] };
@@ -37,10 +41,14 @@ export function ResponsiveModal({
   desktopWidthClassName,
   bodyClassName,
   contentClassName,
-  titleId,
+  titleId: suppliedTitleId,
+  returnFocusRef,
   closeLabel = 'Close modal',
   disableClose = false,
 }: ResponsiveModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const generatedTitleId = useId();
+  const titleId = suppliedTitleId ?? generatedTitleId;
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -69,53 +77,55 @@ export function ResponsiveModal({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return;
 
-    const previousOverflow = document.body.style.overflow;
     const previousFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = titleId
-      ? document.getElementById(titleId)?.closest<HTMLElement>('[role="dialog"]')
-      : null;
-    document.body.style.overflow = 'hidden';
-
+      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+    if (openDialogs.length === 0) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    openDialogs.push(dialog);
+    const isTopmost = () => openDialogs.at(-1) === dialog;
     const getFocusableElements = () =>
-      dialog
-        ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-            (element) =>
-              !element.hasAttribute('hidden') &&
-              element.getAttribute('aria-hidden') !== 'true' &&
-              element.getClientRects().length > 0,
-          )
-        : [];
+      Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (element) =>
+          !element.hasAttribute('hidden') &&
+          element.getAttribute('aria-hidden') !== 'true' &&
+          element.getClientRects().length > 0,
+      );
 
     const focusFrame = window.requestAnimationFrame(() => {
+      if (!isTopmost()) return;
       const firstElement = getFocusableElements()[0];
       (firstElement ?? dialog)?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !disableCloseRef.current) {
-        onCloseRef.current();
+      if (!isTopmost() || event.defaultPrevented) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (!disableCloseRef.current) onCloseRef.current();
         return;
       }
 
-      if (event.key !== 'Tab' || !dialog) {
+      if (event.key !== 'Tab') {
         return;
       }
 
       const focusableElements = getFocusableElements();
       const firstElement = focusableElements[0];
       const lastElement = focusableElements[focusableElements.length - 1];
-      const focusIsOutsideDialog =
-        document.activeElement instanceof Node && !dialog.contains(document.activeElement);
+      const focusIsOutsideTabOrder =
+        !focusableElements.some((element) => element === document.activeElement);
 
       if (!firstElement || !lastElement) {
         event.preventDefault();
         dialog.focus({ preventScroll: true });
-      } else if (focusIsOutsideDialog) {
+      } else if (focusIsOutsideTabOrder) {
         event.preventDefault();
         (event.shiftKey ? lastElement : firstElement).focus();
       } else if (event.shiftKey && document.activeElement === firstElement) {
@@ -130,14 +140,19 @@ export function ResponsiveModal({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       window.cancelAnimationFrame(focusFrame);
-      if (previousFocus?.isConnected) {
-        previousFocus.focus({ preventScroll: true });
-      }
+      const restoreFocus = isTopmost();
+      openDialogs.splice(openDialogs.indexOf(dialog), 1);
+      const parent = openDialogs.at(-1);
+      if (!parent) document.body.style.overflow = previousOverflow;
+      if (!restoreFocus) return;
+
+      const opener = previousFocus?.isConnected ? previousFocus : returnFocusRef?.current;
+      const target = parent && !parent.contains(opener ?? null) ? parent : opener;
+      target?.focus({ preventScroll: true });
     };
-  }, [isMounted, isOpen, titleId]);
+  }, [isMounted, isOpen, returnFocusRef]);
 
   if (!isMounted) {
     return null;
@@ -171,6 +186,7 @@ export function ResponsiveModal({
 
           <div className="pointer-events-none absolute inset-0 z-[122] flex items-end justify-center p-0 md:items-center md:p-6 lg:p-8">
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}

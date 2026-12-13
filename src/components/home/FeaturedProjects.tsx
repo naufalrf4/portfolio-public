@@ -29,8 +29,11 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {featuredProjects.map((project, index) => {
-            const thumbnailUrl = project.imageUrl || project.images?.[0]?.url;
-            const thumbnailAlt = project.imageUrl ? project.title : project.images?.[0]?.alt || project.title;
+            const firstImage = project.images?.[0];
+            const thumbnailUrl = project.imageUrl || firstImage?.url;
+            const thumbnailAlt = firstImage?.url === thumbnailUrl
+              ? (firstImage?.alt || project.title)
+              : project.title;
 
             return (
               <BlurFade

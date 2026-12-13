@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, UserCircle2 } from 'lucide-react';
 import { Button } from '../shared/Button';
 import { Section } from '../shared/Section';
@@ -90,7 +90,7 @@ export function Guestbook({
   const [entries, setEntries] = useState<GuestbookEntry[]>(initialEntries);
   const [user, setUser] = useState<StoredGuestbookUser | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const composeButton = useRef<HTMLButtonElement>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
@@ -130,19 +130,19 @@ export function Guestbook({
   const homePreview = useMemo(() => entries.slice(0, HOME_PREVIEW_COUNT), [entries]);
   const homeRows = useMemo(() => buildRows(homePreview, HOME_ROWS), [homePreview]);
 
-  async function refreshEntries(): Promise<void> {
-    const response = await fetch('/api/guestbook');
-    if (!response.ok) {
-      throw new Error('Your message was posted. Reload the page to see the latest entries.');
-    }
-    const payload = (await response.json()) as GuestbookResponse;
-    setEntries(payload.data?.entries ?? payload.entries ?? []);
-  }
-
   async function handleSuccess(): Promise<void> {
-    setError(null);
-    setSuccess('Your message has been added to the guestbook.');
-    await refreshEntries();
+    // The write already succeeded. A failed refresh must not invite a second post.
+    try {
+      const response = await fetch('/api/guestbook');
+      if (!response.ok) throw new Error('Guestbook refresh failed');
+      const payload = (await response.json()) as GuestbookResponse;
+      const updated = payload.data?.entries ?? payload.entries;
+      if (!Array.isArray(updated)) throw new Error('Missing guestbook entries');
+      setEntries(updated);
+      setSuccess('Your message has been added to the guestbook.');
+    } catch {
+      setSuccess('Your message was posted. Reload the page to see the latest entries.');
+    }
   }
 
   function handleSignOut(): void {
@@ -175,6 +175,7 @@ export function Guestbook({
             </div>
           </div>
           <Button
+            ref={composeButton}
             variant="primary"
             size="md"
             onClick={() => setIsModalOpen(true)}
@@ -213,6 +214,7 @@ export function Guestbook({
   const modal = (
     <GuestbookModal
       isOpen={isModalOpen}
+      returnFocusRef={composeButton}
       onClose={() => setIsModalOpen(false)}
       user={user}
       onSuccess={handleSuccess}
@@ -235,8 +237,7 @@ title={heroTitle}
             )}
             <div className="relative">
               {composerCard}
-              {success && <p className="mt-4 font-mono text-xs text-teal">{success}</p>}
-              {error && <p className="mt-4 font-mono text-xs text-[var(--error)]">{error}</p>}
+              {success && <p role="status" className="mt-4 font-mono text-xs text-teal">{success}</p>}
             </div>
           </div>
 
@@ -334,8 +335,7 @@ title={heroTitle}
 
             <div className="relative mt-12">
               {composerCard}
-              {success && <p className="mt-4 font-mono text-xs text-teal">{success}</p>}
-              {error && <p className="mt-4 font-mono text-xs text-[var(--error)]">{error}</p>}
+              {success && <p role="status" className="mt-4 font-mono text-xs text-teal">{success}</p>}
             </div>
 
             <a

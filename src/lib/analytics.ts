@@ -26,8 +26,15 @@ function cleanUrl(value: string): string {
 
 // A link's text, accessible name or tracking ID can itself contain a signed URL.
 function cleanLabel(value: string): string {
-  if (/^(?:https?:\/\/|\/\/|mailto:|tel:|data:)/i.test(value.trim())) return cleanUrl(value);
-  return value.split(/[?#](?=\S)|&(?=guestbook_|x-amz-|x-goog-|signature=)/i, 1)[0];
+  return value.replace(/\S+/g, (word) => {
+    if (/^(?:https?:\/\/|\/\/|mailto:|tel:|data:)\S/i.test(word)) return cleanUrl(word);
+    // Human labels can contain "C#.NET", "Issue #42" or "Data: ...".
+    if (/^#\d+$/.test(word)) return word;
+    if (word.includes('/') || /^[?#]|\.\w+[?#]|[?&][^?#&=]+=/.test(word)) {
+      return word.split(/[?#]|&(?=guestbook_|x-amz-|x-goog-|signature=)/i, 1)[0];
+    }
+    return word;
+  });
 }
 
 function sendAnalytics(event: {

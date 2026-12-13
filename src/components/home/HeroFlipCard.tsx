@@ -33,6 +33,7 @@ export function HeroFlipCard({ fullName, role, avatarUrl, onImageError }: HeroFl
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
   const [manualFace, setManualFace] = useState<'photo' | 'terminal' | null>(null);
+  const [toggleFocused, setToggleFocused] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const portrait = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -51,11 +52,11 @@ export function HeroFlipCard({ fullName, role, avatarUrl, onImageError }: HeroFl
       setStep(end);
       return;
     }
-    if (manualFace || step > end) return;
+    if (manualFace || step > end || (toggleFocused && step === end)) return;
     const pause = step === end ? 700 : step === 0 || step === whoami.length || step === photoStart - 1 ? 450 : 95;
     const timer = window.setTimeout(() => setStep(step + 1), pause);
     return () => window.clearTimeout(timer);
-  }, [step, end, manualFace, reduced]);
+  }, [step, end, manualFace, reduced, toggleFocused]);
 
   return (
     <ThreeDCard maxTilt={5} glare={false} className="mx-auto w-full max-w-[360px] [overflow-wrap:anywhere]">
@@ -114,6 +115,8 @@ export function HeroFlipCard({ fullName, role, avatarUrl, onImageError }: HeroFl
         <button
           type="button"
           disabled={!loaded}
+          onFocus={() => setToggleFocused(true)}
+          onBlur={() => setToggleFocused(false)}
           onClick={() => setManualFace(flipped ? 'terminal' : 'photo')}
           className="disabled:invisible absolute inset-0 flex cursor-pointer items-start justify-end rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
           aria-label={flipped ? 'Show terminal' : 'Show profile photo'}
