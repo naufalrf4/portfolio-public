@@ -36,7 +36,7 @@ export function ScrollToTopButton({ currentPath }: ScrollToTopButtonProps) {
       data-entity-label={`Scroll to top: ${pathname}`}
       className={cn(
         'fixed z-[47] flex h-12 w-12 items-center justify-center rounded-full border border-line bg-bg-card/90 text-teal backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1 hover:border-line-hover hover:shadow-[0_8px_24px_-8px_var(--teal-glow)]',
-        pathname === '/ai-chatbot'
+        pathname === '/ai-chatbot' || pathname === '/ai-chatbot/'
           ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 md:bottom-8 md:right-8'
           : 'bottom-[calc(9rem+env(safe-area-inset-bottom))] right-5 md:bottom-24 md:right-6',
         visible
