@@ -40,12 +40,12 @@ export function ChatSidebar({ onSelectPrompt, isLoading, className }: ChatSideba
         </ul>
       </div>
 
-      {/* Try asking — wrapped chips on mobile, stacked list on lg+ */}
+      {/* Try asking — horizontal prompts on small screens, stacked on lg+ */}
       <div>
         <p className="hidden font-mono text-xs uppercase tracking-[0.2em] text-text-tertiary lg:block">
           Try asking
         </p>
-        <div className="flex flex-wrap gap-2 lg:mt-3 lg:flex-col lg:flex-nowrap">
+        <div className="flex gap-2 overflow-x-auto p-1 lg:mt-3 lg:flex-col lg:overflow-visible lg:p-0">
           {QUICK_PROMPTS.map((prompt) => (
             <button
               key={prompt}
@@ -57,9 +57,10 @@ export function ChatSidebar({ onSelectPrompt, isLoading, className }: ChatSideba
               data-entity-id={prompt}
               data-entity-label={prompt}
               className={cn(
-                'rounded-full border border-line bg-bg-elevated px-3 py-1.5',
+                'min-h-11 shrink-0 rounded-full border border-line bg-bg-elevated px-3 py-1.5',
                 'text-left text-xs font-medium text-text-secondary transition-colors',
                 'hover:border-teal/40 hover:text-teal hover:bg-[var(--teal-soft)]',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal',
                 'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-text-secondary disabled:hover:bg-bg-elevated',
                 'lg:w-full lg:rounded-xl lg:px-3.5 lg:py-2.5'
               )}

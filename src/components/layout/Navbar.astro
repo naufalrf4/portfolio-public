@@ -10,23 +10,25 @@ const presenceSocketUrl = getPresenceSocketUrl();
 
 const isActive = (href: string) => {
   if (href === '/') return currentPath === '/';
-  return currentPath.startsWith(href);
-};---
+  return currentPath === href || currentPath.startsWith(href + '/');
+};
+---
 
-<header id="site-header" class="sticky top-0 z-50 px-4 pt-4 transition-[padding] duration-300">
+<header id="site-header" class="sticky top-0 z-[55] px-2 pt-2 md:px-4 md:pt-3">
   <nav
     id="site-nav"
-    class="mx-auto max-w-7xl rounded-xl border border-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-md px-4 sm:px-6 lg:px-8 transition-all duration-300"
+    aria-label="Site"
+    class="mx-auto max-w-7xl rounded-xl border border-line bg-[color-mix(in_srgb,var(--bg)_94%,transparent)] px-4 backdrop-blur-md sm:px-6 lg:px-8"
   >
-    <div id="site-nav-inner" class="flex h-16 items-center justify-between transition-all duration-300">
+    <div id="site-nav-inner" class="flex min-h-14 items-center justify-between md:min-h-16">
       <a
         href="/"
-        class="text-xl font-bold font-display text-teal transition-colors duration-300 hover:brightness-110"
+        class="inline-flex min-h-11 min-w-11 items-baseline pt-2 font-display text-xl font-bold text-teal"
       >
-        Nau.
+        <span class="font-mono text-sm" aria-hidden="true">~/</span>naufal
       </a>
 
-      <div class="flex items-center gap-1">
+      <div class="flex min-w-0 items-center gap-1">
         <div class="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((link) => (
             <a
@@ -35,22 +37,24 @@ const isActive = (href: string) => {
               data-nav-href={link.href}
               data-active={isActive(link.href) ? 'true' : undefined}
               aria-current={isActive(link.href) ? 'page' : undefined}
-              class="nav-link px-4 py-2 rounded-lg text-sm font-medium"
+              class="nav-link nav-primary inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium lg:px-4"
             >
               {link.label}
             </a>
           ))}
 
-          <div class="relative group" id="other-dropdown-container">
+          <div class="relative" id="other-dropdown-container">
             <button
               id="other-dropdown-trigger"
-              class="nav-link flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium"
+              type="button"
+              class="nav-link nav-primary flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium lg:px-4"
+              aria-controls="other-dropdown-menu"
               aria-expanded="false"
             >
-              Other
+              More
               <ChevronDown
                 size={16}
-                className="transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
+                className="motion-safe:transition-transform"
               />
             </button>
 
@@ -71,6 +75,7 @@ const isActive = (href: string) => {
                     data-nav-link={!isExternal ? true : undefined}
                     data-nav-href={!isExternal ? link.href : undefined}
                     data-active={active && !isExternal ? 'true' : undefined}
+                    aria-current={active && !isExternal ? 'page' : undefined}
                     class="nav-link group/item flex items-center gap-3 px-4 py-3 mx-2 rounded-lg text-sm"
                   >
                     <Icon
@@ -81,7 +86,7 @@ const isActive = (href: string) => {
                     {isExternal && (
                       <ExternalLink
                         size={14}
-                        className="text-text-tertiary transition-all duration-300 ease-out group-hover/item:opacity-100 group-hover/item:translate-x-0.5 opacity-60"
+                        className="text-text-secondary"
                       />
                     )}
                   </a>
@@ -91,7 +96,7 @@ const isActive = (href: string) => {
           </div>
         </div>
 
-        <AnimatedThemeToggler client:load className="ml-1" />
+        <AnimatedThemeToggler client:load className="h-11 w-11 md:ml-1" />
         <PresenceChip client:load currentPath={currentPath} socketUrl={presenceSocketUrl} />
       </div>
     </div>
@@ -109,21 +114,33 @@ const isActive = (href: string) => {
     color: var(--text-primary);
     background-color: var(--bg-elevated);
   }
-  .nav-link[data-active] {
-    color: var(--teal);
+  #site-nav :global(:focus-visible) {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .nav-link[data-active],
+  #other-dropdown-container:has([aria-current]) button,
+  #other-dropdown-trigger[aria-expanded="true"] {
+    color: var(--text-primary);
+  }
+  .nav-primary[data-active],
+  #other-dropdown-container:has([aria-current]) button {
+    position: relative;
+  }
+  .nav-primary[data-active]::after,
+  #other-dropdown-container:has([aria-current]) button::after {
+    content: '';
+    position: absolute;
+    inset: auto calc(50% - 0.75rem) 0;
+    height: 2px;
+    background: var(--teal);
+    border-radius: 2px;
+  }
+  #other-dropdown-menu [aria-current] {
     background-color: var(--teal-soft);
   }
-
-  
-  :global(#site-header.is-scrolled) {
-    padding-top: 0.5rem;
-  }
-  :global(#site-header.is-scrolled #site-nav) {
-    border-color: var(--border-hover);
-    background-color: color-mix(in srgb, var(--bg) 92%, transparent);
-  }
-  :global(#site-header.is-scrolled #site-nav-inner) {
-    height: 3.25rem;
+  #other-dropdown-trigger[aria-expanded="true"] :global(svg) {
+    transform: rotate(180deg);
   }
 
 </style>
@@ -166,92 +183,69 @@ const isActive = (href: string) => {
     const container = document.getElementById('other-dropdown-container');
     const trigger = document.getElementById('other-dropdown-trigger');
     const menu = document.getElementById('other-dropdown-menu');
+    if (!container || !trigger || !menu) return;
     let isOpen = false;
+    let openedByHover = false;
     let hoverTimeout: number | null = null;
 
-    function setOpen(state: boolean) {
+    const setOpen = (state: boolean, fromHover = false) => {
+      if (hoverTimeout) clearTimeout(hoverTimeout);
       isOpen = state;
-      if (state) {
-        menu?.classList.remove('hidden');
-        trigger?.setAttribute('aria-expanded', 'true');
-        trigger?.setAttribute('data-active', 'true');
-      } else {
-        menu?.classList.add('hidden');
-        trigger?.setAttribute('aria-expanded', 'false');
-        trigger?.removeAttribute('data-active');
-      }
-    }
+      openedByHover = fromHover;
+      menu.classList.toggle('hidden', !state);
+      trigger.setAttribute('aria-expanded', String(state));
+    };
 
     const handleMouseEnter = () => {
       if (hoverTimeout) clearTimeout(hoverTimeout);
-      hoverTimeout = window.setTimeout(() => setOpen(true), 100);
+      if (!isOpen) hoverTimeout = window.setTimeout(() => setOpen(true, true), 100);
     };
 
     const handleMouseLeave = () => {
       if (hoverTimeout) clearTimeout(hoverTimeout);
-      hoverTimeout = window.setTimeout(() => setOpen(false), 150);
+      if (openedByHover && !menu.contains(document.activeElement)) {
+        hoverTimeout = window.setTimeout(() => setOpen(false), 150);
+      }
     };
 
-    const handleTriggerClick = (e: Event) => {
-      e.stopPropagation();
-      setOpen(!isOpen);
-    };
+    const handleTriggerClick = () => setOpen(openedByHover || !isOpen);
 
     const handleDocumentClick = (e: Event) => {
-      if (container && !container.contains(e.target as Node)) {
+      if (!container.contains(e.target as Node)) {
         setOpen(false);
       }
     };
 
     const handleDocumentKeydown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (isOpen && e.key === 'Escape') {
         setOpen(false);
+        if (container.contains(document.activeElement)) trigger.focus();
       }
     };
 
-    container?.addEventListener('mouseenter', handleMouseEnter);
-    container?.addEventListener('mouseleave', handleMouseLeave);
-    trigger?.addEventListener('click', handleTriggerClick);
+    container.addEventListener('mouseenter', handleMouseEnter);
+    container.addEventListener('mouseleave', handleMouseLeave);
+    trigger.addEventListener('click', handleTriggerClick);
     document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('focusin', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);
 
     return () => {
       if (hoverTimeout) clearTimeout(hoverTimeout);
-      container?.removeEventListener('mouseenter', handleMouseEnter);
-      container?.removeEventListener('mouseleave', handleMouseLeave);
-      trigger?.removeEventListener('click', handleTriggerClick);
+      container.removeEventListener('mouseenter', handleMouseEnter);
+      container.removeEventListener('mouseleave', handleMouseLeave);
+      trigger.removeEventListener('click', handleTriggerClick);
       document.removeEventListener('click', handleDocumentClick);
+      document.removeEventListener('focusin', handleDocumentClick);
       document.removeEventListener('keydown', handleDocumentKeydown);
     };
-  }
-
-  function bindHeaderShrink() {
-    const header = document.getElementById('site-header');
-    let ticking = false;
-
-    const update = () => {
-      ticking = false;
-      header?.classList.toggle('is-scrolled', window.scrollY > 24);
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }
 
   const windowWithNavbarCleanup = window as WindowWithNavbarCleanup;
 
   function refreshNavbar() {
     windowWithNavbarCleanup.__navbarCleanup?.();
-    const cleanups = [bindNavbarDropdown(), bindHeaderShrink()];
-    windowWithNavbarCleanup.__navbarCleanup = () => cleanups.forEach((fn) => fn());
+    windowWithNavbarCleanup.__navbarCleanup = bindNavbarDropdown();
     syncNavbarActiveState();
   }
 

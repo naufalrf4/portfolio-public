@@ -38,7 +38,7 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
           placeholder="Type your message..."
           disabled={isLoading}
           className={cn(
-            'flex-1 rounded-lg border border-line bg-bg-card px-4 py-3 text-text-primary',
+            'min-w-0 flex-1 rounded-lg border border-line bg-bg-card px-4 py-3 text-text-primary',
             'focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/40',
             'placeholder:text-text-tertiary',
             'transition-all duration-200',

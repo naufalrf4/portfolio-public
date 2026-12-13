@@ -75,6 +75,7 @@ Authoritative AI control contract for this repository.
 - Project detail `content` from Admin may arrive as plain text/markdown or serialized Tiptap JSON, so public renderers must support both formats safely.
 - Public project detail pages now consume only the simplified slug contract (`summary`, `description`, `content`, `images`) and must not depend on legacy `contexts` payloads.
 - Public contact and booking flows go through local Astro API proxies (`src/pages/api/contact.ts`, `src/pages/api/bookings.ts`, `src/pages/api/bookings/available.ts`) so the browser never depends on the Admin base URL directly.
+- Below the `lg` breakpoint the floating chat launcher links to `/ai-chatbot` above mobile navigation. At `lg` and wider it toggles the floating panel. Hide both launchers on the AI page.
 - Public AI chat stays same-origin in the browser through `src/pages/api/rag/chat.ts`; the Astro route calls the Admin public RAG proxy over `ADMIN_API_URL`, and only Admin calls the private RAG service. Never expose a raw RAG hostname or service token to this app.
 - Public currently does not call Astro's server `Astro.session` API; if adding it, configure the Cloudflare `SESSION` KV binding in Wrangler and verify the Pages runtime.
 - Guestbook auth now returns directly to `/#guestbook`; `src/components/home/Guestbook.tsx` owns syncing `guestbook_*` query params into local storage and reopening the modal, so the guestbook sign-in flow should stay modal-based instead of routing users through a dedicated public sign-in page.
@@ -85,5 +86,6 @@ Authoritative AI control contract for this repository.
 - The homepage guestbook list now follows a compact legacy-style marquee strip instead of stacked cards; keep the CTA separate and preserve the compact repeated-pill presentation.
 - With Astro `ClientRouter` enabled, React islands that depend on the current pathname must derive it from the browser and resync on `astro:page-load`; a one-time `Astro.url.pathname` prop will go stale after client-side navigation.
 - Public first-party analytics now go through the local Astro proxy route `src/pages/api/analytics.ts`; keep browser telemetry same-origin and forward source headers to Admin instead of posting directly to the Admin hostname from the browser.
+- Send page views, clicks and conversions through `src/lib/analytics.ts`. Strip queries and fragments from URLs, including URLs embedded in labels and IDs. Preserve ordinary label punctuation and suppress the request referrer.
 - The shared Presence route is reverse-proxied under `/presence`; health checks must replace the final `/ws` with `/health` while preserving that prefix, or the client will stop before opening its WebSocket.
 - `astro.config.mjs` selects Cloudflare only when `CF_PAGES=1`; normal builds use `@astrojs/node` standalone for the parent's VPS rollback service. `Dockerfile` builds this repo independently for the VPS fallback runtime.

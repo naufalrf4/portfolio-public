@@ -6,6 +6,12 @@ import { ChatWindow } from './ChatWindow';
 import { useAstroPathname } from '@/lib/useAstroPathname';
 
 const WIDGET_STATE_KEY = 'portfolio-chat-widget-open';
+const launcher = cn(
+  'fixed z-[60] size-14 items-center justify-center rounded-full bg-teal text-on-accent',
+  'shadow-[0_8px_24px_-8px_var(--teal-glow)] hover:shadow-[0_12px_32px_-8px_var(--teal-glow)]',
+  'motion-safe:transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
+);
 
 interface ChatWidgetProps {
   currentPath: string;
@@ -13,35 +19,28 @@ interface ChatWidgetProps {
 
 export function ChatWidget({ currentPath }: ChatWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [ready, setReady] = useState(false);
   const pathname = useAstroPathname(currentPath);
 
-  useEffect(() => {
-    if (pathname !== '/ai-chatbot') {
-      return;
-    }
-
-    setIsOpen(false);
-    sessionStorage.removeItem(WIDGET_STATE_KEY);
-  }, [pathname]);
+  const fullPage = pathname === '/ai-chatbot' || pathname === '/ai-chatbot/';
 
   useEffect(() => {
-    if (window.innerWidth < 768) {
-      sessionStorage.removeItem(WIDGET_STATE_KEY);
-      return;
+    setReady(true);
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    function syncWidget() {
+      if (fullPage || !desktop.matches) {
+        setIsOpen(false);
+        sessionStorage.removeItem(WIDGET_STATE_KEY);
+      } else {
+        setIsOpen(sessionStorage.getItem(WIDGET_STATE_KEY) === 'true');
+      }
     }
-
-    const stored = sessionStorage.getItem(WIDGET_STATE_KEY);
-    if (stored === 'true') {
-      setIsOpen(true);
-    }
-  }, []);
+    syncWidget();
+    desktop.addEventListener('change', syncWidget);
+    return () => desktop.removeEventListener('change', syncWidget);
+  }, [fullPage]);
 
   const handleToggle = useCallback(() => {
-    if (window.innerWidth < 768) {
-      window.location.href = '/ai-chatbot';
-      return;
-    }
-
     if (isOpen) {
       setIsOpen(false);
       sessionStorage.removeItem(WIDGET_STATE_KEY);
@@ -56,25 +55,25 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
     sessionStorage.removeItem(WIDGET_STATE_KEY);
   }, []);
 
-  if (pathname === '/ai-chatbot') {
+  if (fullPage) {
     return null;
   }
 
   return (
     <>
+      <a
+        href="/ai-chatbot"
+        aria-label="Open AI Assistant"
+        className={cn(launcher, 'bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 flex md:bottom-6 md:right-6 lg:hidden')}
+      >
+        <MessageCircle size={24} aria-hidden />
+      </a>
       <button
+        type="button"
         onClick={handleToggle}
-        className={cn(
-          'fixed bottom-28 md:bottom-6 left-4 md:left-auto md:right-6 z-[60]',
-          'w-14 h-14 rounded-full',
-          'bg-teal text-bg',
-          'shadow-[0_8px_24px_-8px_var(--teal-glow)]',
-          'hover:shadow-[0_12px_32px_-8px_var(--teal-glow)]',
-          'hover:scale-105',
-          'active:scale-95',
-          'transition-transform duration-300',
-          'flex items-center justify-center'
-        )}
+        disabled={!ready}
+        className={cn(launcher, 'bottom-6 right-6 hidden lg:flex disabled:invisible')}
+        aria-expanded={isOpen}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
         {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
@@ -88,7 +87,7 @@ export function ChatWidget({ currentPath }: ChatWidgetProps) {
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'fixed z-[60] bottom-24 right-6 w-96 h-[500px]'
+              'fixed z-[60] bottom-24 right-6 hidden w-96 h-[min(500px,calc(100dvh-7rem))] lg:block'
             )}
           >
             <ChatWindow onClose={handleClose} />

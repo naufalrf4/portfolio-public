@@ -17,6 +17,7 @@ interface GuestbookUser {
 
 interface GuestbookModalProps {
   isOpen: boolean;
+  returnFocusRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   user: GuestbookUser | null;
   onSuccess: () => Promise<void> | void;
@@ -27,6 +28,7 @@ const CALLBACK_URL = '/#guestbook';
 
 export function GuestbookModal({
   isOpen,
+  returnFocusRef,
   onClose,
   user,
   onSuccess,
@@ -103,7 +105,7 @@ export function GuestbookModal({
       } | null;
 
       if (!response.ok || !payload?.success) {
-        throw new Error(payload?.error?.message || 'Failed to submit guestbook entry.');
+        throw new Error(payload?.error?.message || 'Couldn’t post your message. Please try again.');
       }
 
       setMessage('');
@@ -113,7 +115,7 @@ export function GuestbookModal({
       onClose();
     } catch (submitError) {
       setError(
-        submitError instanceof Error ? submitError.message : 'Failed to submit guestbook entry.'
+        submitError instanceof Error ? submitError.message : 'Couldn’t post your message. Please try again.'
       );
       if (hasTurnstile) {
         setTurnstileToken('');
@@ -125,10 +127,10 @@ export function GuestbookModal({
   }
 
   const isComposerMode = Boolean(user?.email);
-  const title = isComposerMode ? 'Leave a message' : 'Sign in for guestbook';
+  const title = isComposerMode ? 'Leave a message' : 'Sign the guestbook';
   const description = isComposerMode
-    ? 'Share a short note, greeting, or memory. Your message will appear publicly in the guestbook.'
-    : 'Continue with Google to leave a message.';
+    ? 'Your message will be public. Please leave out private details.'
+    : 'Your name and profile photo may appear alongside your public message.';
 
   return (
     <ResponsiveModal
@@ -136,6 +138,7 @@ export function GuestbookModal({
       onClose={onClose}
       title={title}
       titleId="guestbook-modal-title"
+      returnFocusRef={returnFocusRef}
       description={description}
       disableClose={isSubmitting || isSigningIn}
       bodyClassName="px-5 pb-5 md:px-7 md:pb-6"
@@ -211,7 +214,7 @@ export function GuestbookModal({
               name="message"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Write something kind, memorable, or useful..."
+              placeholder="Write your message here…"
               rows={8}
               maxLength={500}
               disabled={isSubmitting}
@@ -259,7 +262,7 @@ export function GuestbookModal({
                   Sign in with Google
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-text-secondary">
-                  You will land right back here, ready to write your message.
+                  After you sign in, you’ll return here to write your message.
                 </p>
               </div>
             </div>

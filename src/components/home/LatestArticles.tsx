@@ -23,30 +23,15 @@ export function LatestArticles({ blogs }: LatestArticlesProps) {
         <BlurFade direction="up" offset={24} className="mb-10 flex flex-col items-start">
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-teal mb-4">05 / Field Notes</span>
           <h2 className="font-display text-3xl font-bold tracking-tight text-text-primary md:text-5xl lg:text-6xl">
-            Latest Articles
+            Latest Publications
           </h2>
           <p className="mt-6 max-w-md text-base text-text-secondary md:text-lg">
-            Notes from building, breaking, and shipping systems.
+            My writing, research, and press coverage of projects I’ve worked on.
           </p>
         </BlurFade>
 
         {isEmpty ? (
-          <div className="grid gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
-            <div className="flex flex-col justify-center border-l border-line pl-6 py-12">
-              <span className="font-mono text-xs uppercase tracking-widest text-teal mb-4">STATUS: DRAFTING</span>
-              <p className="font-display text-2xl font-bold text-text-primary md:text-3xl">Writing in progress</p>
-              <p className="mt-3 text-base text-text-secondary md:text-lg">Notes from building, breaking, and shipping systems will be published here shortly.</p>
-            </div>
-            <div className="flex flex-col border-t border-line lg:border-l lg:border-t-0 lg:pl-8">
-              <div className="flex flex-col border-b border-line py-6 md:py-8 lg:px-6">
-                <div className="mb-3 flex items-center gap-3 text-text-tertiary">
-                  <span className="font-mono text-[10px] uppercase tracking-wider">01</span>
-                </div>
-                <h4 className="font-display text-lg font-bold text-text-primary md:text-xl">Upcoming systems write-ups</h4>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-text-tertiary">STAY TUNED</p>
-              </div>
-            </div>
-          </div>
+          <p className="text-base text-text-secondary md:text-lg">No publications to display.</p>
         ) : (
           <div className="grid gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
             {}

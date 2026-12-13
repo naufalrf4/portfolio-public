@@ -29,8 +29,8 @@ export const GET: APIRoute = async ({ request, clientAddress }) => {
   try {
     return await proxy(request, 'GET', clientAddress);
   } catch {
-    return new Response(JSON.stringify({ entries: [] }), {
-      status: 200,
+    return new Response(JSON.stringify({ success: false, error: { message: 'Couldn’t load messages.' } }), {
+      status: 502,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -45,7 +45,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   } catch (error) {
     const invalidJson = error instanceof SyntaxError;
     return new Response(
-      JSON.stringify({ success: false, error: { message: invalidJson ? 'Invalid JSON body.' : 'Failed to submit guestbook entry.' } }),
+      JSON.stringify({ success: false, error: { message: invalidJson ? 'Invalid JSON body.' : 'Couldn’t post your message. Please try again.' } }),
       {
         status: invalidJson ? 400 : 502,
         headers: {

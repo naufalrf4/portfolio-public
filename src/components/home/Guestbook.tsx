@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, UserCircle2 } from 'lucide-react';
 import { Button } from '../shared/Button';
 import { Section } from '../shared/Section';
@@ -90,7 +90,7 @@ export function Guestbook({
   const [entries, setEntries] = useState<GuestbookEntry[]>(initialEntries);
   const [user, setUser] = useState<StoredGuestbookUser | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const composeButton = useRef<HTMLButtonElement>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
@@ -130,19 +130,19 @@ export function Guestbook({
   const homePreview = useMemo(() => entries.slice(0, HOME_PREVIEW_COUNT), [entries]);
   const homeRows = useMemo(() => buildRows(homePreview, HOME_ROWS), [homePreview]);
 
-  async function refreshEntries(): Promise<void> {
-    const response = await fetch('/api/guestbook');
-    if (!response.ok) {
-      throw new Error('Failed to refresh guestbook entries.');
-    }
-    const payload = (await response.json()) as GuestbookResponse;
-    setEntries(payload.data?.entries ?? payload.entries ?? []);
-  }
-
   async function handleSuccess(): Promise<void> {
-    setError(null);
-    setSuccess('Your message has been added to the guestbook.');
-    await refreshEntries();
+    // The write already succeeded. A failed refresh must not invite a second post.
+    try {
+      const response = await fetch('/api/guestbook');
+      if (!response.ok) throw new Error('Guestbook refresh failed');
+      const payload = (await response.json()) as GuestbookResponse;
+      const updated = payload.data?.entries ?? payload.entries;
+      if (!Array.isArray(updated)) throw new Error('Missing guestbook entries');
+      setEntries(updated);
+      setSuccess('Your message has been added to the guestbook.');
+    } catch {
+      setSuccess('Your message was posted. Reload the page to see the latest entries.');
+    }
   }
 
   function handleSignOut(): void {
@@ -175,6 +175,7 @@ export function Guestbook({
             </div>
           </div>
           <Button
+            ref={composeButton}
             variant="primary"
             size="md"
             onClick={() => setIsModalOpen(true)}
@@ -185,13 +186,14 @@ export function Guestbook({
             data-entity-label="Leave a guestbook message"
           >
             <Plus size={18} className="mr-2" />
-            Compose Message
+            Write a message
           </Button>
         </div>
       ) : (
         <div className="relative z-10 space-y-6">
-          <p className="text-center font-mono text-xs text-text-tertiary">Add your voice to the guestbook</p>
+          <p className="text-center font-mono text-xs text-text-tertiary">Guestbook messages are public.</p>
           <Button
+            ref={composeButton}
             variant="default"
             size="md"
             onClick={() => setIsModalOpen(true)}
@@ -213,6 +215,7 @@ export function Guestbook({
   const modal = (
     <GuestbookModal
       isOpen={isModalOpen}
+      returnFocusRef={composeButton}
       onClose={() => setIsModalOpen(false)}
       user={user}
       onSuccess={handleSuccess}
@@ -235,8 +238,7 @@ title={heroTitle}
             )}
             <div className="relative">
               {composerCard}
-              {success && <p className="mt-4 font-mono text-xs text-teal">{success}</p>}
-              {error && <p className="mt-4 font-mono text-xs text-[var(--error)]">{error}</p>}
+              <p role="status" className="mt-4 font-mono text-xs text-teal empty:mt-0">{success}</p>
             </div>
           </div>
 
@@ -329,13 +331,12 @@ title={heroTitle}
               Guestbook
             </h2>
             <p className="mt-4 text-base leading-relaxed text-text-secondary md:text-lg">
-              A few words from people who stopped by. Reactions, notes, and quick hellos.
+              Say hello or tell me which project caught your eye.
             </p>
 
             <div className="relative mt-12">
               {composerCard}
-              {success && <p className="mt-4 font-mono text-xs text-teal">{success}</p>}
-              {error && <p className="mt-4 font-mono text-xs text-[var(--error)]">{error}</p>}
+              <p role="status" className="mt-4 font-mono text-xs text-teal empty:mt-0">{success}</p>
             </div>
 
             <a

@@ -1,6 +1,9 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
 import { getSiteUrl } from './site';
 
+export const SITE_DESCRIPTION =
+  'Naufal Rizqullah Firdaus builds web applications, IoT devices and AI workflows in Depok, Indonesia. Explore his projects, publications and services.';
+
 /**
  * Canonical `@id` fragments. Schema graphs only resolve into a single entity
  * when every page references the *same* identifier, so these are centralized
@@ -40,14 +43,7 @@ function absoluteUrl(path: string | null | undefined, siteUrl: string): string |
   }
 }
 
-/**
- * Media in Admin is served from Google Cloud Storage as *signed* URLs that
- * carry `X-Goog-Expires` (currently 3600s). Those are fine for an `<img>` the
- * visitor loads immediately, but they must never be published in structured
- * data: Google fetches schema images long after the page render, by which time
- * the signature is dead and the fetch 403s. A broken `image` is worse than an
- * absent one, so an expiring URL is treated as no image at all.
- */
+// Signed R2 and legacy GCS URLs can expire before a crawler fetches them.
 function isExpiringSignedUrl(url: string): boolean {
   return /[?&]X-Goog-Expires=/i.test(url) || /[?&]X-Amz-Expires=/i.test(url);
 }
@@ -67,6 +63,11 @@ function isoDate(value: string | null | undefined): string | undefined {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
 }
 
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
+];
+
 // `projectDate` is free text (`text()`, validated as `z.string().max(50)`), so it
 // carries values like '2025', '2024-06', or a range such as '2023 - 2024'. Schema.org
 // Date accepts ISO 8601 at reduced precision, so partial values are emitted as-is
@@ -74,15 +75,21 @@ function isoDate(value: string | null | undefined): string | undefined {
 // of being guessed at.
 function isoPartialDate(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
-  const trimmed = value.trim();
-  if (/^\d{4}(-\d{2}){0,2}$/.test(trimmed)) return trimmed;
-
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-
-  return parsed
-    .toLocaleDateString('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Jakarta' })
-    .slice(0, 7);
+  // The CMS also contains "2026 (ongoing)". Date.parse would invent January.
+  let date = value.trim().replace(/^(\d{4})\s*\(ongoing\)$/i, '$1');
+  // Keep the supplied precision for "Jun 2026", "June 5, 2026" and "5 June 2026".
+  const named = /^(?:(\d{1,2})\s+)?([a-z]+)(?:\s+(\d{1,2}),?)?\s+(\d{4})$/i.exec(date);
+  if (named) {
+    const [, dayFirst, monthName, dayLast, year] = named;
+    const name = monthName.toLowerCase();
+    const month = MONTHS.findIndex((m) => m === name || m.slice(0, 3) === name) + 1;
+    if (!month || (dayFirst && dayLast)) return undefined;
+    const day = dayFirst || dayLast;
+    date = year + '-' + String(month).padStart(2, '0') + (day ? '-' + day.padStart(2, '0') : '');
+  }
+  if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) return undefined;
+  // A round trip catches impossible dates such as February 30.
+  return isoDate(date)?.startsWith(date) ? date : undefined;
 }
 
 export interface BreadcrumbCrumb {
@@ -185,7 +192,7 @@ export function buildProfilePageSchema(
     jobTitle,
     email: about.email ? `mailto:${about.email}` : undefined,
     image: stableImageUrl(about.avatarUrl, siteUrl),
-    url: absoluteUrl(options.canonicalPath, siteUrl),
+    url: siteUrl,
     knowsAbout: skillNames,
     // `socialLinks` also carries the contact address and the site's own URL.
     // `sameAs` is for *other* profiles identifying the same person: a mailto
@@ -250,7 +257,6 @@ export function buildProjectCollectionSchema(
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: projects.length,
-      itemListOrder: 'https://schema.org/ItemListOrderAscending',
       itemListElement: projects.map((project, index) => ({
         '@type': 'ListItem',
         position: index + 1,
