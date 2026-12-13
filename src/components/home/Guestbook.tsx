@@ -193,6 +193,7 @@ export function Guestbook({
         <div className="relative z-10 space-y-6">
           <p className="text-center font-mono text-xs text-text-tertiary">Guestbook messages are public.</p>
           <Button
+            ref={composeButton}
             variant="default"
             size="md"
             onClick={() => setIsModalOpen(true)}
@@ -237,7 +238,7 @@ title={heroTitle}
             )}
             <div className="relative">
               {composerCard}
-              {success && <p role="status" className="mt-4 font-mono text-xs text-teal">{success}</p>}
+              <p role="status" className="mt-4 font-mono text-xs text-teal empty:mt-0">{success}</p>
             </div>
           </div>
 
@@ -335,7 +336,7 @@ title={heroTitle}
 
             <div className="relative mt-12">
               {composerCard}
-              {success && <p role="status" className="mt-4 font-mono text-xs text-teal">{success}</p>}
+              <p role="status" className="mt-4 font-mono text-xs text-teal empty:mt-0">{success}</p>
             </div>
 
             <a

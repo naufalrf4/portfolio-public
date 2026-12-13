@@ -30,7 +30,7 @@ function cleanLabel(value: string): string {
     if (/^(?:https?:\/\/|\/\/|mailto:|tel:|data:)\S/i.test(word)) return cleanUrl(word);
     // Human labels can contain "C#.NET", "Issue #42" or "Data: ...".
     if (/^#\d+$/.test(word)) return word;
-    if (word.includes('/') || /^[?#]|\.\w+[?#]|[?&][^?#&=]+=/.test(word)) {
+    if (/^(?:\.{0,2}\/|[?#])|\.\w+[?#]|[?&][^?#&=]+=|\/[\w.-]+[?#]\S/.test(word)) {
       return word.split(/[?#]|&(?=guestbook_|x-amz-|x-goog-|signature=)/i, 1)[0];
     }
     return word;
@@ -61,7 +61,7 @@ function sendAnalytics(event: {
 
 export function trackConversion(entityType: string, entityId: string): void {
   if (typeof window === 'undefined') return;
-  sendAnalytics({ eventType: 'click', entityType, entityId });
+  sendAnalytics({ eventType: 'click', entityType, entityId: cleanLabel(entityId) || entityType });
 }
 
 let lastTrackedPage = '';
