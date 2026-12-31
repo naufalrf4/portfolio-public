@@ -90,6 +90,9 @@
   gap: 12px;
   font-weight: 600;
 }
+.google-start {
+  margin: 0;
+}
 .google + .demo-note,
 .small-page .actions {
   margin-top: 22px;
