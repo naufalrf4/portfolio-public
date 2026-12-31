@@ -5,6 +5,10 @@ import { adminApiUrl, adminPublicUrl, allowWrites, isLocal, siteUrl, turnstileSi
 export const flowCookie = '__Host-nau-public-flow'
 export const sessionCookie = '__Host-nau-public-guest'
 export const cookieOptions = { path: '/', secure: true, httpOnly: true, sameSite: 'lax' } as const
+// The Admin handoff returns with a top-level cross-site form POST. Lax cookies
+// are withheld on that request, so only the short-lived nonce cookie uses None.
+// The state and PKCE verifier still protect the handoff.
+export const flowCookieOptions = { ...cookieOptions, sameSite: 'none' } as const
 export const flowLifetime = 600
 export const proof = /^[\w-]{43}$/
 export const privateHeaders = {

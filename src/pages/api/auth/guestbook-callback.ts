@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro'
 import { readBody } from '@/services/server/body'
 import { adminPublicUrl } from '@/services/server/config'
 import {
-  adminRequest, canSignIn, cookieOptions, flowCookie, flowLifetime, privateHeaders, proof,
+  adminRequest, canSignIn, cookieOptions, flowCookieOptions, flowCookie, flowLifetime, privateHeaders, proof,
   sessionCookie, validToken,
 } from '@/services/guestbook/server'
 
@@ -13,7 +13,8 @@ function finish(success = false) {
 
 export const POST: APIRoute = async (context) => {
   const { cookies, request, url } = context
-  if (!canSignIn(url) || request.headers.get('origin') !== adminPublicUrl ||
+  const origin = request.headers.get('origin')
+  if (!canSignIn(url) || (origin !== adminPublicUrl && origin !== 'null') ||
       request.headers.get('content-type')?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') {
     return finish()
   }
@@ -30,7 +31,7 @@ export const POST: APIRoute = async (context) => {
     const state = form.get('state')
     const code = form.get('code')
     if (form.size !== 2 || state !== expected || !code || !proof.test(code)) return finish()
-    cookies.delete(flowCookie, cookieOptions)
+    cookies.delete(flowCookie, flowCookieOptions)
     const response = await adminRequest(context, 'auth/portfolio', new URLSearchParams({ code, verifier, state }))
     if (!response.ok) return finish()
     const result = await response.json()

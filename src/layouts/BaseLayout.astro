@@ -90,7 +90,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
     <div id="route-transition" aria-hidden="true" hidden transition:persist="route-transition"><div class="route-transition-inner"><Guide state="greeting"/><strong data-transition-title>Hi, I’m N.A.U.</strong></div></div>
     <div class="initial-read" aria-hidden="true" transition:persist="initial-read"><div class="opening-guide"><Guide state={openingCue.state}/></div><span class="opening-name">Hi, I’m N.A.U.</span><strong class="opening-title">{openingCue.title}</strong><span class="sr" role="status">Loading {openingCue.title}…</span></div>
     <Navbar />
-    <main id="main" tabindex="-1" data-arrival data-view={Astro.url.pathname}><slot /></main>
+    <main id="main" tabindex="-1" data-view={Astro.url.pathname}><slot /></main>
     {!hideFooter && <Footer profile={about} />}
     {!hideAssistant && <Assistant />}
     <script is:inline>
@@ -140,19 +140,28 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           const getTransition = () => document.querySelector('#route-transition')
           const cue = (path) => ({ '/': ['Meet Naufal', 'welcome'], '/about': ['About Naufal', 'greeting'], '/projects': ['Work archive', 'speaking'], '/contact': ['Communication station', 'listening'], '/guestbook': ['Guestbook', 'greeting'], '/publications': ['Publications', 'thinking'], '/chat': ['Ask N.A.U.', 'listening'], '/cv': ['CV', 'speaking'] }[path] || ['Archive record', 'confused'])
+          const markArrival = () => {
+            const main = document.querySelector('#main')
+            if (main) { main.dataset.arrival = ''; main.dataset.view = location.pathname }
+          }
           const clearTransitionTimers = () => {
             window.clearTimeout(transitionCleanupTimer)
           }
           const finishTransition = (token) => {
             if (token !== transitionToken) return
             const transition = getTransition()
-            if (!transition) return
             transitionPhase = 'idle'
             root.removeAttribute('data-route-transition')
-            transition.removeAttribute('data-active')
-            transition.removeAttribute('data-phase')
-            transition.setAttribute('aria-hidden', 'true')
-            transition.hidden = true
+            if (transition) {
+              transition.removeAttribute('data-active')
+              transition.removeAttribute('data-phase')
+              transition.setAttribute('aria-hidden', 'true')
+              transition.hidden = true
+            }
+            // Start the page reveal after the route handoff has finished. If
+            // this is set while the overlay is active, removing the root flag
+            // restarts the same CSS animation and creates a second transition.
+            markArrival()
             handoffLauncher(false)
           }
           const scheduleTransitionFinish = () => {
@@ -196,8 +205,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           document.addEventListener('astro:before-preparation', beginTransition)
           document.addEventListener('astro:page-load', () => {
-            const main = document.querySelector('#main')
-            if (main) { main.dataset.arrival = ''; main.dataset.view = location.pathname }
+            if (transitionPhase === 'idle' || motionOff()) markArrival()
             scheduleTransitionFinish()
             const nextOpening = document.querySelector('.initial-read')
             if (openingDone && nextOpening && nextOpening !== opening) nextOpening.remove()

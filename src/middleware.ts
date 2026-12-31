@@ -39,9 +39,12 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const { request, url } = context
   const { pathname } = url
   if (!['GET','HEAD'].includes(request.method)) {
-    const origin = pathname === '/api/auth/guestbook-callback' ? adminPublicUrl : url.origin
+    const callback = pathname === '/api/auth/guestbook-callback'
+    const origin = callback ? adminPublicUrl : url.origin
+    const requestOrigin = request.headers.get('origin')
+    const originAllowed = callback ? requestOrigin === adminPublicUrl || requestOrigin === 'null' : requestOrigin === origin
     if (request.method !== 'POST' || !pathname.startsWith('/api/') ||
-        request.headers.get('origin') !== origin || !allowWrites(url)) {
+        !originAllowed || !allowWrites(url)) {
       return secure(new Response(null, {status:403, headers:{'Cache-Control':'no-store'}}))
     }
     return secure(await next())

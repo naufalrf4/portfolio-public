@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { adminPublicUrl } from '@/services/server/config'
-import { canSignIn, cookieOptions, flowCookie, flowLifetime, privateHeaders } from '@/services/guestbook/server'
+import { canSignIn, flowCookieOptions, flowCookie, flowLifetime, privateHeaders } from '@/services/guestbook/server'
 
 function base64url(bytes: Uint8Array) {
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
@@ -20,6 +20,6 @@ export const GET: APIRoute = async ({ cookies, request, url }) => {
   })
   const signIn = new URL('/public-auth/signin', adminPublicUrl)
   signIn.searchParams.set('callbackUrl', '/api/v1/public/auth/portfolio?' + params)
-  cookies.set(flowCookie, [state, verifier, Date.now()].join('.'), { ...cookieOptions, maxAge: flowLifetime })
+  cookies.set(flowCookie, [state, verifier, Date.now()].join('.'), { ...flowCookieOptions, maxAge: flowLifetime })
   return new Response(null, { status: 303, headers: { ...privateHeaders, Location: signIn.href } })
 }
