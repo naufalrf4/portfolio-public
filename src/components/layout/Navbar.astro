@@ -1,256 +1,32 @@
 ---
-import { NAV_ITEMS, OTHER_LINKS } from '../../lib/constants';
-import { getPresenceSocketUrl } from '@/lib/site';
-import { ChevronDown, ExternalLink } from 'lucide-react';
-import { AnimatedThemeToggler } from '@/components/ui';
-import { PresenceChip } from '@/components/shared';
-
-const currentPath = Astro.url.pathname;
-const presenceSocketUrl = getPresenceSocketUrl();
-
-const isActive = (href: string) => {
-  if (href === '/') return currentPath === '/';
-  return currentPath === href || currentPath.startsWith(href + '/');
-};
+import Icon from '../Icon.astro'
+import SoundButton from '../SoundButton.astro'
+const path = Astro.url.pathname
+const current = (href: string) => path === href || (href !== '/' && path.startsWith(href + '/'))
+const links = [
+  { href: '/', label: 'Home', icon: 'house' },
+  { href: '/about', label: 'About', icon: 'user-round' },
+  { href: '/projects', label: 'Work', icon: 'folders' },
+  { href: '/contact', label: 'Contact', icon: 'mail' },
+]
 ---
-
-<header id="site-header" class="sticky top-0 z-[55] px-2 pt-2 md:px-4 md:pt-3">
-  <nav
-    id="site-nav"
-    aria-label="Site"
-    class="mx-auto max-w-7xl rounded-xl border border-line bg-[color-mix(in_srgb,var(--bg)_94%,transparent)] px-4 backdrop-blur-md sm:px-6 lg:px-8"
-  >
-    <div id="site-nav-inner" class="flex min-h-14 items-center justify-between md:min-h-16">
-      <a
-        href="/"
-        class="inline-flex min-h-11 min-w-11 items-baseline pt-2 font-display text-xl font-bold text-teal"
-      >
-        <span class="font-mono text-sm" aria-hidden="true">~/</span>naufal
-      </a>
-
-      <div class="flex min-w-0 items-center gap-1">
-        <div class="hidden md:flex items-center gap-1">
-          {NAV_ITEMS.map((link) => (
-            <a
-              href={link.href}
-              data-nav-link
-              data-nav-href={link.href}
-              data-active={isActive(link.href) ? 'true' : undefined}
-              aria-current={isActive(link.href) ? 'page' : undefined}
-              class="nav-link nav-primary inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium lg:px-4"
-            >
-              {link.label}
-            </a>
-          ))}
-
-          <div class="relative" id="other-dropdown-container">
-            <button
-              id="other-dropdown-trigger"
-              type="button"
-              class="nav-link nav-primary flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium lg:px-4"
-              aria-controls="other-dropdown-menu"
-              aria-expanded="false"
-            >
-              More
-              <ChevronDown
-                size={16}
-                className="motion-safe:transition-transform"
-              />
-            </button>
-
-            <div
-              id="other-dropdown-menu"
-              class="hidden absolute top-full right-0 mt-2 w-56 py-2 rounded-xl border border-line bg-bg-card shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)]"
-            >
-              {OTHER_LINKS.map((link) => {
-                const Icon = link.icon;
-                const isExternal = link.external;
-                const active = isActive(link.href);
-
-                return (
-                  <a
-                    href={link.href}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    data-nav-link={!isExternal ? true : undefined}
-                    data-nav-href={!isExternal ? link.href : undefined}
-                    data-active={active && !isExternal ? 'true' : undefined}
-                    aria-current={active && !isExternal ? 'page' : undefined}
-                    class="nav-link group/item flex items-center gap-3 px-4 py-3 mx-2 rounded-lg text-sm"
-                  >
-                    <Icon
-                      size={18}
-                      className="transition-transform duration-300 ease-out group-hover/item:translate-x-0.5 group-hover/item:scale-110"
-                    />
-                    <span class="flex-1">{link.label}</span>
-                    {isExternal && (
-                      <ExternalLink
-                        size={14}
-                        className="text-text-secondary"
-                      />
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <AnimatedThemeToggler client:load className="h-11 w-11 md:ml-1" />
-        <PresenceChip client:load currentPath={currentPath} socketUrl={presenceSocketUrl} />
+<header id="masthead">
+  <div class="wrap mast">
+    <a class="brand" href="/" aria-label="NaufalRF home"><img src="/assets/mark.svg" width="34" height="34" alt="" /> <span>~/nau</span></a>
+    <nav class="pocket" aria-label="Primary navigation">
+      {links.map(({ href, label, icon }) => <a class="nav-link" href={href} aria-current={current(href) ? 'page' : undefined}><Icon name={icon} size={20}/><span>{label}</span></a>)}
+      <button id="more" class="nav-link" type="button" aria-expanded="false" aria-controls="destinations"><Icon name="ellipsis" size={20}/><span>More</span><i><Icon name="chevron-down" size={16}/></i></button>
+      <div id="destinations" hidden>
+        <div class="menu-hd"><span>Archive index</span><span aria-hidden="true">/</span></div>
+        <a class="nav-link" href="/publications"><Icon name="book-open" size={19}/>Publications</a>
+        <a class="nav-link" href="/guestbook"><Icon name="message-circle" size={19}/>Guestbook</a>
+        <a class="nav-link" href="/chat"><Icon name="orbit" size={19}/>Ask N.A.U.</a>
+        <a class="nav-link" href="https://ngl.naufalrf.net" target="_blank" rel="noreferrer"><Icon name="anonymous" size={19}/>Anonymous message</a>
+        <a class="nav-link" href="https://links.naufalrf.net" target="_blank" rel="noreferrer"><Icon name="chain" size={19}/>Link in bio</a>
+        <a class="nav-link" href="/cv"><Icon name="file-text" size={19}/>CV</a>
+        <a class="nav-link" href="https://3d.naufalrf.net" target="_blank" rel="noreferrer"><Icon name="external-link" size={19}/>3D portfolio</a>
       </div>
-    </div>
-  </nav>
+    </nav>
+    <div class="mast-tools"><span class="route-cue" data-route-cue hidden></span><span class="local-time"><i aria-hidden="true"></i><time data-jakarta-time>WIB</time></span><SoundButton /></div>
+  </div>
 </header>
-
-<style>
-  .nav-link {
-    color: var(--text-secondary);
-    transition:
-      color 0.25s ease,
-      background-color 0.25s ease;
-  }
-  .nav-link:hover {
-    color: var(--text-primary);
-    background-color: var(--bg-elevated);
-  }
-  #site-nav :global(:focus-visible) {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
-  }
-  .nav-link[data-active],
-  #other-dropdown-container:has([aria-current]) button,
-  #other-dropdown-trigger[aria-expanded="true"] {
-    color: var(--text-primary);
-  }
-  .nav-primary[data-active],
-  #other-dropdown-container:has([aria-current]) button {
-    position: relative;
-  }
-  .nav-primary[data-active]::after,
-  #other-dropdown-container:has([aria-current]) button::after {
-    content: '';
-    position: absolute;
-    inset: auto calc(50% - 0.75rem) 0;
-    height: 2px;
-    background: var(--teal);
-    border-radius: 2px;
-  }
-  #other-dropdown-menu [aria-current] {
-    background-color: var(--teal-soft);
-  }
-  #other-dropdown-trigger[aria-expanded="true"] :global(svg) {
-    transform: rotate(180deg);
-  }
-
-</style>
-
-<script>
-  interface WindowWithNavbarCleanup extends Window {
-    __navbarCleanup?: () => void;
-  }
-
-  function isPathActive(pathname: string, href: string) {
-    if (href === '/') {
-      return pathname === '/';
-    }
-
-    return pathname === href || pathname.startsWith(href + '/');
-  }
-
-  function syncNavbarActiveState() {
-    const pathname = window.location.pathname;
-    const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link][data-nav-href]');
-
-    links.forEach((link) => {
-      const href = link.dataset.navHref;
-      if (!href) {
-        return;
-      }
-
-      const active = isPathActive(pathname, href);
-      if (active) {
-        link.setAttribute('data-active', 'true');
-        link.setAttribute('aria-current', 'page');
-      } else {
-        link.removeAttribute('data-active');
-        link.removeAttribute('aria-current');
-      }
-    });
-  }
-
-  function bindNavbarDropdown() {
-    const container = document.getElementById('other-dropdown-container');
-    const trigger = document.getElementById('other-dropdown-trigger');
-    const menu = document.getElementById('other-dropdown-menu');
-    if (!container || !trigger || !menu) return;
-    let isOpen = false;
-    let openedByHover = false;
-    let hoverTimeout: number | null = null;
-
-    const setOpen = (state: boolean, fromHover = false) => {
-      if (hoverTimeout) clearTimeout(hoverTimeout);
-      isOpen = state;
-      openedByHover = fromHover;
-      menu.classList.toggle('hidden', !state);
-      trigger.setAttribute('aria-expanded', String(state));
-    };
-
-    const handleMouseEnter = () => {
-      if (hoverTimeout) clearTimeout(hoverTimeout);
-      if (!isOpen) hoverTimeout = window.setTimeout(() => setOpen(true, true), 100);
-    };
-
-    const handleMouseLeave = () => {
-      if (hoverTimeout) clearTimeout(hoverTimeout);
-      if (openedByHover && !menu.contains(document.activeElement)) {
-        hoverTimeout = window.setTimeout(() => setOpen(false), 150);
-      }
-    };
-
-    const handleTriggerClick = () => setOpen(openedByHover || !isOpen);
-
-    const handleDocumentClick = (e: Event) => {
-      if (!container.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    const handleDocumentKeydown = (e: KeyboardEvent) => {
-      if (isOpen && e.key === 'Escape') {
-        setOpen(false);
-        if (container.contains(document.activeElement)) trigger.focus();
-      }
-    };
-
-    container.addEventListener('mouseenter', handleMouseEnter);
-    container.addEventListener('mouseleave', handleMouseLeave);
-    trigger.addEventListener('click', handleTriggerClick);
-    document.addEventListener('click', handleDocumentClick);
-    document.addEventListener('focusin', handleDocumentClick);
-    document.addEventListener('keydown', handleDocumentKeydown);
-
-    return () => {
-      if (hoverTimeout) clearTimeout(hoverTimeout);
-      container.removeEventListener('mouseenter', handleMouseEnter);
-      container.removeEventListener('mouseleave', handleMouseLeave);
-      trigger.removeEventListener('click', handleTriggerClick);
-      document.removeEventListener('click', handleDocumentClick);
-      document.removeEventListener('focusin', handleDocumentClick);
-      document.removeEventListener('keydown', handleDocumentKeydown);
-    };
-  }
-
-  const windowWithNavbarCleanup = window as WindowWithNavbarCleanup;
-
-  function refreshNavbar() {
-    windowWithNavbarCleanup.__navbarCleanup?.();
-    windowWithNavbarCleanup.__navbarCleanup = bindNavbarDropdown();
-    syncNavbarActiveState();
-  }
-
-  refreshNavbar();
-  document.addEventListener('astro:page-load', () => {
-    refreshNavbar();
-  });
-</script>

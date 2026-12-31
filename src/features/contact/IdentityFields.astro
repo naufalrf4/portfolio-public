@@ -1,0 +1,10 @@
+---
+interface Props {
+  channel: 'message' | 'booking'
+}
+const { channel } = Astro.props
+---
+<div class="identity-pair">
+  <label>Your name<input id={channel + '-name'} type="text" name="name" required maxlength="100" autocomplete="name" /></label>
+  <label>Email<input id={channel + '-email'} type="email" name="email" required maxlength="255" autocomplete="email" /></label>
+</div>

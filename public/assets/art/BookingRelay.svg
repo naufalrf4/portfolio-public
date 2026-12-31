@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="BookingRelay-title BookingRelay-desc">
+  <title id="BookingRelay-title">Booking relay</title>
+  <desc id="BookingRelay-desc">Original tabletop telephone patch console with a curved receiver, coiled cord, analog time dial, channel switches and a folded scheduling slip.</desc>
+  <defs><pattern id="BookingRelay-hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" fill="none" stroke="#222a24" stroke-width=".6" opacity=".32"/></pattern><clipPath id="BookingRelay-slip-clip"><path d="M282 211L350 193L406 240L331 260Z"/></clipPath></defs>
+  <g id="BookingRelay-ground"><path d="M62 252L292 289L426 240L205 215Z" fill="url(#BookingRelay-hatch)"/></g>
+  <g id="BookingRelay-console" stroke="#222a24" stroke-linejoin="round">
+    <path d="M100 124L144 93H339L314 124Z" fill="#f5ecd7" stroke-width="2"/>
+    <path d="M314 124L339 93L359 205L327 240Z" fill="#737859" stroke-width="2"/>
+    <path d="M100 124H314L327 226H86Z" fill="#f5ecd7" stroke-width="2"/>
+    <path d="M86 226H327V240H86Z" fill="#346c66" stroke-width="2"/>
+    <path d="M327 226L359 192V205L327 240Z" fill="#222a24" stroke-width="1.5"/>
+    <path d="M99 241H123V247H99ZM291 241H313V247H291Z" fill="#222a24" stroke-width="1"/>
+    <path d="M103 130H309M97 215H317" fill="none" stroke-width=".6"/>
+    <path d="M328 148L343 135M329 155L344 142M330 162L345 149M331 169L346 156M332 176L347 163M333 183L348 170" fill="none" stroke-width="1"/>
+    <circle cx="106" cy="136" r="2" fill="#737859" stroke-width=".7"/>
+    <circle cx="305" cy="136" r="2" fill="#737859" stroke-width=".7"/>
+    <circle cx="96" cy="219" r="2" fill="#737859" stroke-width=".7"/>
+  </g>
+  <g id="BookingRelay-cradle" stroke="#222a24" stroke-width="1.5">
+    <path d="M136 111L144 99H158L154 114ZM274 111L282 99H296L291 114Z" fill="#346c66"/>
+    <path d="M145 102H157M282 102H295" stroke="#f5ecd7" stroke-width=".8"/>
+  </g>
+  <g id="BookingRelay-receiver" stroke="#222a24" stroke-linejoin="round">
+    <path d="M128 99L133 77C136 68 147 64 157 70L173 80C196 71 230 71 254 80L270 69C280 63 293 67 297 77L303 98C305 104 298 109 290 107L267 101C262 99 261 93 262 88C235 80 195 80 167 89C167 95 164 99 158 101L138 107C131 109 126 105 128 99Z" fill="#222a24" stroke-width="2"/>
+    <path d="M174 80C197 73 231 73 253 80" fill="none" stroke="#f5ecd7" stroke-width="1.2"/>
+    <path d="M136 80L132 98L152 93L156 78Z" fill="#737859" stroke-width="1"/>
+    <path d="M278 77L285 96L300 101L293 81Z" fill="#346c66" stroke-width="1"/>
+    <path d="M138 82L135 94M143 80L140 93M148 79L145 91M282 81L287 94M287 83L292 96" stroke="#f5ecd7" stroke-width=".7"/>
+  </g>
+  <g id="BookingRelay-clock" stroke="#222a24">
+    <circle cx="159" cy="174" r="35" fill="#346c66" stroke-width="1.8"/>
+    <circle cx="159" cy="174" r="29" fill="#f5ecd7" stroke-width="1"/>
+    <circle cx="159" cy="174" r="25" fill="none" stroke="#737859" stroke-width=".5"/>
+    <path d="M159 147V152M172.5 150.6L170 155M182.4 160.5L178 163M186 174H181M182.4 187.5L178 185M172.5 197.4L170 193M159 201V196M145.5 197.4L148 193M135.6 187.5L140 185M132 174H137M135.6 160.5L140 163M145.5 150.6L148 155" fill="none" stroke-width="1"/>
+    <path d="M159 174L159 157M159 174L175 184" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M147 187L174 159" stroke="#d35320" stroke-width="1.6"/>
+    <circle cx="159" cy="174" r="3.5" fill="#d35320" stroke-width="1"/>
+  </g>
+  <g id="BookingRelay-patch-panel" stroke="#222a24" stroke-linejoin="round">
+    <rect x="213" y="145" width="87" height="24" fill="#346c66" stroke-width="1"/>
+    <path d="M220 151H249M220 156H242M220 161H251" stroke="#f5ecd7" stroke-width=".8"/>
+    <path d="M263 150V164M270 150V164M277 150V164M284 150V164M291 150V164" stroke="#737859" stroke-width="1"/>
+    <path d="M278 148V166" stroke="#d35320" stroke-width="2.5"/>
+    <rect x="212" y="183" width="20" height="21" fill="#737859" stroke-width="1.2"/>
+    <rect x="239" y="183" width="20" height="21" fill="#f5ecd7" stroke-width="1.2"/>
+    <rect x="266" y="183" width="20" height="21" fill="#d35320" stroke-width="1.2"/>
+    <path d="M216 190H228M243 190H255M270 190H282" stroke-width=".8"/>
+    <circle cx="298" cy="195" r="4" fill="#222a24" stroke-width="1"/>
+  </g>
+  <g id="BookingRelay-coiled-cord" fill="none" stroke="#222a24" stroke-width="2.1" stroke-linecap="round">
+    <path d="M128 96C99 99 86 120 83 139C81 149 80 156 75 160"/>
+    <path d="M75 154C62 150 61 161 73 162C84 163 83 173 70 170C58 167 58 179 71 179C82 179 80 190 67 187C55 184 55 196 68 196C79 196 77 207 64 204C52 201 52 213 65 213C76 213 74 224 62 221C50 218 48 228 61 230"/>
+    <path d="M61 230C67 244 86 252 87 216"/>
+  </g>
+  <g id="BookingRelay-scheduling-slip" stroke="#222a24" stroke-linejoin="round">
+    <path d="M286 216L354 198L413 246L336 267Z" fill="#222a24" stroke-width="1"/>
+    <path d="M282 211L350 193L406 240L331 260Z" fill="#f5ecd7" stroke-width="1.5"/>
+    <path d="M350 193L348 209L364 205Z" fill="#737859" stroke-width=".9"/>
+    <path d="M292 214L336 202M300 221L370 202M310 230L379 211M320 239L388 220M330 248L397 229M312 210L350 245M335 204L374 238" fill="none" stroke="#737859" stroke-width=".7" clip-path="url(#BookingRelay-slip-clip)"/>
+    <path d="M330 223L349 218L358 225L338 231Z" fill="#d35320" stroke-width=".7"/>
+    <path d="M302 204L316 200L320 203L306 207Z" fill="#346c66" stroke-width=".7"/>
+  </g>
+  <g id="BookingRelay-registration" fill="none" stroke="#737859" stroke-width=".7">
+    <path d="M26 40H42M34 32V48M438 280H454M446 272V288M36 280H412"/>
+    <path d="M43 268H77" stroke="#d35320" stroke-width="2"/>
+    <path d="M403 43H438"/><circle cx="443" cy="43" r="3"/>
+    <path d="M361 111H381L396 96H419M74 87H90L107 70" stroke-dasharray="2 4"/>
+  </g>
+</svg>

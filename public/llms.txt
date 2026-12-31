@@ -242,7 +242,7 @@ The publications list mixes work he authored with coverage written about him.
 ### Supporting Pages
 
 - https://naufalrf.net/guestbook — Public messages and interactions
-- https://naufalrf.net/ai-chatbot — Site-aware assistant answering questions about this portfolio
+- https://naufalrf.net/chat — Site-aware assistant answering questions about this portfolio
 
 ### Machine-Readable Resources
 

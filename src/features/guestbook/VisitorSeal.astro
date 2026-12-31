@@ -1,0 +1,9 @@
+---
+import { safeAvatar } from '@/services/guestbook/avatar'
+import { initial } from './note'
+
+interface Props { name: string; image?: string | null }
+const { name, image } = Astro.props
+const avatar = safeAvatar(image)
+---
+<span class="visitor-seal" aria-hidden="true">{initial(name)}{avatar && <img src={avatar} alt="" width="44" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}</span>

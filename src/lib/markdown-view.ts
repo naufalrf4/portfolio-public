@@ -1,6 +1,9 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
 import { getAbout, getAboutSafe, getAchievements, getBlogs, getProjectBySlug, getProjects } from './api';
-import { beyondTheCode, servedAreas, technicalServices } from '../components/services/data';
+import services from '../content/services.json'
+import { profileChannels } from './social-links'
+import {validRecordId} from './routes'
+const {beyondTheCode,servedAreas,technicalServices} = services
 import { getSiteUrl } from './site';
 
 const SITE_NAME = 'NaufalRF Portfolio';
@@ -111,7 +114,7 @@ function aboutMarkdown(about: AboutData, achievements: readonly Achievement[]): 
     about.socialLinks?.length
       ? join([
           heading(2, 'Links'),
-          about.socialLinks.map((link) => `- ${link.platform}: ${link.url}`).join('\n'),
+          profileChannels(about).map((link) => `- ${link.name}: ${link.href}`).join('\n'),
         ])
       : null,
   ]);
@@ -213,8 +216,8 @@ function servicesMarkdown(about: AboutData): string {
     .join('\n\n');
 
   return join([
-    frontMatter('Services', '/services', `How to work with ${about.fullName}.`),
-    heading(1, 'Services'),
+
+    heading(2, 'Work with me'),
     list([
       bullet('Provider', about.fullName),
       bullet('Based in', about.location),
@@ -229,7 +232,7 @@ function servicesMarkdown(about: AboutData): string {
 
 function homeMarkdown(about: AboutData, projects: readonly Project[]): string {
   const siteUrl = getSiteUrl();
-  const featured = projects.filter((project) => project.featured).slice(0, 6);
+  const featured = projects.filter((project) => project.featured).slice(0, 3);
 
   return join([
     frontMatter(SITE_NAME, '/', about.shortBio ?? about.tagline ?? undefined),
@@ -246,7 +249,7 @@ function homeMarkdown(about: AboutData, projects: readonly Project[]): string {
       [
         `- About: ${siteUrl}/about`,
         `- Projects: ${siteUrl}/projects`,
-        `- Services: ${siteUrl}/services`,
+        `- Services: ${siteUrl}/about#services`,
         `- Publications: ${siteUrl}/publications`,
         `- Contact: ${siteUrl}/contact`,
       ].join('\n'),
@@ -273,12 +276,12 @@ function contactMarkdown(about: AboutData): string {
       bullet('Website', getSiteUrl()),
     ]),
     about.socialLinks?.length
-      ? join([heading(2, 'Links'), about.socialLinks.map((link) => `- ${link.platform}: ${link.url}`).join('\n')])
+      ? join([heading(2, 'Links'), profileChannels(about).map((link) => `- ${link.name}: ${link.href}`).join('\n')])
       : null,
   ]);
 }
 
-export const MARKDOWN_ROUTES = new Set(['/', '/about', '/projects', '/publications', '/services', '/contact']);
+export const MARKDOWN_ROUTES = new Set(['/', '/about', '/projects', '/publications', '/contact']);
 
 export function supportsMarkdown(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
@@ -289,13 +292,13 @@ export async function buildMarkdown(pathname: string): Promise<string | null> {
   const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
 
   if (normalized === '/') {
-    const [about, projects] = await Promise.all([getAbout(), getProjects()]);
+    const [about, projects] = await Promise.all([getAbout(), getProjects({featured:true,limit:3})]);
     return homeMarkdown(about, projects.projects);
   }
 
   if (normalized === '/about') {
     const [about, achievements] = await Promise.all([getAbout(), getAchievements()]);
-    return aboutMarkdown(about, achievements.achievements);
+    return join([aboutMarkdown(about, achievements.achievements),servicesMarkdown(about)])
   }
 
   if (normalized === '/projects') {
@@ -308,16 +311,13 @@ export async function buildMarkdown(pathname: string): Promise<string | null> {
     return publicationsMarkdown(blogs, about.fullName);
   }
 
-  if (normalized === '/services') {
-    return servicesMarkdown(await getAboutSafe());
-  }
 
   if (normalized === '/contact') {
     return contactMarkdown(await getAboutSafe());
   }
 
   const slugMatch = normalized.match(/^\/projects\/([^/]+)$/);
-  if (slugMatch) {
+  if (slugMatch && validRecordId(slugMatch[1])) {
     const project = await getProjectBySlug(slugMatch[1]);
     return project ? projectDetailMarkdown(project) : null;
   }

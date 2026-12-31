@@ -20,5 +20,11 @@ interface ProxyHeadersOptions {
 }
 
 export function buildSubmissionProxyHeaders({ request, sourcePath, timezone, clientAddress }: ProxyHeadersOptions): Headers {
-  return buildProxyHeaders('public-astro', sourcePath, request.headers, timezone, clientAddress);
+  const incoming = new Headers(request.headers);
+  incoming.delete('referer');
+  incoming.delete('x-forwarded-for');
+  const path = sourcePath === '/#guestbook' || sourcePath === '/contact#booking'
+    ? sourcePath
+    : sourcePath.split(/[?#]/, 1)[0] || '/';
+  return buildProxyHeaders('public-astro', path, incoming, timezone, clientAddress);
 }

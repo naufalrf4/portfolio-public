@@ -1,105 +1,62 @@
+import { analyticsEvent, linkTarget, pageName } from '@/features/telemetry/policy';
 import { getBrowserTimezone } from './submission-context';
 
-const SESSION_KEY = 'public_analytics_session';
+let session: string | undefined;
 
-function getSessionId(): string {
-  try {
-    const existing = window.localStorage.getItem(SESSION_KEY);
-    if (existing) return existing;
-    const next = 'public-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-    window.localStorage.setItem(SESSION_KEY, next);
-    return next;
-  } catch {
-    return 'public-session';
-  }
-}
-
-function cleanUrl(value: string): string {
-  try {
-    const url = new URL(value, document.baseURI);
-    if (!['http:', 'https:'].includes(url.protocol)) return url.protocol;
-    return url.origin + url.pathname;
-  } catch {
-    return '';
-  }
-}
-
-// A link's text, accessible name or tracking ID can itself contain a signed URL.
-function cleanLabel(value: string): string {
-  return value.replace(/\S+/g, (word) => {
-    if (/^(?:https?:\/\/|\/\/|mailto:|tel:|data:)\S/i.test(word)) return cleanUrl(word);
-    // Human labels can contain "C#.NET", "Issue #42" or "Data: ...".
-    if (/^#\d+$/.test(word)) return word;
-    if (/^(?:\.{0,2}\/|[?#])|\.\w+[?#]|[?&][^?#&=]+=|\/[\w.-]+[?#]\S/.test(word)) {
-      return word.split(/[?#]|&(?=guestbook_|x-amz-|x-goog-|signature=)/i, 1)[0];
-    }
-    return word;
-  });
-}
-
-function sendAnalytics(event: {
-  eventType: string;
-  entityType: string;
-  entityId: string;
-  data?: { url: string; label?: string; title?: string };
-}): void {
-  const body = JSON.stringify({
-    ...event,
-    page: window.location.pathname,
-    userSession: getSessionId(),
+function send(eventType: 'pageview' | 'click', entityType: string, entityId?: string) {
+  const { telemetry } = document.body.dataset;
+  if (telemetry == null || telemetry === 'false') return;
+  if (!session && typeof crypto.randomUUID === 'function') session = 'public-' + crypto.randomUUID();
+  const payload = analyticsEvent({
+    page: pageName(location.pathname),
+    eventType,
+    entityType,
+    entityId,
+    userSession: session,
     timezone: getBrowserTimezone(),
   });
-
-  fetch('/api/analytics', {
+  if (!payload) return;
+  void fetch('/api/analytics', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body,
-    keepalive: true,
+    body: JSON.stringify(payload),
+    credentials: 'omit',
     referrerPolicy: 'no-referrer',
+    keepalive: true,
   }).catch(() => {});
 }
 
-export function trackConversion(entityType: string, entityId: string): void {
-  if (typeof window === 'undefined') return;
-  sendAnalytics({ eventType: 'click', entityType, entityId: cleanLabel(entityId) || entityType });
+export function trackConversion(
+  action: 'contact' | 'booking' | 'guestbook' | 'chat',
+  result: 'success',
+) {
+  if (result === 'success') send('click', action + '_conversion');
 }
 
-let lastTrackedPage = '';
-
-export function trackPageView(): void {
-  const page = window.location.pathname;
-  if (page === lastTrackedPage) return;
-  lastTrackedPage = page;
-  sendAnalytics({
-    eventType: 'pageview',
-    entityType: 'page',
-    entityId: page,
-    data: { title: cleanLabel(document.title), url: cleanUrl(window.location.href) },
-  });
+export function trackPageView() {
+  send('pageview', 'page');
 }
 
-export function trackClick(event: MouseEvent): void {
+const buttons = [
+  ['.quick-trigger', 'profile'],
+  ['#more', 'menu'],
+  ['#ask', 'assistant'],
+  ['#booking-tab', 'booking'],
+  ['#message-tab', 'message'],
+  ['.chrono-point', 'milestone'],
+  ['.film button', 'gallery'],
+  ['#sound', 'sound'],
+] as const;
+
+export function trackClick(event: MouseEvent) {
   if (!(event.target instanceof Element)) return;
-  const target = event.target.closest<HTMLElement>('[data-analytics-button], a[href]');
-  if (!target) return;
-  const anchor =
-    target instanceof HTMLAnchorElement && !target.hasAttribute('data-analytics-button')
-      ? target
-      : null;
-  if (anchor && (!anchor.getAttribute('href') || anchor.protocol === 'javascript:')) return;
-
-  const { dataset } = target;
-  const href = anchor ? cleanUrl(anchor.href) : '';
-  const name = target.getAttribute('aria-label') || target.textContent?.trim();
-  const fallback = anchor ? href || 'link' : name || 'button';
-  const entityType = anchor ? (anchor.target === '_blank' ? 'outbound_link' : 'link') : 'button';
-  sendAnalytics({
-    eventType: dataset.eventType || 'click',
-    entityType: dataset.entityType || entityType,
-    entityId: cleanLabel(dataset.entityId || fallback) || entityType,
-    data: {
-      label: cleanLabel(dataset.entityLabel || name || fallback),
-      url: cleanUrl(dataset.entityUrl || anchor?.href || window.location.href),
-    },
-  });
+  const control = event.target.closest('a[href], button');
+  if (control instanceof HTMLAnchorElement) {
+    if (!control.getAttribute('href') || control.getAttribute('href')?.startsWith('#')) return;
+    const id = linkTarget(control, location.origin);
+    if (id) send('click', control.origin === location.origin ? 'link' : 'outbound_link', id);
+  } else if (control instanceof HTMLButtonElement) {
+    const match = buttons.find(([selector]) => control.matches(selector));
+    if (match) send('click', 'button', match[1]);
+  }
 }

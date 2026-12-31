@@ -93,7 +93,7 @@ export const MOCK_PROJECTS: Project[] = [
     summary: 'Grounded AI chat over portfolio content using pgvector retrieval and a Hono service.',
     category: 'AI',
     techStack: ['Bun', 'Hono', 'pgvector', 'LangChain'],
-    liveUrl: 'https://naufalrf.net/ai-chatbot',
+    liveUrl: 'https://naufalrf.net/chat',
     repoUrl: null,
     imageUrl: 'https://placehold.co/800x500/0f172a/3ed9c4?text=RAG+Chat',
     featured: true,

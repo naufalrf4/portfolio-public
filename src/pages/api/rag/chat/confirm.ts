@@ -37,7 +37,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const body = await request.json();
     const response = await fetch(`${ADMIN_API_URL}/api/v1/public/rag/chat/confirm`, {
       method: 'POST',
-      headers: buildSubmissionProxyHeaders({ request, sourcePath: '/ai-chatbot', clientAddress }),
+      headers: buildSubmissionProxyHeaders({ request, sourcePath: '/chat', clientAddress }),
       body: JSON.stringify(body),
     });
 

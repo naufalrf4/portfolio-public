@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>nauatdev · N</title>
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#ffe1a0"/>
+      <stop offset=".47" stop-color="#ffc16c"/>
+      <stop offset="1" stop-color="#e78b3c"/>
+    </linearGradient>
+  </defs>
+  <path fill="#172b26" d="M2 9 9 2h30l7 7v30l-7 7H9l-7-7Z"/>
+  <g fill="url(#brass)">
+    <path d="M9 37V11h8.5L31 25.5V11h8v26h-8L17.5 22.5V37Z"/>
+    <path d="M2 18V9l7-7h30l7 7v9h-4v-7l-5-5H11l-5 5v7ZM2 30v9l7 7h30l7-7v-9h-4v7l-5 5H11l-5-5v-7Z"/>
+  </g>
+</svg>

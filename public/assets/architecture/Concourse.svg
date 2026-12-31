@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" role="img" aria-labelledby="Concourse-title Concourse-description">
+  <title id="Concourse-title">The archive concourse</title>
+  <desc id="Concourse-description">An original monumental archive interior. A dark petrol nave opens into an amber rotunda, with concrete ribs, brass balcony rails, illuminated office bays and a polished inlaid floor. The left half stays shadowed for foreground content.</desc>
+  <defs>
+    <linearGradient id="Concourse-air" x1="0" y1=".3" x2="1" y2=".65" gradientUnits="objectBoundingBox"><stop stop-color="#101f21"/><stop offset=".47" stop-color="#152b2c"/><stop offset=".73" stop-color="#4a372b"/><stop offset="1" stop-color="#322721"/></linearGradient>
+    <radialGradient id="Concourse-rotunda-light" cx=".66" cy=".38" r=".55"><stop stop-color="#cb8340" stop-opacity=".5"/><stop offset=".45" stop-color="#8c4d24" stop-opacity=".13"/><stop offset="1" stop-color="#0f2528" stop-opacity="0"/></radialGradient>
+    <linearGradient id="Concourse-vault" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#142224"/><stop offset=".48" stop-color="#24302d"/><stop offset=".78" stop-color="#6e5038"/><stop offset="1" stop-color="#302a24"/></linearGradient>
+    <linearGradient id="Concourse-rib" x1="0" x2="1"><stop stop-color="#17282a"/><stop offset=".35" stop-color="#35403a"/><stop offset=".7" stop-color="#6b6651"/><stop offset=".83" stop-color="#998067"/><stop offset="1" stop-color="#242d2a"/></linearGradient>
+    <linearGradient id="Concourse-brass" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#b97a3b"/><stop offset=".3" stop-color="#f2cb7b"/><stop offset=".5" stop-color="#95602f"/><stop offset=".76" stop-color="#412e21"/><stop offset="1" stop-color="#c78c47"/></linearGradient>
+    <linearGradient id="Concourse-floor" x1=".25" y1="0" x2=".55" y2="1"><stop stop-color="#8f6746"/><stop offset=".2" stop-color="#514233"/><stop offset=".65" stop-color="#203332"/><stop offset="1" stop-color="#102729"/></linearGradient>
+    <linearGradient id="Concourse-reflection" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0bf74" stop-opacity=".46"/><stop offset=".45" stop-color="#d2964d" stop-opacity=".15"/><stop offset="1" stop-color="#e7b86e" stop-opacity="0"/></linearGradient>
+    <linearGradient id="Concourse-shade-left" x1="0" x2="1"><stop stop-color="#0c1c20" stop-opacity=".95"/><stop offset=".42" stop-color="#0c1c20" stop-opacity=".66"/><stop offset=".63" stop-color="#0c1c20" stop-opacity="0"/></linearGradient>
+    <linearGradient id="Concourse-window" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0d098"/><stop offset=".28" stop-color="#d39c50"/><stop offset="1" stop-color="#7a4325"/></linearGradient>
+    <linearGradient id="Concourse-pillar" x1="0" x2="1"><stop stop-color="#243a35"/><stop offset=".3" stop-color="#627063"/><stop offset=".56" stop-color="#9b9577"/><stop offset=".72" stop-color="#5a6558"/><stop offset="1" stop-color="#182e2d"/></linearGradient>
+    <linearGradient id="Concourse-soffit" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#282c24"/><stop offset=".5" stop-color="#4f3827"/><stop offset="1" stop-color="#a96432"/></linearGradient>
+    <radialGradient id="Concourse-oculus"><stop stop-color="#fff1bc"/><stop offset=".54" stop-color="#f3c776"/><stop offset=".9" stop-color="#c17c39"/><stop offset="1" stop-color="#644528"/></radialGradient>
+    <pattern id="Concourse-fine-print" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="#f4d6a4" stroke-width=".45" opacity=".065"/></pattern>
+    <pattern id="Concourse-office-grid" width="46" height="86" patternUnits="userSpaceOnUse"><rect x="7" y="8" width="30" height="66" fill="url(#Concourse-window)"/><rect x="10" y="11" width="24" height="3" fill="#f6d991"/><path d="M22 8V74M7 42H37" stroke="#563c29" stroke-width="2"/><path d="M7 74H37" stroke="#edbd73" stroke-width="1"/></pattern>
+    <pattern id="Concourse-balustrade" width="28" height="55" patternUnits="userSpaceOnUse"><path d="M5 0V55M9 0V55" stroke="#c38c48" stroke-width="1.5"/><path d="M5 7H25M5 44H25" stroke="#906335" stroke-width="1"/></pattern>
+    <clipPath id="Concourse-floor-clip"><path d="M0 586Q730 548 1010 501Q1320 521 1600 578V860H0Z"/></clipPath>
+    <clipPath id="Concourse-right-wall"><path d="M1035 157Q1260 106 1600 143V578Q1270 544 1035 503Z"/></clipPath>
+    <symbol id="Concourse-column" viewBox="0 0 94 442" preserveAspectRatio="none"><path d="M12 23H82L70 415H24Z" fill="url(#Concourse-pillar)"/><path d="M24 37L33 408M36 37L41 408M51 37V408M64 37L59 408" stroke="#c4ac7b" stroke-width="1.1" opacity=".35"/><path d="M7 6H87V23H7ZM11 23H83V35H11Z" fill="url(#Concourse-brass)"/><path d="M18 412H76V427H18ZM11 427H83V439H11Z" fill="#2a362e"/><path d="M18 416H76M11 432H83" stroke="#b48a4f" stroke-width="2"/></symbol>
+  </defs>
+  <rect width="1600" height="860" fill="url(#Concourse-air)"/>
+  <rect width="1600" height="860" fill="url(#Concourse-rotunda-light)"/>
+  <g id="Concourse-vault-and-oculus">
+    <path d="M0 0H1600V171Q1334 235 1090 203Q588 156 0 323Z" fill="url(#Concourse-vault)"/>
+    <path d="M194 0Q728 215 1155 153Q1454 108 1600 147" fill="none" stroke="#9b7448" stroke-width="2" opacity=".45"/>
+    <path d="M560 0Q830 157 1192 111Q1465 76 1600 109" fill="none" stroke="#be9456" stroke-width="1.5" opacity=".4"/>
+    <path d="M903 0Q1120 91 1388 53L1600 39" fill="none" stroke="#dcad68" stroke-width="1" opacity=".5"/>
+    <ellipse cx="1175" cy="39" rx="343" ry="88" fill="#29291f"/>
+    <ellipse cx="1175" cy="35" rx="316" ry="72" fill="url(#Concourse-brass)"/>
+    <ellipse cx="1175" cy="29" rx="286" ry="59" fill="#3b3222"/>
+    <ellipse cx="1175" cy="24" rx="266" ry="50" fill="url(#Concourse-oculus)"/>
+    <ellipse cx="1175" cy="24" rx="216" ry="36" fill="none" stroke="#8d5a2e" stroke-width="3"/>
+    <ellipse cx="1175" cy="24" rx="154" ry="25" fill="none" stroke="#966333" stroke-width="2"/>
+    <path d="M909 24H1441M1175 -26V74M980 -7L1370 55M1020 62L1330 -14" stroke="#a46c35" stroke-width="2"/>
+    <path d="M895 90Q1214 186 1502 87" fill="none" stroke="#231f1b" stroke-width="18"/>
+    <path d="M895 86Q1214 182 1502 83" fill="none" stroke="#b17b42" stroke-width="2"/>
+  </g>
+  <g id="Concourse-left-architectural-shadow" fill="none">
+    <path d="M-46 676V350Q-46 45 342 -54" stroke="#0d2023" stroke-width="164"/>
+    <path d="M77 623V345Q77 105 414 8" stroke="url(#Concourse-rib)" stroke-width="46"/>
+    <path d="M242 601V335Q242 133 521 61" stroke="url(#Concourse-rib)" stroke-width="35"/>
+    <path d="M388 575V327Q388 172 623 104" stroke="url(#Concourse-rib)" stroke-width="28"/>
+    <path d="M515 557V319Q515 200 715 143" stroke="url(#Concourse-rib)" stroke-width="22"/>
+    <path d="M624 543V310Q624 227 789 177" stroke="url(#Concourse-rib)" stroke-width="16"/>
+    <path d="M711 528V302Q711 250 850 211" stroke="#4f4b3b" stroke-width="12"/>
+    <path d="M790 520V296Q790 272 903 249" stroke="#72634a" stroke-width="8"/>
+    <path d="M98 563Q477 491 820 462M98 570Q477 498 820 469" stroke="#4b5143" stroke-width="1"/>
+    <path d="M128 355L223 334M271 335L368 319M412 321L497 309M540 311L607 300M642 302L695 293" stroke="#8b805d" stroke-width="2" opacity=".35"/>
+  </g>
+  <g id="Concourse-distant-archive-portal">
+    <path d="M794 502V337C794 235 848 188 911 188C978 188 1030 238 1030 337V505Z" fill="#201f1a" stroke="#a07142" stroke-width="10"/>
+    <path d="M807 500V338C807 245 853 202 911 202C970 202 1017 249 1017 338V502" fill="none" stroke="#ddad64" stroke-width="2"/>
+    <path d="M828 496V340C828 266 862 225 912 225C961 225 995 267 995 340V497Z" fill="#1b302e"/>
+    <path d="M849 491V341C849 280 875 250 912 250C948 250 974 284 974 341V493Z" fill="#5d432c"/>
+    <path d="M866 487V343C866 295 883 273 912 273C941 273 957 298 957 343V489Z" fill="#c58f49"/>
+    <path d="M880 487V343C880 306 892 292 912 292C932 292 944 310 944 343V488Z" fill="#f0c987"/>
+    <path d="M899 310V480M925 310V480M881 368H944M881 425H944" stroke="#866039" stroke-width="3"/>
+    <path d="M867 483H958L969 491H857Z" fill="#9a7950"/>
+    <path d="M854 491H972L987 500H840Z" fill="#68573e"/>
+    <path d="M837 500H990L1009 509H816Z" fill="#3e4233"/>
+    <path d="M856 491H971M840 500H987M817 509H1008" stroke="#e4b66e" stroke-width="1.2"/>
+    <path d="M807 411H824V486H807M998 411H1015V489H998" fill="#31372c" stroke="#b28348" stroke-width="1"/>
+    <path d="M808 413H823M999 413H1014" stroke="#f3ca83" stroke-width="2"/>
+  </g>
+  <g id="Concourse-curved-office-wings" clip-path="url(#Concourse-right-wall)">
+    <path d="M880 170Q1220 81 1640 146V565Q1235 562 880 487Z" fill="#332a23"/>
+    <path d="M885 182Q1220 113 1616 160V237Q1224 192 890 251Z" fill="#5d3825"/>
+    <path d="M897 187Q1230 126 1616 170V226Q1230 183 898 241Z" fill="url(#Concourse-office-grid)"/>
+    <path d="M889 269Q1230 212 1614 251V320Q1230 285 892 333Z" fill="#382d25"/>
+    <path d="M903 275Q1230 229 1610 261V309Q1240 279 905 322Z" fill="url(#Concourse-office-grid)"/>
+    <path d="M896 354Q1252 315 1620 346V419Q1240 389 898 416Z" fill="#4c3224"/>
+    <path d="M909 361Q1250 332 1610 355V407Q1250 381 911 407Z" fill="url(#Concourse-office-grid)"/>
+    <path d="M904 434Q1270 421 1610 447V526Q1270 495 905 493Z" fill="#283832"/>
+    <path d="M925 451Q1250 435 1610 461V514Q1250 485 929 484Z" fill="url(#Concourse-office-grid)" opacity=".65"/>
+    <path d="M965 170V502M1066 148V512M1193 145V529M1344 150V543M1509 161V556" stroke="#342d23" stroke-width="12"/>
+    <path d="M968 170V501M1069 148V512M1196 145V529M1347 150V543M1512 161V556" stroke="#b17c42" stroke-width="1"/>
+  </g>
+  <g id="Concourse-stacked-mezzanine-ledges" clip-path="url(#Concourse-right-wall)">
+    <path d="M895 239Q1226 178 1600 222V254Q1220 208 895 263Z" fill="url(#Concourse-soffit)"/>
+    <path d="M897 236Q1226 175 1600 219V231Q1225 187 896 249Z" fill="url(#Concourse-brass)"/>
+    <path d="M896 232Q1225 171 1600 215" fill="none" stroke="#f1cb88" stroke-width="2.5"/>
+    <path d="M901 325Q1240 278 1600 309V340Q1240 309 901 348Z" fill="url(#Concourse-soffit)"/>
+    <path d="M900 323Q1240 276 1600 307V319Q1240 288 900 336Z" fill="url(#Concourse-brass)"/>
+    <path d="M902 320Q1240 273 1600 304" fill="none" stroke="#f1cb88" stroke-width="2.5"/>
+    <path d="M905 410Q1244 382 1600 406V438Q1244 414 905 434Z" fill="url(#Concourse-soffit)"/>
+    <path d="M904 407Q1244 379 1600 403V416Q1244 392 905 421Z" fill="url(#Concourse-brass)"/>
+    <path d="M905 404Q1244 376 1600 400" fill="none" stroke="#f1cb88" stroke-width="2.5"/>
+    <path d="M1020 482Q1301 478 1600 509V548Q1299 516 1020 510Z" fill="#182e2c"/>
+    <path d="M1018 480Q1301 476 1600 507" fill="none" stroke="#d4a45f" stroke-width="4"/>
+    <path d="M1047 449Q1300 440 1600 471L1600 510Q1300 480 1047 484Z" fill="url(#Concourse-balustrade)"/>
+    <path d="M1047 448Q1300 439 1600 470" fill="none" stroke="#ddb471" stroke-width="3"/>
+  </g>
+  <g id="Concourse-rotunda-pillars">
+    <use href="#Concourse-column" x="1043" y="171" width="38" height="335"/>
+    <use href="#Concourse-column" x="1166" y="148" width="57" height="369"/>
+    <use href="#Concourse-column" x="1337" y="111" width="78" height="430"/>
+    <use href="#Concourse-column" x="1532" y="64" width="110" height="510"/>
+    <path d="M1072 182Q1287 135 1600 132" fill="none" stroke="#e6bd78" stroke-width="2"/>
+  </g>
+  <g id="Concourse-floor-and-inlay">
+    <path d="M0 586Q730 548 1010 501Q1320 521 1600 578V860H0Z" fill="url(#Concourse-floor)"/>
+    <g clip-path="url(#Concourse-floor-clip)">
+      <path d="M889 501L972 501L1134 860H690Z" fill="url(#Concourse-reflection)"/>
+      <path d="M1049 512L1080 515L1240 860H1153Z" fill="url(#Concourse-reflection)" opacity=".55"/>
+      <path d="M1185 528L1211 532L1469 860H1388Z" fill="url(#Concourse-reflection)" opacity=".4"/>
+      <path d="M1348 553L1387 556L1675 860H1540Z" fill="url(#Concourse-reflection)" opacity=".34"/>
+      <path d="M965 491L1025 500L1600 860H1393Z" fill="#11272a" opacity=".36"/>
+      <path d="M934 500L908 501L306 860H180Z" fill="#0d2527" opacity=".45"/>
+      <path d="M1030 502L995 502L674 860H556Z" fill="#183331" opacity=".4"/>
+      <path d="M1015 497L-290 860M1015 497L65 860M1015 497L402 860M1015 497L702 860M1015 497L1002 860M1015 497L1298 860M1015 497L1602 860M1015 497L1950 860" fill="none" stroke="#c4a36a" stroke-width="1.2" opacity=".4"/>
+      <path d="M0 596Q1000 511 1600 586M0 643Q1010 551 1600 625M0 709Q1028 601 1600 680M0 803Q1040 668 1600 756" fill="none" stroke="#c4a36a" stroke-width="1.2" opacity=".4"/>
+      <path d="M-100 778Q1010 591 1740 765" fill="none" stroke="#bc945b" stroke-width="14" opacity=".5"/>
+      <path d="M-100 778Q1010 591 1740 765" fill="none" stroke="#21312b" stroke-width="9"/>
+      <path d="M-100 756Q1010 575 1740 739" fill="none" stroke="#f0c884" stroke-width="1.2" opacity=".4"/>
+      <path d="M-50 594L783 513L793 518L-40 608Z" fill="#b38b53" opacity=".18"/>
+      <path d="M867 530L987 528M846 549L1001 547M824 570L1016 567M801 593L1033 589M775 620L1051 615" stroke="#f4ca85" stroke-width="1" opacity=".13"/>
+    </g>
+  </g>
+  <g id="Concourse-foreground-threshold">
+    <path d="M-20 0H55V860H-20Z" fill="#101f22"/>
+    <path d="M55 0H71V860H55Z" fill="#263632"/>
+    <path d="M71 0H75V860H71Z" fill="#7d6848" opacity=".35"/>
+    <path d="M0 707L163 679L174 698L0 732Z" fill="#13272a"/>
+    <path d="M0 708L163 680" stroke="#b3935c" stroke-width="1" opacity=".3"/>
+  </g>
+  <rect width="1600" height="860" fill="url(#Concourse-fine-print)"/>
+  <rect width="1600" height="860" fill="url(#Concourse-shade-left)"/>
+</svg>

@@ -1,0 +1,5 @@
+---
+interface Props { name: string; eager?: boolean }
+const { name, eager } = Astro.props
+---
+<img src={(name === 'Stacks' ? '/assets/architecture/' : '/assets/art/') + name + '.svg'} width="480" height="320" loading={eager?'eager':'lazy'} decoding="async" alt="" />

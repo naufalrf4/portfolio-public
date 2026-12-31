@@ -12,6 +12,7 @@ import type {
 } from '../types';
 import type { LogEntryInput } from '@naufalrf/contracts';
 import { MOCK_ABOUT, MOCK_ACHIEVEMENTS, MOCK_BLOGS, MOCK_GUESTBOOK, MOCK_PROJECTS } from './mock-data';
+import { resolveMediaUrl } from './media';
 
 const API_BASE =
   (typeof process !== 'undefined' ? process.env.ADMIN_API_URL?.trim() : undefined) ||
@@ -29,6 +30,35 @@ const ADMIN_INTERNAL_API_TOKEN =
   (typeof process !== 'undefined' ? process.env.ADMIN_SERVICE_TOKEN?.trim() : undefined) ||
   import.meta.env.ADMIN_SERVICE_TOKEN?.trim() ||
   '';
+
+const RETIRED_PUBLIC_IMAGE_HOSTS = new Set(['repository.ipb.ac.id']);
+
+function normalizeBlogs(response: BlogsResponse): BlogsResponse {
+  return {
+    ...response,
+    blogs: response.blogs.map((blog) => {
+      if (!blog.imageUrl) return blog;
+      try {
+        if (RETIRED_PUBLIC_IMAGE_HOSTS.has(new URL(blog.imageUrl).hostname)) return { ...blog, imageUrl: null };
+      } catch {
+        return { ...blog, imageUrl: null };
+      }
+      return { ...blog, imageUrl: resolveMediaUrl(blog.imageUrl) };
+    }),
+  };
+}
+
+function normalizeProject(project: Project): Project {
+  return {
+    ...project,
+    imageUrl: resolveMediaUrl(project.imageUrl),
+    images: project.images?.map((image) => ({ ...image, url: resolveMediaUrl(image.url, image.url) || image.url })),
+  };
+}
+
+function normalizeProjects(response: ProjectsResponse): ProjectsResponse {
+  return { ...response, projects: response.projects.map(normalizeProject) };
+}
 
 function createPublicApiSink(): ((entry: LogEntryInput) => void) | undefined {
   if (!ADMIN_INTERNAL_API_TOKEN) return undefined;
@@ -185,7 +215,7 @@ export async function getProjects(params?: {
     return { projects, meta: { total: projects.length, featured: projects.filter((p) => p.featured).length } };
   }
   try {
-    return await requestProjects(params);
+    return normalizeProjects(await requestProjects(params));
   } catch (error) {
     logger.error('Failed to fetch projects from Admin API', error, { params });
     throw new ApiFetchFailedError('Failed to fetch projects from Admin API', error);
@@ -193,8 +223,9 @@ export async function getProjects(params?: {
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
+  if (USE_MOCK) return MOCK_PROJECTS.find((project) => project.slug === slug) ?? null;
   try {
-    return await apiFetch<Project>(`/api/v1/public/projects/${encodeURIComponent(slug)}`);
+    return normalizeProject(await apiFetch<Project>(`/api/v1/public/projects/${encodeURIComponent(slug)}`));
   } catch (error) {
     if (error instanceof ApiNotFoundError) return null;
     logger.error('Failed to fetch project by slug from Admin API', error, { slug });
@@ -209,7 +240,7 @@ export async function getBlogs(limit?: number): Promise<BlogsResponse> {
   }
   const query = limit ? `?limit=${limit}` : '';
   try {
-    return await apiFetch<BlogsResponse>(`/api/v1/public/blogs${query}`);
+    return normalizeBlogs(await apiFetch<BlogsResponse>(`/api/v1/public/blogs${query}`));
   } catch (error) {
     logger.error('Failed to fetch blogs from Admin API', error, { limit });
     throw new ApiFetchFailedError('Failed to fetch blogs from Admin API', error);
@@ -250,7 +281,8 @@ export async function getAchievements(limit?: number): Promise<AchievementsRespo
   }
   const query = limit ? `?limit=${limit}` : '';
   try {
-    return await apiFetch<AchievementsResponse>(`/api/v1/public/achievements${query}`);
+    const response = await apiFetch<AchievementsResponse>(`/api/v1/public/achievements${query}`);
+    return { ...response, achievements: response.achievements.map((achievement) => ({ ...achievement, photos: achievement.photos?.map((photo) => resolveMediaUrl(photo, photo) || photo) })) };
   } catch (error) {
     logger.error('Failed to fetch achievements from Admin API', error, { limit });
     throw new ApiFetchFailedError('Failed to fetch achievements from Admin API', error);

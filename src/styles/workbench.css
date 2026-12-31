@@ -1,0 +1,278 @@
+/* A piano-key selector beside one recessed instrument. */
+.tool-wall {
+  color: #2d2c21;
+  background:
+    url('/assets/grain.svg'),
+    linear-gradient(104deg, #48281614, transparent 26%, #fff6cc26 26% 42%, transparent 42.2%),
+    linear-gradient(#eeddb6, #eddbb1 35%, #dec597 90%, #ceb083);
+  border-bottom: 1px solid #7c5d37;
+  box-shadow:
+    inset 0 6px 7px #77491d47,
+    inset 0 -4px #c39d63,
+    inset 0 -6px #f6d696;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  align-items: center;
+  gap: clamp(30px, 4.3vw, 78px);
+  padding-block: clamp(28px, 2.4vw, 42px) clamp(32px, 2.8vw, 50px);
+}
+.workbench > header {
+  min-width: 0;
+}
+.workbench .section-signal {
+  color: #71351b;
+}
+.workbench .section-head {
+  margin: 0 0 14px;
+  align-items: center;
+}
+.workbench h2 {
+  color: #25332b;
+  font-size: clamp(1.82rem, 3.05vw, 2.8rem);
+  line-height: 1.05;
+}
+.workbench .section-head .line-link {
+  margin: 0;
+  color: #69341a;
+}
+.workbench .section-head .line-link:hover {
+  color: #321a0f;
+}
+.bench-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 7px 8px 10px;
+  gap: 8px;
+  background: linear-gradient(103deg, #453829, #282821 76%);
+  border-radius: 7px;
+  border: 1px solid #58422e;
+  box-shadow:
+    inset 0 2px 4px #130f0b,
+    0 2px 0 #fff1c7,
+    0 -1px #a4825a;
+}
+.bench-tabs button {
+  min-height: 48px;
+  display: flex;
+  gap: clamp(7px, 0.9vw, 14px);
+  align-items: center;
+  padding: 7px clamp(10px, 1.2vw, 22px);
+  border-radius: 4px;
+  background: linear-gradient(#fffae6 0%, #eee1c3 15%, #e3ceaa 89%, #f3d9a6);
+  color: #2b3025;
+  box-shadow:
+    inset 0 2px 0 #fff7d5,
+    0 3px 0 #90744e,
+    0 5px 3px #1717109c;
+  font-size: clamp(0.95rem, 1.15vw, 1.12rem);
+  font-weight: 670;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-align: left;
+  transition: translate 0.18s var(--snap);
+}
+.bench-tabs button::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 25%, #7c7158 6%, #484a3b 45%, #272e27);
+  box-shadow:
+    inset 0 0 0 1.5px #453b28,
+    0 1px 1px #fff0c5;
+}
+.bench-tabs button:is(:hover, :focus-visible) {
+  translate: 0 -1px;
+}
+.bench-tabs button:focus-visible {
+  outline: 3px solid #ffe6a3;
+  outline-offset: 2px;
+}
+.bench-tabs button:is([aria-pressed='true'], :active) {
+  background: linear-gradient(#ef9340, #ffbd68 15%, #ff9a4e);
+  translate: 0 2px;
+  color: #2c2116;
+  box-shadow:
+    inset 0 2px 3px #99491d,
+    0 1px 0 #ce7325;
+}
+.bench-tabs button[aria-pressed='true']::before {
+  background: radial-gradient(#fffaaa 15%, #ffcf39 46%, #8c5214 59%);
+  box-shadow:
+    0 0 0 1px #794722,
+    0 0 8px 1px #fff289;
+}
+.bench-panels {
+  position: relative;
+  border-radius: 18px;
+  overflow: clip;
+  color: #fff3d3;
+  border: 5px solid #42372a;
+  background:
+    radial-gradient(ellipse at top left, #50968334, transparent 58%),
+    linear-gradient(119deg, #bde4c80b 0 32%, transparent 32.4%),
+    linear-gradient(#bdd8bd0a 1px, transparent 1px) 0 0/21px 21px,
+    linear-gradient(90deg, #bdd8bd0a 1px, transparent 1px) 0 0/21px 21px,
+    #173b36;
+  box-shadow:
+    inset 0 0 0 1px #699477,
+    inset 0 2px 8px 3px #091e1b,
+    0 0 0 1px #241d16,
+    0 0 0 3px #ae864e,
+    0 2px 0 4px #fff3d0,
+    0 -2px 3px 3px #85653d;
+}
+.bench-device {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  align-items: center;
+  gap: 1.6vw;
+  padding: 10px clamp(20px, 2vw, 36px) 10px 6px;
+  min-height: clamp(190px, 14vw, 244px);
+}
+.drawing img {
+  display: block;
+  width: 100%;
+  max-height: clamp(170px, 13vw, 227px);
+  object-fit: contain;
+  filter: drop-shadow(1px 5px 2px #0d231b88);
+}
+.tool-link {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: #ffe9b5;
+  font-size: clamp(1.3rem, 1.85vw, 1.825rem);
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.tool-link .ico {
+  width: 19px;
+  height: 19px;
+  color: #efb472;
+  flex: none;
+  transition: transform 0.2s var(--snap);
+}
+.tool-link:is(:hover, :focus-visible) .ico {
+  transform: translate(2px, -2px);
+}
+.tool-link:focus-visible {
+  outline-color: #ffcd85;
+}
+.bench-device p {
+  color: #fff3d6;
+  font-size: clamp(0.96rem, 1.18vw, 1.12rem);
+  line-height: 1.35;
+}
+.bench-device .tools-used {
+  margin-top: 11px;
+  color: #ffd28b;
+  font: 520 0.83rem/1.5 var(--mono);
+}
+@media (max-width: 1060px) {
+  .workbench {
+    gap: 22px;
+    grid-template-columns: minmax(310px, 43fr) minmax(0, 57fr);
+  }
+  .workbench h2 {
+    font-size: clamp(1.48rem, 3.05vw, 1.92rem);
+  }
+  .bench-device {
+    grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+    gap: 9px;
+    min-height: 200px;
+    padding-right: 16px;
+  }
+  .bench-tabs button {
+    padding: 6px 9px;
+    font-size: 0.92rem;
+  }
+  .tools-used {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 800px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+    padding-block: 24px 32px;
+  }
+  .workbench h2 {
+    font-size: clamp(1.54rem, 5.1vw, 2.4rem);
+  }
+  .bench-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .workbench .section-head {
+    margin: 1px 0 8px;
+  }
+  .bench-device {
+    min-height: 164px;
+    grid-template-columns: 2fr 3fr;
+    padding: 9px 17px 11px 4px;
+  }
+  .drawing img {
+    max-height: 152px;
+  }
+}
+@media (max-width: 640px) {
+  .workbench {
+    gap: 15px;
+  }
+  .bench-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bench-tabs button {
+    min-height: 44px;
+    padding: 5px 7px;
+  }
+  .bench-tabs button::before {
+    width: 8px;
+    height: 8px;
+  }
+  .drawing img {
+    transform: scale(1.16);
+  }
+  .bench-device {
+    min-height: 186px;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  }
+  .bench-device .tools-used {
+    font-size: 0.76rem;
+    margin-top: 7px;
+  }
+  .bench-device p {
+    font-size: 0.92rem;
+  }
+  .tool-link {
+    font-size: 1.15rem;
+    gap: 4px;
+  }
+  .workbench .section-head .line-link {
+    font-size: 0.9rem;
+    gap: 4px;
+  }
+}
+@media (max-width: 374px) {
+  .tool-link {
+    font-size: 1.05rem;
+  }
+  .bench-tabs button {
+    font-size: 0.87rem;
+  }
+  .workbench h2 {
+    font-size: 1.4rem;
+  }
+  .bench-device {
+    padding-right: 10px;
+    gap: 4px;
+  }
+  .bench-device .tools-used {
+    font-size: 0.72rem;
+  }
+}

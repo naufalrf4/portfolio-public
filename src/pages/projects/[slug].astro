@@ -1,49 +1,12 @@
 ---
-import PageLayout from '../../layouts/PageLayout.astro';
-import { ProjectDetail } from '../../components/project-detail/ProjectDetail';
-import { ApiFetchFailedError, getProjectBySlug } from '../../lib/api';
-import { getSiteUrl, serviceUnavailableResponse } from '../../lib/site';
-import { formatDate } from '../../lib/utils';
-import { buildBreadcrumbSchema, buildProjectSchema, stableImageUrl } from '../../lib/seo';
-import type { Project } from '../../types';
-
-const { slug } = Astro.params;
-
-let project: Project | null = null;
-try {
-  project = slug ? await getProjectBySlug(slug) : null;
-} catch (error) {
-  if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse();
-  throw error;
-}
-
-if (!project) {
-  Astro.response.status = 404;
-  return Astro.rewrite('/404');
-}
-
-const siteUrl = getSiteUrl();
-
-const lastModified = project.updatedAt;
-
-const projectSchema = buildProjectSchema(project);
-
-const breadcrumbSchema = buildBreadcrumbSchema([
-  { name: 'Home', path: '/' },
-  { name: 'Projects', path: '/projects' },
-  { name: project.title, path: `/projects/${project.slug}` },
-]);---
-
-<PageLayout
-  title={project.title}
-  description={project.summary}
-  ogImage={stableImageUrl(project.imageUrl)}
-  ogType="article"
->
-  <div>
-    <ProjectDetail project={project} lastUpdated={formatDate(lastModified)} client:load />
-    <script type="application/ld+json" set:html={JSON.stringify(projectSchema)} />
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  </div>
-</PageLayout>
-
+import PageLayout from '../../layouts/PageLayout.astro'
+import ProjectDetail from '../../features/work/ProjectDetail.astro'
+import { getProjectBySlug, ApiFetchFailedError } from '../../lib/api'
+import { serviceUnavailableResponse } from '../../lib/site'
+import MissingRecord from '../../components/MissingRecord.astro'
+const slug = Astro.params.slug || ''
+let project
+try { project = await getProjectBySlug(slug) } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+if (!project) Astro.response.status = 404
+---
+<PageLayout title={project?.title || 'Project not found'} description={project?.summary || 'This project record does not exist.'} canonicalUrl={project ? `/projects/${project.slug}` : '/projects'} ogType="article" noindex={!project}>{project ? <ProjectDetail project={project} /> : <MissingRecord kind="project record" />}</PageLayout>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" role="img" aria-labelledby="Stacks-title Stacks-description">
+  <title id="Stacks-title">Daylight in the stacks</title>
+  <desc id="Stacks-description">An original monumental archive library in afternoon light. Stepped shelves glow orange beneath a clerestory, concrete ceiling ribs converge toward a reading room, and a sunken teal walkway crosses the polished stone floor. Most detail is held on the right, with quiet cream paper at the left.</desc>
+  <defs>
+    <linearGradient id="Stacks-daylight" x1="0" x2="1"><stop stop-color="#f4ecd9"/><stop offset=".48" stop-color="#ecdbb9"/><stop offset=".75" stop-color="#e1bb7f"/><stop offset="1" stop-color="#c98847"/></linearGradient>
+    <linearGradient id="Stacks-wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4ad85"/><stop offset=".43" stop-color="#f2dfb3"/><stop offset="1" stop-color="#9d7548"/></linearGradient>
+    <linearGradient id="Stacks-sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4c9"/><stop offset=".4" stop-color="#f2bd60"/><stop offset="1" stop-color="#bc6234"/></linearGradient>
+    <linearGradient id="Stacks-stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5e7c8"/><stop offset=".55" stop-color="#d8be91"/><stop offset="1" stop-color="#ac9270"/></linearGradient>
+    <linearGradient id="Stacks-floor" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ecddbb"/><stop offset=".55" stop-color="#dac29b"/><stop offset="1" stop-color="#a78c67"/></linearGradient>
+    <linearGradient id="Stacks-shelf-depth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#69442c"/><stop offset=".25" stop-color="#ac6637"/><stop offset=".75" stop-color="#d9994c"/><stop offset="1" stop-color="#6e472c"/></linearGradient>
+    <linearGradient id="Stacks-trench" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172e2d"/><stop offset=".55" stop-color="#2e5048"/><stop offset="1" stop-color="#142f30"/></linearGradient>
+    <linearGradient id="Stacks-brass" x1="0" x2="1"><stop stop-color="#846135"/><stop offset=".35" stop-color="#edc775"/><stop offset=".6" stop-color="#c19752"/><stop offset="1" stop-color="#5d482f"/></linearGradient>
+    <linearGradient id="Stacks-quiet-left" x1="0" x2="1"><stop stop-color="#f4ecd9"/><stop offset=".4" stop-color="#f4ecd9" stop-opacity=".96"/><stop offset=".61" stop-color="#f4ecd9" stop-opacity="0"/></linearGradient>
+    <pattern id="Stacks-paper-grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".38" fill="#634d36" opacity=".11"/></pattern>
+    <pattern id="Stacks-shadow-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" fill="none" stroke="#173b39" stroke-width=".7" opacity=".34"/></pattern>
+    <symbol id="Stacks-volume-row" viewBox="0 0 96 38" preserveAspectRatio="none">
+      <rect width="96" height="38" fill="url(#Stacks-shelf-depth)"/>
+      <path d="M4 6H12V34H4ZM15 3H23V34H15ZM26 8H32V34H26ZM35 5H46V34H35ZM49 2H56V34H49ZM59 8H68V34H59ZM71 4H79V34H71ZM82 6H91V34H82Z" fill="#e7c68c"/>
+      <path d="M15 3H23V34H15ZM49 2H56V34H49ZM82 6H91V34H82Z" fill="#bc6637"/>
+      <path d="M35 5H46V34H35ZM71 4H79V34H71Z" fill="#42574a"/>
+      <path d="M6 10H10M6 28H10M17 8H21M17 28H21M28 12H30M37 10H44M37 27H44M51 7H54M51 28H54M61 12H66M73 9H77M73 27H77M84 11H89M84 28H89" stroke="#f5e4bc" stroke-width=".8"/>
+      <path d="M12 6V34M23 3V34M32 8V34M46 5V34M56 2V34M68 8V34M79 4V34M91 6V34" stroke="#6e482c" stroke-width="1"/>
+    </symbol>
+    <symbol id="Stacks-bookcase" viewBox="0 0 112 330" preserveAspectRatio="none">
+      <path d="M0 0H112V330H0Z" fill="#27423a"/>
+      <path d="M4 5H108V324H4Z" fill="#75472b"/>
+      <use href="#Stacks-volume-row" x="10" y="19" width="92" height="39"/>
+      <use href="#Stacks-volume-row" x="10" y="65" width="92" height="39"/>
+      <use href="#Stacks-volume-row" x="10" y="111" width="92" height="39"/>
+      <use href="#Stacks-volume-row" x="10" y="157" width="92" height="39"/>
+      <use href="#Stacks-volume-row" x="10" y="203" width="92" height="39"/>
+      <use href="#Stacks-volume-row" x="10" y="249" width="92" height="39"/>
+      <path d="M7 58H105V65H7ZM7 104H105V111H7ZM7 150H105V157H7ZM7 196H105V203H7ZM7 242H105V249H7ZM7 288H105V301H7Z" fill="#b48145"/>
+      <path d="M7 59H105M7 105H105M7 151H105M7 197H105M7 243H105M7 289H105" stroke="#f8d594" stroke-width="1.5"/>
+      <path d="M0 0H9V330H0ZM103 0H112V330H103Z" fill="url(#Stacks-brass)"/>
+      <path d="M0 0H112V13H0ZM0 310H112V330H0Z" fill="#29473e"/>
+      <path d="M1 3H111M2 315H110" stroke="#d4b271" stroke-width="1.2"/>
+      <rect x="38" y="315" width="35" height="6" fill="#bfa16c"/>
+      <path d="M45 318H65" stroke="#5c543c" stroke-width=".6"/>
+    </symbol>
+    <clipPath id="Stacks-floor-clip"><path d="M0 385L1026 319L1600 445V600H0Z"/></clipPath>
+    <clipPath id="Stacks-ceiling-clip"><path d="M0 0H1600V65L1015 231L0 105Z"/></clipPath>
+  </defs>
+  <rect width="1600" height="600" fill="url(#Stacks-daylight)"/>
+  <g id="Stacks-structural-shell">
+    <path d="M0 0H1600V65L1015 231L0 105Z" fill="#e6d0a7"/>
+    <path d="M0 105L1015 231V326L0 407Z" fill="url(#Stacks-wall)"/>
+    <path d="M1015 231L1600 65V449L1015 326Z" fill="#614a31"/>
+    <path d="M0 105L1015 231L1600 65" fill="none" stroke="#9e815a" stroke-width="5"/>
+    <path d="M0 114L1015 238L1600 73" fill="none" stroke="#f8e9c2" stroke-width="2"/>
+  </g>
+  <g id="Stacks-clerestory" clip-path="url(#Stacks-ceiling-clip)">
+    <path d="M970 -34H1540L1134 201L1067 221Z" fill="#8a6941"/>
+    <path d="M995 -24H1500L1128 190L1072 208Z" fill="url(#Stacks-sun)"/>
+    <path d="M1045 -20L1082 200M1132 -20L1098 196M1224 -20L1115 188M1320 -20L1137 179M1420 -20L1178 155" stroke="#745c39" stroke-width="10"/>
+    <path d="M1020 35H1404M1033 93L1297 96M1056 148L1198 151" stroke="#8a693f" stroke-width="5"/>
+    <path d="M1046 -20L1083 200M1133 -20L1099 196M1225 -20L1116 188M1321 -20L1138 179M1421 -20L1179 155" stroke="#f8e4ad" stroke-width="1"/>
+  </g>
+  <g id="Stacks-concrete-ceiling-ribs" stroke-linejoin="round">
+    <path d="M502 -20L1004 239L1015 231L544 -20Z" fill="#a78d68"/>
+    <path d="M486 -20L1000 227L1004 239L502 -20Z" fill="#f6e5bd"/>
+    <path d="M687 -20L1023 229L1035 224L728 -20Z" fill="#967a55"/>
+    <path d="M671 -20L1019 219L1023 229L687 -20Z" fill="#f6e5bd"/>
+    <path d="M843 -20L1046 224L1058 219L881 -20Z" fill="#967a55"/>
+    <path d="M828 -20L1043 214L1046 224L843 -20Z" fill="#f6e5bd"/>
+    <path d="M1546 -20L1136 213L1151 215L1594 -20Z" fill="#8d6c46"/>
+    <path d="M1525 -20L1126 207L1136 213L1546 -20Z" fill="#f2d7a2"/>
+    <path d="M1013 237L1018 321M1040 229L1044 327M1069 222L1074 334" stroke="#b7955e" stroke-width="4"/>
+  </g>
+  <g id="Stacks-distant-reading-room">
+    <path d="M959 207L1104 196V335L959 326Z" fill="#29463d"/>
+    <path d="M969 217L1093 209V325L969 319Z" fill="#e8c88d"/>
+    <path d="M981 224L1081 218V302L981 299Z" fill="#f8eac7"/>
+    <path d="M1007 223V300M1034 221V301M1060 220V302M982 251L1081 248M982 275L1081 274" stroke="#ae8f58" stroke-width="2"/>
+    <path d="M978 301L1086 305V312L978 308Z" fill="#805a36"/>
+    <path d="M987 308V322M1076 312V327" stroke="#49604a" stroke-width="3"/>
+    <path d="M1019 290V300M1010 290Q1019 277 1028 290Z" fill="#3a6353" stroke="#8f7345" stroke-width="1"/>
+  </g>
+  <g id="Stacks-left-archive-wall" opacity=".8">
+    <path d="M670 207L934 231V324L670 343Z" fill="#d0b58b"/>
+    <path d="M687 221L918 241V311L687 329Z" fill="#687361"/>
+    <path d="M699 225V328M731 228V325M763 231V322M795 234V320M827 236V317M859 239V315M891 241V312" stroke="#d3c198" stroke-width="7"/>
+    <path d="M687 252L918 267M687 278L918 286M687 305L918 304" stroke="#c6ad82" stroke-width="6"/>
+    <path d="M688 255L918 270M688 281L918 289" stroke="#8b8b6b" stroke-width="1"/>
+  </g>
+  <g id="Stacks-stepped-bookcases">
+    <path d="M1104 133L1134 114V352L1104 342Z" fill="#68472e"/>
+    <use href="#Stacks-bookcase" x="1118" y="124" width="59" height="228"/>
+    <path d="M1168 107L1192 94V370L1168 359Z" fill="#694a2f"/>
+    <use href="#Stacks-bookcase" x="1180" y="99" width="74" height="271"/>
+    <path d="M1244 79L1269 66V397L1244 382Z" fill="#65462e"/>
+    <use href="#Stacks-bookcase" x="1257" y="70" width="93" height="327"/>
+    <path d="M1338 48L1366 34V428L1338 410Z" fill="#5c442d"/>
+    <use href="#Stacks-bookcase" x="1351" y="40" width="112" height="388"/>
+    <path d="M1450 11L1481 -5V464L1450 443Z" fill="#523d29"/>
+    <use href="#Stacks-bookcase" x="1465" y="0" width="140" height="464"/>
+    <path d="M1168 128V349M1244 103V366M1338 74V391M1450 44V422" stroke="#f2c67f" stroke-width="1.4"/>
+    <path d="M1118 350L1600 465V480L1118 360Z" fill="#233e36"/>
+    <path d="M1118 350L1600 465" stroke="#dfb775" stroke-width="3"/>
+  </g>
+  <g id="Stacks-cast-sunlight">
+    <path d="M1132 26L1161 21L1492 448L1430 432Z" fill="#f8d88c" opacity=".12"/>
+    <path d="M1236 15L1265 7L1590 469L1518 451Z" fill="#fff1bf" opacity=".12"/>
+    <path d="M1076 123L1101 115L1293 398L1253 386Z" fill="#f9d28a" opacity=".15"/>
+  </g>
+  <g id="Stacks-floor-and-inlays">
+    <path d="M0 385L1026 319L1600 445V600H0Z" fill="url(#Stacks-floor)"/>
+    <g clip-path="url(#Stacks-floor-clip)">
+      <path d="M1025 319L-80 600M1025 319L281 600M1025 319L578 600M1025 319L864 600M1025 319L1151 600M1025 319L1440 600M1025 319L1740 600" fill="none" stroke="#a7906e" stroke-width="1"/>
+      <path d="M0 411L1025 337L1600 464M0 459L1024 367L1600 492M0 526L1020 411L1600 535" fill="none" stroke="#a7906e" stroke-width="1"/>
+      <path d="M1169 360L1191 364L1316 600H1195Z" fill="#b45d30" opacity=".22"/>
+      <path d="M1261 387L1288 393L1470 600H1325Z" fill="#eaa04b" opacity=".4"/>
+      <path d="M1375 419L1405 426L1670 600H1510Z" fill="#f4c473" opacity=".5"/>
+      <path d="M1192 365L1210 369L1386 600H1359Z" fill="#183d39" opacity=".35"/>
+      <path d="M1289 392L1307 397L1566 600H1526Z" fill="#183d39" opacity=".4"/>
+      <path d="M1115 351L1128 355L1067 600H1005Z" fill="#64765a" opacity=".25"/>
+      <path d="M1364 412L1467 436L1600 541V600H1497Z" fill="url(#Stacks-shadow-hatch)"/>
+    </g>
+  </g>
+  <g id="Stacks-sunken-reading-walkway">
+    <path d="M1002 329L1094 340L1438 600H698Z" fill="#8c7958"/>
+    <path d="M1006 340L1089 349L1378 600H756Z" fill="url(#Stacks-trench)"/>
+    <path d="M1002 329L1006 340L756 600H698Z" fill="#b2976b"/>
+    <path d="M1094 340L1438 600H1378L1089 349Z" fill="#183b37"/>
+    <path d="M1006 340L1089 349L1104 363L993 352Z" fill="#ede0bc"/>
+    <path d="M993 352L1104 363V370L993 358Z" fill="#947e58"/>
+    <path d="M993 358L1104 370L1120 384L980 368Z" fill="#dec99d"/>
+    <path d="M980 368L1120 384V391L980 375Z" fill="#857550"/>
+    <path d="M980 375L1120 391L1139 407L965 386Z" fill="#d8be8d"/>
+    <path d="M965 386L1139 407V415L965 393Z" fill="#746b4b"/>
+    <path d="M965 393L1139 415L1161 433L947 406Z" fill="#c9ad77"/>
+    <path d="M947 406L1161 433V442L947 415Z" fill="#626346"/>
+    <path d="M947 415L1161 442L1186 463L926 430Z" fill="#a9996b"/>
+    <path d="M926 430L1186 463V472L926 439Z" fill="#435443"/>
+    <path d="M926 439L1186 472L1212 494L903 456Z" fill="#809072"/>
+    <path d="M903 456L1212 494V504L903 466Z" fill="#28483f"/>
+    <path d="M918 462L1200 497M873 513L1260 560M832 557L1304 600" stroke="#94a187" stroke-width="1" opacity=".45"/>
+    <path d="M1015 345L867 600M1057 350L1164 600" stroke="#a5aa85" stroke-width="1" opacity=".3"/>
+    <path d="M1002 329L698 600M1094 340L1438 600" stroke="#f4dfae" stroke-width="3"/>
+  </g>
+  <g id="Stacks-railings">
+    <path d="M975 335V304M939 373V335M895 419V372M840 478V419M770 552V478" stroke="#294a41" stroke-width="4"/>
+    <path d="M976 304L731 520" stroke="#233f37" stroke-width="6"/>
+    <path d="M976 301L731 517" stroke="#d6b66e" stroke-width="2"/>
+    <path d="M1104 351V319M1148 389V349M1200 434V386M1263 488V432M1342 556V487" stroke="#294a41" stroke-width="4"/>
+    <path d="M1104 319L1383 518" stroke="#233f37" stroke-width="6"/>
+    <path d="M1104 316L1383 515" stroke="#d6b66e" stroke-width="2"/>
+    <path d="M895 419L1000 463M840 478L989 536M1200 434L1390 502M1263 488L1480 569" stroke="#1f423c" stroke-width="3" opacity=".16"/>
+  </g>
+  <g id="Stacks-foreground-lintel">
+    <path d="M1551 -15H1600V600H1576Z" fill="url(#Stacks-stone)"/>
+    <path d="M1551 -15H1560L1585 600H1576Z" fill="#9c805b"/>
+    <path d="M1565 -15L1590 600" stroke="#fff0c8" stroke-width="2"/>
+    <path d="M0 581L727 517L716 528L0 598Z" fill="#d1ba91"/>
+    <path d="M0 579L727 515" stroke="#f8e8c5" stroke-width="2"/>
+  </g>
+  <rect width="1600" height="600" fill="url(#Stacks-paper-grain)"/>
+  <rect width="1600" height="600" fill="url(#Stacks-quiet-left)"/>
+</svg>

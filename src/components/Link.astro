@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro'
+interface Props { href:string; label:string; variant?:string; symbol?:string }
+const {href, label, variant = 'line-link', symbol = 'arrow-up-right'} = Astro.props
+const external = /^https?:\/\//.test(href)
+---
+<a href={href} class={variant} target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>{label} {symbol && <Icon name={symbol} size={external ? 18 : 20} />}{external && <span class="sr"> (opens in a new tab)</span>}</a>

@@ -1,0 +1,59 @@
+---
+import Icon from '@/components/Icon.astro'
+import Prose from '@/components/Prose.astro'
+import Signal from '@/components/Signal.astro'
+import type { Project } from '@/types'
+import { resolveMediaUrl } from '@/lib/media'
+interface Props { project: Project }
+const { project } = Astro.props
+const fallbackImage = '/assets/art/ArchiveCabinet.svg'
+const images = project.images?.length
+  ? project.images.map((image) => ({ ...image, url: resolveMediaUrl(image.url, fallbackImage) || fallbackImage }))
+  : project.imageUrl
+    ? [{ id: 'cover', url: resolveMediaUrl(project.imageUrl, fallbackImage) || fallbackImage, order: 0, alt: project.title, caption: null }]
+    : []
+const cover = images[0]
+---
+<article class="wrap detail project-detail" data-reveal>
+  <a class="back" href="/projects"><Icon name="arrow-left" size={18}/> All projects</a>
+  <header>
+    <span class="meta">{project.category} <span>/</span> {project.projectDate || 'Case study'}</span>
+    <h1>{project.title}</h1>
+    <p class="lead">{project.summary}</p>
+    <div class="actions">
+      {project.liveUrl && <a class="btn" href={project.liveUrl} target="_blank" rel="noreferrer">Open live build <Icon name="arrow-up-right" size={18}/></a>}
+      {project.repoUrl && <a class="line-link" href={project.repoUrl} target="_blank" rel="noreferrer">Source code <Icon name="arrow-up-right" size={17}/></a>}
+    </div>
+  </header>
+  {cover && <section class="gallery project-gallery" data-project-gallery aria-label={`${project.title} gallery`}>
+    <button class="enlarge" type="button" data-project-feature aria-label={`Enlarge ${project.title}`}>
+      <img src={cover.url} alt={cover.alt || `${project.title} cover`} fetchpriority="high" decoding="async" onerror={`this.onerror=null;this.src='${fallbackImage}'`}/>
+      <i><Icon name="expand" size={20}/></i>
+    </button>
+    {images.length > 1 && <div class="film" data-project-film>
+      {images.map((image, index) => <button type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-project-photo-index={index} aria-label={`Show image ${index + 1} of ${images.length}`}>
+        <img src={image.url} alt={image.alt || `${project.title} image ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" onerror={`this.onerror=null;this.src='${fallbackImage}'`}/>
+        <span class="sr">Image {index + 1}</span>
+      </button>)}
+    </div>}
+    {cover.caption && <p class="caption">{cover.caption}</p>}
+  </section>}
+  <section class="region detail-content" data-reveal>
+    <div class="detail-grid">
+      <div class="prose">
+        <Signal index="Case study" label="Project record"/>
+        <h2>What changed</h2>
+        {project.description && <Prose text={project.description}/>} 
+        {project.content && <Prose text={project.content}/>} 
+      </div>
+      <aside class="detail-specs">
+        <span class="mono">Record</span>
+        <dl>
+          <div><dt>Category</dt><dd>{project.category}</dd></div>
+          <div><dt>Stack</dt><dd>{project.techStack?.join(' · ') || '—'}</dd></div>
+          <div><dt>Project date</dt><dd>{project.projectDate || '—'}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</article>

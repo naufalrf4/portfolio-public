@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro'
+import Guide from './Guide.astro'
+interface Props { kind?: string }
+const { kind = 'archive record' } = Astro.props
+---
+<section class="region" data-reveal aria-labelledby="missing-record-title">
+  <div class="wrap small-page">
+    <div class="recovery">
+      <div class="night"><Guide state="confused"/></div>
+      <div>
+        <span class="section-signal">404 · Missing {kind}</span>
+        <h1 id="missing-record-title">404. File not found<span class="period">.</span></h1>
+        <p class="lead">This link doesn’t match a page in the archive. The index will get you back on track.</p>
+        <div class="actions">
+          <a class="btn" href="/">Back home <Icon name="arrow-right" size={18}/></a>
+          <a class="line-link" href="/projects">Browse work <Icon name="arrow-up-right" size={17}/></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

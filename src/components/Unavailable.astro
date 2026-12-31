@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro'
+interface Props { failed?: boolean; empty: string }
+const {failed,empty} = Astro.props
+---
+<div class="unavailable" role="status">
+  <p>{failed ? 'This part of the archive couldn’t load.' : empty}</p>
+  {failed && <a class="line-link" href={Astro.url.pathname} data-astro-reload>Try again <Icon name="refresh-cw" size={16}/></a>}
+</div>

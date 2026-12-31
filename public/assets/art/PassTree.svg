@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="none">
+  <title>nauatdev copper trace tree and edge connector</title>
+  <defs>
+    <linearGradient id="trace" x1="0" x2="1" y1="0" y2=".86">
+      <stop stop-color="#a75232"/><stop offset=".22" stop-color="#ffc789"/><stop offset=".4" stop-color="#cd7438"/>
+      <stop offset=".68" stop-color="#ffa95d"/><stop offset="1" stop-color="#8f4a27"/>
+    </linearGradient>
+    <g id="via">
+      <circle r="4.5" fill="#e69655" stroke="#ffdf94" stroke-width=".5"/>
+      <circle r="1.6" fill="#723a1c" stroke="none"/>
+    </g>
+    <g id="pin">
+      <path d="M0 0V38" stroke="#9e5d32" stroke-width="1.6"/>
+      <path d="M-4 12 0 8 4 12V40H-4Z" fill="url(#trace)" stroke="none"/>
+    </g>
+    <g id="trunk" stroke-linecap="round" stroke-linejoin="round" stroke="url(#trace)">
+      <path stroke-width="4" d="M158 320C158 253 160 244 141 222L91 172 69 150V118L55 104M158 238V155Q158 143 150 135L141 126Q135 120 135 110V86"/>
+      <path stroke-width="3.4" d="M149 319V284Q149 261 134 246L115 227Q103 216 88 216H65L51 202H37M148 205V198Q148 180 137 169L112 144V91L98 77M138 228 97 188H75L53 166H38"/>
+      <path stroke-width="2" d="M156 212 109 165H84M102 156 87 141V97M145 142 130 128H124V60L115 51M149 114V68M138 255 112 229H73L58 243H43M137 267 110 240H98L80 258H64M134 280 114 260H105L83 282M109 203H89L82 196H63L47 180H33M98 135V120L80 102M103 119V107L91 95V67M80 166 58 144H42"/>
+      <path stroke-width="1.25" d="M113 137 77 101V75M97 175H80L65 160H56M96 182H79L51 154H34M149 198 125 174V145M142 528V436L129 423V387L142 374V304M97 305H113L134 326V302L124 292M61 263H42L28 249M66 208H59L46 195H26M73 267H60L50 277"/>
+      <path stroke-width="3.6" d="M158 315V354Q158 375 143 390L113 420V461M149 311V352Q149 370 129 385L112 398H78L59 417V447M141 318V350Q141 371 114 380H65L37 408"/>
+      <path stroke-width="1.9" d="M158 394 140 412V451L126 465V484M125 396H106L91 411V438L76 453M125 370H88L70 352H30M123 361H97L82 346V327M138 349H113L97 333H62L50 321M94 387H56L38 405V433M105 426V444L97 452V479M68 444V424L81 411"/>
+      <path d="M99 323H67L39 295H26M107 360V354L94 341H72L54 359H24M79 367H40L23 384M54 388H23M101 404V411M40 450H54L68 464V487"/>
+      <use href="#via" x="55" y="104"/><use href="#via" x="135" y="86"/><use href="#via" x="37" y="202"/>
+      <use href="#via" x="98" y="77"/><use href="#via" x="38" y="166"/><use href="#via" x="84" y="165"/>
+      <use href="#via" x="87" y="97"/><use href="#via" x="115" y="51"/><use href="#via" x="149" y="68"/>
+      <use href="#via" x="43" y="243"/><use href="#via" x="64" y="258"/><use href="#via" x="83" y="282"/>
+      <use href="#via" x="33" y="180"/><use href="#via" x="91" y="67"/><use href="#via" x="42" y="144"/>
+      <use href="#via" x="77" y="75"/><use href="#via" x="34" y="154"/><use href="#via" x="50" y="277"/>
+      <use href="#via" x="97" y="305"/><use href="#via" x="124" y="292"/><use href="#via" x="82" y="327"/>
+      <use href="#via" x="50" y="321"/><use href="#via" x="59" y="447"/><use href="#via" x="76" y="453"/>
+      <use href="#via" x="38" y="433"/><use href="#via" x="81" y="411"/><use href="#via" x="30" y="352"/>
+      <use href="#pin" x="68" y="474"/><use href="#pin" x="97" y="474"/><use href="#pin" x="113" y="459"/>
+      <use href="#pin" x="126" y="474"/><use href="#pin" x="142" y="467"/>
+    </g>
+  </defs>
+  <rect x="10" y="10" width="300" height="492" rx="12" stroke="url(#trace)" stroke-width="1.2"/>
+  <path stroke="url(#trace)" stroke-width="1.5" d="M13 90 90 13H230L307 90M21 460V105L104 22H216L299 105V460M13 74 74 13M307 74 246 13M19 471 41 493H57M301 471 279 493H263"/>
+  <path stroke="#ead2a0" stroke-width=".9" d="M25 52V26H52M295 52V26H268M27 45 45 27M293 45 275 27"/>
+  <use href="#trunk"/><use href="#trunk" transform="translate(320) scale(-1 1)"/>
+  <path stroke="#eb9e5d" stroke-width="3" d="M160 40V107M160 394V495"/>
+  <use href="#via" x="160" y="40"/><use href="#via" x="160" y="107"/><use href="#via" x="160" y="455"/>
+  <g transform="translate(160 336)">
+    <path fill="#1a1c18" stroke="#edab65" stroke-width="1.8" d="M0-24 21-12V12L0 24-21 12V-12Z"/>
+    <path d="M0-12V12M-12 0H12M-8-8 8 8M-8 8 8-8" stroke="#ffbd7a" stroke-width="5"/>
+    <circle r="3" fill="#271b17"/>
+  </g>
+</svg>

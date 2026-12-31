@@ -1,0 +1,23 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro'
+import PublicationDetail from '../../features/publications/PublicationDetail.astro'
+import { getBlogs, ApiFetchFailedError } from '../../lib/api'
+import { serviceUnavailableResponse } from '../../lib/site'
+import MissingRecord from '../../components/MissingRecord.astro'
+
+const id = Astro.params.id || ''
+let data
+try { data = await getBlogs() } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+const blog = data.blogs.find((item) => item.id === id)
+if (!blog) Astro.response.status = 404
+const plate = ({
+  pub00thesis0ipb0repo0179283: 'Discus',
+  snos0yucfoqa5l66bje9euo3: 'Relay',
+  pub00journal0spektra00103006: 'Oxygen',
+  s0zst3uvxganjpmyz2klw9av: 'Chip',
+  t8x0g1bcgicjph5thft2snvt: 'Press',
+} as Record<string, string>)[blog?.id || ''] || 'Press'
+---
+<PageLayout title={blog?.title || 'Publication not found'} description={blog?.description || 'This publication record does not exist.'} canonicalUrl={blog ? `/publications/${blog.id}` : '/publications'} ogType="article" noindex={!blog}>
+  {blog ? <PublicationDetail blog={blog} related={data.blogs.filter((item) => item.id !== blog.id)} plate={plate}/> : <MissingRecord kind="publication record" />}
+</PageLayout>

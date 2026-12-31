@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512" fill="none">
+  <title>nauatdev personnel pass, machined front plate</title>
+  <defs>
+    <linearGradient id="copper" x1="9%" x2="95%" y1="0" y2="95%">
+      <stop stop-color="#864224"/><stop offset=".17" stop-color="#e79354"/>
+      <stop offset=".31" stop-color="#ffcb84"/><stop offset=".51" stop-color="#cc713c"/>
+      <stop offset=".75" stop-color="#f1a567"/><stop offset="1" stop-color="#944b2c"/>
+    </linearGradient>
+    <linearGradient id="rail" x2="1" y2="0">
+      <stop stop-color="#a95627"/><stop offset=".42" stop-color="#ffcf89"/><stop offset="1" stop-color="#ae5429"/>
+    </linearGradient>
+    <pattern id="mill" width="6" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H6M0 2.5H6" stroke="#6e311b" stroke-opacity=".14" stroke-width=".6"/>
+    </pattern>
+    <pattern id="teeth" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1 1h9v8z" fill="#f8b473"/>
+    </pattern>
+    <path id="profile" d="M11 489V23Q11 11 24 11H39V53L50 64H104M25 11V37L37 49V84L47 94V169L33 183V411L49 427V484L34 499H23Q11 499 11 489ZM18 19V482M26 184V414M41 183V389L52 401M26 169L36 159V99L29 92"/>
+    <path id="plate" fill-rule="evenodd" d="M50 0H270V46H253L245 54H75L67 46H50ZM65 16V40H255V16Z M77 80H243Q259 80 259 97V122L275 139V400L262 413H218V400H238Q249 400 249 389V178Q249 163 233 163H87Q71 163 71 178V389Q71 400 82 400H102V413H58L45 400V139L61 122V97Q61 80 77 80ZM59 484H121L134 496H186L199 484H261L277 500V512H43V500Z"/>
+    <g id="fixing">
+      <circle r="5.2" fill="#0c0b08" stroke="#976839"/><circle r="3.4" fill="url(#copper)"/>
+      <path d="M-2 2 2-2" stroke="#38190d" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g stroke="url(#rail)" stroke-width=".92">
+    <use href="#profile"/><use href="#profile" transform="translate(320) scale(-1 1)"/>
+    <path d="M49 76H271M55 417H265M50 471H270M115 409H205" />
+  </g>
+  <use href="#plate" fill="#6f351f" transform="translate(0 2)"/>
+  <use href="#plate" fill="url(#copper)" stroke="#ffdb9c" stroke-opacity=".63"/>
+  <use href="#plate" fill="url(#mill)"/>
+  <g id="monogram" fill="#1b1b16" fill-rule="evenodd" transform="translate(76 98)">
+    <path d="M0 45V0H15L39 25V0H53V45H39L15 20V45Z"/>
+    <path d="M59 45V0H103L113 10V23L104 30L117 45H98L76 20H97V13H74V45Z"/>
+    <path d="M119 45V0H171L163 13H134V19H159L152 31H134V45Z"/>
+  </g>
+  <path d="M57 184V384M263 184V384M70 154H250" stroke="#713916" stroke-width="1"/>
+  <path d="M52 222H63V334H52ZM257 222H268V334H257Z" fill="#1d1c17"/>
+  <path d="M53 224H62V332H53ZM258 224H267V332H258Z" fill="url(#teeth)"/>
+  <g fill="url(#rail)"><path d="M123 402H147L154 396H167L174 402H197V405H123Z"/><path d="M107 478H213L199 488H121Z"/></g>
+  <use href="#fixing" x="31" y="73"/><use href="#fixing" x="289" y="73"/>
+  <use href="#fixing" x="31" y="463"/><use href="#fixing" x="289" y="463"/>
+</svg>

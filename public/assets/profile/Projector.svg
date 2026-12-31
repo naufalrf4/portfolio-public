@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 400" role="img" aria-labelledby="title">
+  <title id="title">Brass projector with a narrow amber beam</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#733715"/>
+      <stop offset=".05" stop-color="#ffd795"/>
+      <stop offset=".11" stop-color="#b86e31"/>
+      <stop offset=".23" stop-color="#6a3010"/>
+      <stop offset=".39" stop-color="#f1b85d"/>
+      <stop offset=".53" stop-color="#ffdf9c"/>
+      <stop offset=".71" stop-color="#ae6a2f"/>
+      <stop offset=".88" stop-color="#502c18"/>
+      <stop offset=".96" stop-color="#f1ba70"/>
+      <stop offset="1" stop-color="#794018"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#ffb73c" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ffb73c" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#ffc955" stop-opacity=".8"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffe390"/>
+      <stop offset=".38" stop-color="#ffb441" stop-opacity=".69"/>
+      <stop offset="1" stop-color="#ffa20a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="light">
+    <ellipse cx="210" cy="214" rx="151" ry="208" fill="url(#glow)" opacity=".55"/>
+    <path fill="url(#beam)" d="M45 18H375L290 327H130Z"/>
+    <path fill="url(#beam)" opacity=".76" d="M115 5H305L270 327H150Z"/>
+    <g stroke="#ffdf89" fill="none" opacity=".22">
+        <path d="M140 327 79 135M148 327 107 152M161 327 146 235M192 327 176 239M270 327 300 144M259 327 278 179M238 327 252 210"/>
+        <path stroke-width="2" d="M121 330 78 208M298 330 335 187"/>
+      </g>
+      <g stroke="#ffdda0" fill="none" stroke-width="1.2" opacity=".85"><path d="M99 86h36m-36 0v19M321 86h-36m36 0v19M58 260v21h27m277-21v21h-27"/>
+    <path d="M62 148h23m-12-7v14m263 0h22m-11-7v14M74 239h-26m13-8v16m292-27h23m-12-7v14"/></g>
+  </g>
+  <g id="projector">
+    <path d="M59 354l20-24h262l20 24v6H59Z" fill="#171b18" stroke="#703d1e" stroke-width="2"/>
+    <path d="M67 343l24-23H329l24 23Z" fill="url(#metal)" stroke="#fad592" stroke-width="1"/>
+    <path d="M79 341l17-18h228l17 18Z" fill="#382015" stroke="#381a0b"/>
+    <path d="M59 342H361V355H59Z" fill="#271d15" stroke="url(#metal)" stroke-width="3"/>
+    <path d="M59 358H361" stroke="url(#metal)" stroke-width="3"/>
+    <path d="M79 349h65m136 0h65" stroke="#c18441" stroke-width="5" stroke-dasharray="3 3"/>
+    <path d="M152 344h116v9H152Z" fill="url(#metal)"/>
+    <path d="M162 348h96" stroke="#673516" stroke-width="2"/>
+    <path d="M98 334l26-10h172l26 10Z" fill="#ffb036"/>
+    <ellipse cx="210" cy="324" rx="196" ry="25" fill="url(#glow)"/>
+    <path d="M110 331h200" stroke="#fff8c8" stroke-width="3.3"/>
+    <path d="M28 331H391" stroke="#ffc752" opacity=".8"/>
+  </g>
+</svg>

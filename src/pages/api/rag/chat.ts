@@ -12,7 +12,7 @@ const RATE_LIMIT_CONFIG = {
 async function proxy(request: Request, body: unknown, clientAddress: string): Promise<Response> {
   const response = await fetch(`${ADMIN_API_URL}/api/v1/public/rag/chat`, {
     method: 'POST',
-    headers: buildSubmissionProxyHeaders({ request, sourcePath: '/ai-chatbot', clientAddress }),
+    headers: buildSubmissionProxyHeaders({ request, sourcePath: '/chat', clientAddress }),
     body: JSON.stringify(body),
   });
 

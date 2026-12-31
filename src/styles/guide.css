@@ -1,0 +1,219 @@
+/* Each pivot below is in the dial's 120 by 100 pixel coordinate system. */
+.nau-guide {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  overflow: visible;
+  color: #ffb464;
+  --glass: #1b110b;
+  --ease: cubic-bezier(0.22, 0.75, 0.28, 1.13);
+  filter: drop-shadow(0 0 4px #ff8e2f42);
+}
+.nau-guide .ng-head {
+  transform-origin: 58px 68px;
+  transform: rotate(var(--tilt, 0deg));
+}
+.nau-guide .ng-left {
+  transform-origin: 32px 35px;
+  transform: rotate(var(--left, 0deg));
+}
+.nau-guide .ng-glove {
+  transform-origin: 21px 30px;
+}
+.nau-guide .ng-right {
+  transform-origin: 84px 41px;
+  transform: rotate(var(--right, 0deg));
+}
+.nau-guide .ng-eyes {
+  transform-origin: 58px 41px;
+}
+.nau-guide .ng-mouth {
+  transform-origin: 58px 53px;
+}
+.nau-guide .ng-pupil {
+  transform: translate(var(--gaze, 0px), var(--raise, 0px));
+}
+.nau-guide :is(.ng-head, .ng-left, .ng-right, .ng-pupil, .ng-mouth) {
+  transition: transform 0.32s var(--ease);
+}
+.nau-guide :is(.ng-small, .ng-brows, .ng-frown, .ng-oh, .ng-elated) {
+  display: none;
+}
+.nau-guide[data-state='welcome'] {
+  --tilt: -4deg;
+  --left: 7deg;
+}
+.nau-guide[data-state='listening'] {
+  --tilt: 7deg;
+  --left: -44deg;
+  --right: 51deg;
+  --gaze: -2px;
+}
+.nau-guide[data-state='thinking'] {
+  --tilt: -6deg;
+  --left: -53deg;
+  --right: 60deg;
+  --gaze: -3px;
+  --raise: -2px;
+}
+.nau-guide[data-state='speaking'] {
+  --left: -48deg;
+  --right: -10deg;
+}
+.nau-guide[data-state='success'] {
+  --tilt: -5deg;
+  --left: 18deg;
+  --right: -22deg;
+}
+.nau-guide[data-state='confused'] {
+  --tilt: 10deg;
+  --left: -20deg;
+  --right: 14deg;
+  --gaze: -3px;
+}
+.nau-guide[data-state='error'] {
+  --left: -62deg;
+  --right: 60deg;
+  --gaze: -1px;
+  color: #ff975e;
+}
+.nau-guide[data-state='minimized'] {
+  --tilt: -2deg;
+  --left: -20deg;
+  --right: 40deg;
+}
+.nau-guide[data-state='goodbye'] {
+  --tilt: -6deg;
+  --left: 7deg;
+  --right: 48deg;
+}
+.nau-guide:is(
+    [data-state='thinking'],
+    [data-state='listening'],
+    [data-state='confused'],
+    [data-state='error']
+  )
+  .ng-grin,
+.nau-guide[data-state='success'] .ng-eyes {
+  display: none;
+}
+.nau-guide:is([data-state='thinking'], [data-state='listening']) .ng-small,
+.nau-guide:is([data-state='error'], [data-state='confused']) .ng-brows,
+.nau-guide[data-state='error'] .ng-frown,
+.nau-guide[data-state='confused'] .ng-oh,
+.nau-guide[data-state='success'] .ng-elated {
+  display: inline;
+}
+.nau-guide[data-state='thinking'] .ng-mouth {
+  transform: translateX(-4px) rotate(-8deg);
+}
+.miniature .nau-guide {
+  color: #ffbf66;
+  filter: drop-shadow(0 0 1px #201008) drop-shadow(0 1px 1px #24150b);
+}
+.miniature .ng-projection {
+  stroke-width: 1.85;
+}
+.miniature .ng-rim {
+  stroke-width: 3;
+}
+.miniature .ng-eyes {
+  stroke-width: 1.5;
+}
+.miniature .ng-mouth {
+  transform: scale(1.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nau-guide .ng-projection {
+    animation: clock-hover 6.2s ease-in-out infinite;
+  }
+  .nau-guide .ng-eyes {
+    animation: clock-blink 5.5s linear infinite;
+  }
+  .nau-guide:is([data-state='welcome'], [data-state='greeting'], [data-state='goodbye']) .ng-glove {
+    animation: clock-wave 0.54s ease-in-out 2;
+  }
+  .nau-guide[data-state='speaking'] .ng-mouth {
+    animation: clock-reply 0.42s ease-in-out 4;
+  }
+  .nau-guide[data-state='thinking'] .ng-eyes {
+    animation: clock-look 1.4s ease-in-out 2;
+  }
+  .nau-guide[data-state='success'] .ng-projection {
+    animation: clock-nod 0.45s ease 1;
+  }
+  .nau-guide[data-state='error'] .ng-projection {
+    animation: clock-no 0.32s ease 1;
+  }
+}
+.nau-guide.paused *,
+.paused .nau-guide * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nau-guide * {
+    transition: none !important;
+  }
+}
+@keyframes clock-wave {
+  25% {
+    transform: rotate(17deg);
+  }
+  76% {
+    transform: rotate(-15deg);
+  }
+}
+@keyframes clock-hover {
+  48% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes clock-blink {
+  0%,
+  32%,
+  36%,
+  88%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  34%,
+  90% {
+    transform: scaleY(0.09);
+  }
+}
+@keyframes clock-look {
+  20%,
+  70% {
+    transform: translate(1px, -1.6px);
+  }
+}
+@keyframes clock-reply {
+  24% {
+    transform: scale(0.8, 1.36);
+  }
+  58% {
+    transform: scale(0.96, 0.65);
+  }
+  78% {
+    transform: scale(0.86, 1.12);
+  }
+}
+@keyframes clock-nod {
+  45% {
+    transform: translateY(-19px);
+  }
+  77% {
+    transform: translateY(6px);
+  }
+}
+@keyframes clock-no {
+  25%,
+  74% {
+    transform: translateX(-6px);
+  }
+  48% {
+    transform: translateX(7px);
+  }
+}

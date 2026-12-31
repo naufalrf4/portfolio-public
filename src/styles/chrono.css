@@ -1,0 +1,565 @@
+/* Raised ivory shell, oxidized brass trim and a single recessed glass display. */
+.journey-wall {
+  padding: clamp(38px, 5vw, 72px) max(var(--pad), calc((100% - var(--max)) / 2));
+  background:
+    url('/assets/grain.svg'), radial-gradient(ellipse at 65% 0, #dfb66e28, transparent 60%),
+    linear-gradient(#16261daa, #13261c66 35%, #111e18bf),
+    repeating-linear-gradient(90deg, #435646 0 31px, #506350 32px, #374737 35px, #273528 36px 38px);
+  box-shadow: inset 0 8px 15px #101d14a6;
+  border-block: 5px double #a47747;
+  color: var(--cream);
+}
+.journey-wall .chrono-header :focus-visible {
+  outline-color: var(--amber);
+}
+.journey-wall .section-signal {
+  color: #ffcd84;
+}
+.journey-wall .line-link:is(:hover, :focus-visible) {
+  color: #ffc079;
+}
+.journey-wall .chrono-case {
+  box-shadow:
+    0 9px 5px #121e16aa,
+    0 16px 34px #0d1d1688;
+}
+.chrono-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: clamp(20px, 2vw, 32px);
+}
+.chrono-header .section-signal {
+  margin-bottom: 10px;
+}
+.chrono-header .line-link {
+  border-bottom-color: currentColor;
+}
+.chrono-header .switch {
+  gap: 8px 5px;
+}
+.chrono-header .switch button {
+  padding-inline: clamp(9px, 1.15vw, 17px);
+  border-radius: 3px;
+  background: #f8f1df;
+  box-shadow:
+    inset 0 1px 0 var(--cream),
+    0 2px 0 #aca086;
+}
+.chrono-header .switch button:hover {
+  background: #f7deb3;
+}
+.chrono-header .switch button[aria-pressed='true'] {
+  color: var(--amber);
+  background: var(--slate);
+  border-color: var(--slate);
+  box-shadow:
+    inset 0 3px 0 #0e1b17,
+    inset 0 -3px 0 var(--orange);
+  translate: 0 2px;
+}
+.chrono-case {
+  --brim: clamp(12px, 1.7vw, 24px);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  padding: var(--brim);
+  border: 1px solid #624529;
+  border-radius: 8% / 25%;
+  background:
+    linear-gradient(122deg, transparent 19%, #fff8df80 29%, transparent 34%),
+    linear-gradient(#eed7a7 0%, #fff8d5 2%, #d1bd8d 7%, #a58052 39%, #dcc298 75%, #80552f 98%);
+  box-shadow:
+    inset 0 0 0 3px #ffeec366,
+    inset 0 -4px 3px #56371f9e,
+    0 3px 0 #4b3926,
+    0 7px 0 -1px #b48954,
+    0 9px 1px -1px #4c3928,
+    0 18px 20px -8px #51361555;
+}
+.chrono-case:before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--brim) * 0.43);
+  border: 1px solid #66411a;
+  border-radius: inherit;
+  background: linear-gradient(#635b44, #38392d 20%, #232722 65%, #686145);
+  box-shadow:
+    0 1px 0 #ffe8bb,
+    inset 0 2px 3px #211b12;
+  z-index: -1;
+}
+.chrono-plate {
+  /* Keep the document as the view timeline's scroll source. */
+  overflow: clip;
+  position: relative;
+  padding: clamp(22px, 3cqw, 38px) 4.6cqw clamp(23px, 2.35cqw, 34px);
+  border-radius: 8% / 25%;
+  background:
+    radial-gradient(ellipse 105% 145% at 30% -48%, #ffebba43 0, #ffedb813 55%, transparent 56%),
+    radial-gradient(ellipse at center, transparent 56%, #0b0b0a73 90%),
+    repeating-linear-gradient(#140f140f 0 1px, transparent 1px 3px),
+    linear-gradient(#302921, #171c1b 72%, #27261f);
+  box-shadow:
+    0 -1px 0 2px #443523,
+    0 1px 0 3px #a78045,
+    inset 0 4px 14px #0d0a08bf,
+    inset 0 -2px 0 #cfb88644,
+    inset 0 0 0 2px #131510;
+  color: #fff1cc;
+}
+.chrono-plate :focus-visible {
+  outline-color: var(--amber);
+  outline-offset: 1px;
+}
+.chrono-track {
+  display: flex;
+  padding: 0;
+  list-style: none;
+  position: relative;
+  border-block: 3px solid #c55b36;
+  border-radius: 45% / 7px;
+  box-shadow:
+    0 1px #fca2684d,
+    inset 0 1px #fca26859;
+  background:
+    linear-gradient(90deg, #e9b7730c 1px, transparent 1px) center/6.25% 100%,
+    linear-gradient(#e9b7730c 1px, transparent 1px) center/100% 26px;
+  view-timeline-name: --chrono-scroll;
+  /* Measure the visible display without the document's extra focus padding. */
+  view-timeline-inset: var(--head) var(--bottom);
+}
+.chrono-track[data-dense='true'] {
+  min-width: 1120px;
+}
+.chrono-plate:has(.chrono-track[data-dense='true']) {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #d89a5b #211f1a;
+}
+.chrono-track li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.chrono-track li[hidden] { display: none; }
+.chrono-point {
+  appearance: none;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  width: 100%;
+  grid-template-rows: auto clamp(74px, 8cqw, 110px) 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding: clamp(15px, 1.85cqw, 24px) 0;
+  text-align: center;
+  border-radius: 6px;
+  transition: background-color .24s var(--snap), translate .24s var(--snap);
+}
+.chrono-point:hover,
+.chrono-point:focus-visible { background: #ffca7d12; translate: 0 -3px; }
+.chrono-date,
+.chrono-counter {
+  font: 560 clamp(0.72rem, 1.2cqw, 0.85rem)/1.4 var(--mono);
+  letter-spacing: 0.032em;
+  color: #ffcb91;
+  text-transform: uppercase;
+}
+.chrono-date {
+  position: relative;
+  min-height: 1.4em;
+  overflow-wrap: anywhere;
+}
+.chrono-trace {
+  --lit: #ff9c61;
+  position: relative;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, #ffb97b45 0 1px, transparent 1px 10px) center/100% 10px no-repeat,
+    repeating-linear-gradient(90deg, #ffb97b57 0 1px, transparent 1px 50px) center/100% 22px no-repeat;
+}
+.chrono-trace svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: #ffdc99;
+  fill: none;
+  filter: drop-shadow(0 0 3px #ff8f37b8);
+}
+.chrono-trace path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+}
+.chrono-fork {
+  stroke: var(--lit);
+}
+.chrono-trace:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  translate: -50% -50%;
+  border: 2px solid #241d19;
+  width: 10px;
+  height: 10px;
+  background: var(--lit);
+  box-shadow:
+    0 0 0 1px var(--lit),
+    0 0 9px var(--lit);
+  border-radius: 50%;
+  transition: scale 0.2s var(--snap);
+}
+.chrono-track li:nth-child(even) .chrono-trace {
+  transform: scaleY(-1);
+}
+.chrono-point[data-current] .chrono-trace {
+  --lit: #ffde7d;
+}
+.chrono-point[data-current] .chrono-trace:after {
+  scale: 1.35;
+  box-shadow:
+    0 0 0 1px var(--lit),
+    0 0 0 4px #ffac3645,
+    0 0 12px var(--lit);
+}
+.chrono-point[data-current] :is(.chrono-date, strong) {
+  color: var(--amber);
+  text-shadow: 0 0 9px #ff992742;
+}
+.chrono-label {
+  padding-inline: clamp(6px, 1.1cqw, 17px);
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.chrono-label strong {
+  display: block;
+  font-size: clamp(1rem, 1.7cqw, 1.36rem);
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.37em;
+}
+.chrono-label span {
+  font-size: clamp(0.875rem, 1.3cqw, 1rem);
+  color: #eadcc0;
+}
+.chrono-track:has(li:nth-child(6)) .chrono-label strong {
+  font-size: 1rem;
+}
+.chrono-point > .ico {
+  display: block;
+  justify-self: center;
+  color: var(--amber);
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity .2s var(--snap), translate .2s var(--snap);
+}
+.chrono-point:hover > .ico,
+.chrono-point:focus-visible > .ico,
+.chrono-point[data-current] > .ico { opacity: 1; translate: 0; }
+.chrono-preview,
+.chrono-copy {
+  align-items: center;
+  min-width: 0;
+  gap: clamp(15px, 2.2cqw, 27px);
+}
+.chrono-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-inline: 2cqw;
+  margin-top: 18px;
+}
+/* Share one grid cell so changing the active event never moves the controls. */
+.chrono-copy {
+  display: flex;
+  grid-area: 1 / 1;
+}
+.chrono-copy[aria-hidden='true'] {
+  visibility: hidden;
+}
+.chrono-copy > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chrono-dial {
+  display: grid;
+  flex: 0 0 52px;
+  aspect-ratio: 1;
+  background: #f8edd2;
+  border: 2px solid #322319;
+  box-shadow: 0 0 0 1px #c68c53;
+  border-radius: 50%;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ink);
+}
+.chrono-dial > * {
+  grid-area: 1 / 1;
+}
+.chrono-dial img {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  background: #f8edd2;
+}
+.chrono-preview p {
+  color: #f7edd7;
+  font-size: 0.95rem;
+  line-height: 1.43;
+  margin-top: 3px;
+  max-width: 78ch;
+}
+.chrono-preview-org {
+  display: block;
+  margin-top: 3px;
+  color: #eadcc0;
+  font-size: 0.93rem;
+}
+.chrono-preview .line-link {
+  color: #ffe3a8;
+  border-bottom: 1px solid;
+}
+.chrono-preview .line-link:hover {
+  color: var(--cream);
+}
+/* A channel change replaces the inner track. Its brief sweep is independent
+   of the outer trace's scroll position and ends when that track is removed. */
+#career[data-tune='previous'] {
+  --tune-offset: -9px;
+}
+@keyframes retune-copy {
+  from {
+    opacity: 0.55;
+    translate: var(--tune-offset, 9px) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chrono-header .switch button {
+    transition:
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.18s,
+      translate 0.18s var(--snap);
+  }
+  .chrono-copy[aria-hidden='false'] {
+    animation: retune-copy 0.24s var(--snap);
+  }
+  #career[data-tune] .chrono-label {
+    animation: retune-copy 0.28s var(--snap) calc(0.16s * var(--beat)) backwards;
+  }
+  #career[data-tune] .chrono-trace svg {
+    animation: chrono-sweep 0.23s var(--snap) calc(0.27s * var(--beat)) backwards;
+  }
+  #career[data-tune] .chrono-trace .chrono-tall {
+    animation-name: chrono-vertical;
+  }
+  /* The prototype keeps the rail fully drawn after the page reveal. A
+     scroll-linked clip made each branch appear broken when the board itself
+     was inside a long page, so the branch animation is owned by the board
+     filter transition instead of the viewport scroll position. */
+  .chrono-trace {
+    animation: none;
+    animation-timeline: none;
+    clip-path: none;
+  }
+}
+@keyframes chrono-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-14px);
+  }
+}
+
+/* In the vertical display each spur joins its own date and title. */
+.chrono-tall {
+  display: none;
+}
+@container (735px <= width < 1020px) {
+  .chrono-track:has(li:nth-child(5)) .chrono-date {
+    width: 12ch;
+    min-height: 2.9em;
+    justify-self: center;
+  }
+}
+@container (width < 735px) {
+  .chrono-plate {
+    border-radius: 38px;
+    padding: 18px 14px;
+  }
+  .chrono-track {
+    flex-direction: column;
+  }
+  .chrono-track li {
+    flex: none;
+  }
+  .chrono-track li:nth-child(even) .chrono-trace {
+    transform: none;
+  }
+  .chrono-point {
+    grid-template-columns: 44px minmax(0, 1fr) 21px;
+    grid-template-rows: auto auto;
+    align-items: center;
+    text-align: start;
+    padding: 0;
+  }
+  .chrono-date {
+    padding-top: 15px;
+  }
+  .chrono-label {
+    padding: 3px 6px 15px 0;
+  }
+  .chrono-trace {
+    align-self: stretch;
+    grid-area: 1 / 1 / 3;
+    background: none;
+    animation-name: chrono-vertical;
+  }
+  .chrono-trace:after {
+    left: 62%;
+    top: 50%;
+  }
+  .chrono-point > .ico {
+    display: block;
+    grid-area: 1 / 3 / 3;
+    color: #ffcb87;
+  }
+  .chrono-wide {
+    display: none;
+  }
+  .chrono-tall {
+    display: block;
+  }
+  .chrono-preview {
+    margin-top: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0;
+  }
+  .chrono-copy {
+    gap: 12px;
+  }
+  .chrono-counter {
+    display: none;
+  }
+  .chrono-dial {
+    flex-basis: 38px;
+  }
+  .chrono-preview p {
+    font-size: 0.875rem;
+    margin-top: 0;
+  }
+  .chrono-preview .line-link {
+    font-size: 0.925rem;
+    margin-left: 50px;
+  }
+}
+@keyframes chrono-vertical {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(-14px);
+  }
+}
+@media (max-width: 850px) {
+  .chrono-case {
+    border-radius: 47px;
+  }
+}
+@media (max-width: 700px) {
+  .chrono-header {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .chrono-header .line-link {
+    font-size: 0.875rem;
+  }
+  .chrono-header .switch button {
+    font-size: 0.85rem;
+  }
+  .chrono-header h2 {
+    font-size: clamp(1.6rem, 7.9vw, 2.7rem);
+  }
+}
+#chrono-record {
+  width: min(91vw, 624px);
+  max-width: 100%;
+  max-height: calc(100dvh - var(--head) - var(--bottom) - 44px);
+  margin: auto;
+  background: var(--paper) url('/assets/grain.svg');
+  color: var(--ink);
+  border: 1px solid #49331e;
+  border-radius: 11px;
+  box-shadow: 0 9px 55px #16150fc2;
+}
+#chrono-record > header {
+  position: sticky;
+  top: 0;
+  padding-left: clamp(12px, 3vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--slate);
+  color: var(--amber);
+  border-bottom: 3px solid var(--orange);
+}
+#chrono-record .icon-btn {
+  margin: 4px;
+}
+#chrono-record .icon-btn:focus-visible {
+  outline-color: var(--amber);
+  outline-offset: 0;
+}
+.chrono-file {
+  padding: clamp(18px, 3vw, 30px);
+}
+.chrono-file h3 {
+  text-wrap: pretty;
+  line-height: 1.14;
+}
+.chrono-origin {
+  margin-top: 10px;
+  color: var(--teal);
+  font-weight: 660;
+}
+.chrono-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+  margin-block: 17px;
+}
+.chrono-photos img {
+  width: 100%;
+}
+
+.chrono-dial {
+  width: 50px;
+  align-self: center;
+  font: bold 12px var(--mono, monospace);
+}
+.chrono-file .chrono-dial {
+  float: left;
+  margin: 0 16px 10px 0;
+}
+.chrono-file .chrono-origin {
+  clear: both;
+}
+.chrono-dial img {
+  padding: 4px;
+}
+@media (max-width: 700px) {
+  .chrono-dial {
+    width: 38px;
+    font-size: 10px;
+  }
+}

@@ -1,33 +1,25 @@
-import type { APIRoute } from 'astro';
+import type { APIRoute } from 'astro'
+import { adminPublicUrl } from '@/services/server/config'
+import { canSignIn, cookieOptions, flowCookie, flowLifetime, privateHeaders } from '@/services/guestbook/server'
 
-const ADMIN_PUBLIC_URL =
-  process.env.ADMIN_PUBLIC_URL?.trim() ||
-  import.meta.env.ADMIN_PUBLIC_URL?.trim() ||
-  'https://admin.naufalrf.net';
+function base64url(bytes: Uint8Array) {
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+}
 
-const PUBLIC_SITE_URL =
-  process.env.PUBLIC_SITE_URL?.trim() ||
-  import.meta.env.PUBLIC_SITE_URL?.trim() ||
-  'https://naufalrf.net';
+const nonce = () => base64url(crypto.getRandomValues(new Uint8Array(32)))
 
-export const GET: APIRoute = async ({ request, url }) => {
-  const callbackUrl = url.searchParams.get('callbackUrl') || '/';
-  const nextUrl = callbackUrl.startsWith('/') && !callbackUrl.startsWith('//') ? callbackUrl : '/';
-  const requestOrigin = (() => {
-    try {
-      return new URL(request.url).origin;
-    } catch {
-      return PUBLIC_SITE_URL;
-    }
-  })();
-  const publicOrigin = requestOrigin.includes('localhost') ? PUBLIC_SITE_URL : requestOrigin;
-  const returnTo = new URL(nextUrl, publicOrigin);
-
-  const adminSignInUrl = new URL('/public-auth/signin', ADMIN_PUBLIC_URL);
-  adminSignInUrl.searchParams.set(
-    'callbackUrl',
-    `/api/v1/public/auth/complete?returnTo=${encodeURIComponent(returnTo.toString())}`
-  );
-
-  return Response.redirect(adminSignInUrl.toString(), 302);
-};
+export const GET: APIRoute = async ({ cookies, request, url }) => {
+  if (!canSignIn(url) || request.headers.get('sec-fetch-site') !== 'same-origin') {
+    return new Response(null, { status: 303, headers: { ...privateHeaders, Location: '/auth/error' } })
+  }
+  const state = nonce()
+  const verifier = nonce()
+  const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+  const params = new URLSearchParams({
+    state, code_challenge: base64url(new Uint8Array(challenge)), code_challenge_method: 'S256',
+  })
+  const signIn = new URL('/public-auth/signin', adminPublicUrl)
+  signIn.searchParams.set('callbackUrl', '/api/v1/public/auth/portfolio?' + params)
+  cookies.set(flowCookie, [state, verifier, Date.now()].join('.'), { ...cookieOptions, maxAge: flowLifetime })
+  return new Response(null, { status: 303, headers: { ...privateHeaders, Location: signIn.href } })
+}

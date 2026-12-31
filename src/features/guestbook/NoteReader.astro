@@ -1,0 +1,12 @@
+---
+import Icon from '@/components/Icon.astro'
+import Link from '@/components/Link.astro'
+---
+<dialog class="note-reader" aria-label="Visitor note">
+  <header>
+    <span class="mono">Guestbook</span>
+    <button type="button" class="icon-btn" aria-label="Close note" autofocus><Icon name="x"/></button>
+  </header>
+  <div class="note-copy"></div>
+  <Link href="/guestbook" label="Open guestbook" symbol="arrow-right" />
+</dialog>

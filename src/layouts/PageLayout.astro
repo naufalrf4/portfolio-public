@@ -1,29 +1,9 @@
 ---
-import BaseLayout from './BaseLayout.astro';
-
-interface Props {
-  title: string;
-  description: string;
-  ogImage?: string;
-  ogImageAlt?: string;
-  canonicalUrl?: string;
-  ogType?: 'website' | 'article' | 'profile';
-  noindex?: boolean;
-  hideFooter?: boolean;
-}
-
-const { title, description, ogImage, ogImageAlt, canonicalUrl, ogType, noindex, hideFooter } = Astro.props;---
-
-<BaseLayout
-  title={title}
-  description={description}
-  ogImage={ogImage}
-  ogImageAlt={ogImageAlt}
-  canonicalUrl={canonicalUrl}
-  ogType={ogType}
-  noindex={noindex}
-  hideFooter={hideFooter}
->
+import BaseLayout from './BaseLayout.astro'
+interface Props { title: string; description: string; ogImage?: string; ogImageAlt?: string; canonicalUrl?: string; ogType?: 'website'|'article'|'profile'; noindex?: boolean; hideFooter?: boolean; hideAssistant?: boolean }
+const { title, description, ogImage, ogImageAlt, canonicalUrl, ogType, noindex, hideFooter, hideAssistant } = Astro.props
+---
+<BaseLayout title={title} description={description} ogImage={ogImage} ogImageAlt={ogImageAlt} canonicalUrl={canonicalUrl} ogType={ogType} noindex={noindex} hideFooter={hideFooter} hideAssistant={hideAssistant}>
   <slot name="head" slot="head" />
   <slot />
 </BaseLayout>

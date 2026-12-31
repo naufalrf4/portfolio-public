@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="relay-title relay-desc">
+  <title id="relay-title">Connected instruments</title>
+  <desc id="relay-desc">A lattice antenna sends a radio signal over mountains to two outlying receivers.</desc>
+  <defs>
+    <pattern id="relay-ridge" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(44)">
+      <path d="M1 0v7" stroke="#b66335" stroke-width="2"/>
+    </pattern>
+    <g id="relay-beam" stroke="#ffdf9b" stroke-width="6" fill="none">
+      <path d="M213 63a38 38 0 0 0 0 54m-15-69a60 60 0 0 0 0 84m-16-100a82 82 0 0 0 0 116"/>
+      <path d="M166 16a105 105 0 0 0 0 148m-17-163a127 127 0 0 0 0 178" stroke-width="2"/>
+    </g>
+    <g id="relay-base" stroke="#232d28" stroke-width="3">
+      <path d="M53 241h44v37H53z" fill="#e7bd7f"/><path d="M49 254h52v-13H49z" fill="#346c66"/>
+      <path d="M74 241v-27m-6-9-20 2q6 20 26 7zm0 0 4-24m-4 14-17-14m0 0-9 13" fill="#ffd990"/>
+      <path d="M52 264h29m-29 6h29"/>
+    </g>
+  </defs>
+  <g id="relay-horizon">
+    <circle cx="240" cy="222" r="117" fill="#ffcf7a"/>
+    <path d="M0 157h126M30 165h92M337 140h143M355 132h72M0 54h94M28 61h57M388 68h92" stroke="#ffc576" stroke-width="2"/>
+    <path d="M0 168l39 20 43-23 60 44 18-17 71 43 57-19 80-50 43 24 69-42v162H0z" fill="#e79551"/>
+    <path d="M0 168l39 20 43-23 60 44 18-17 71 43 57-19 80-50 43 24 69-42v162H0z" fill="url(#relay-ridge)"/>
+    <path d="M0 224l102-30 88 49 90 5 71-49 56-7 73 37v91H0z" fill="#426b5d"/>
+    <path d="M0 263l89-21 60 29 60-15 72-1 50 16 75-36 74 24v61H0z" fill="#1b3732"/>
+    <path d="M0 261l89-21 60 29 60-15 72-1 50 16 75-36 74 24" fill="none" stroke="#f3bc7a" stroke-width="3"/>
+  </g>
+  <use href="#relay-beam"/><use href="#relay-beam" transform="translate(480) scale(-1 1)"/>
+  <g id="relay-routes" stroke="#fbe0a5" fill="none" stroke-width="2" stroke-dasharray="5 6">
+    <path d="M68 185Q41 16 207 90m205 95Q439 16 273 90M87 256v38h307v-38"/>
+  </g>
+  <use href="#relay-base"/><use href="#relay-base" transform="translate(480) scale(-1 1)"/>
+  <g id="relay-mast" stroke="#222a24" stroke-linejoin="round">
+    <path d="M240 92L122 267m118-175 118 175" stroke-width="2"/>
+    <path d="M184 276l53-170h6l53 170m-88-78h64m-76 36h88m-61-78h34m-37 2 52 42-85 73m73-115-52 42 85 73m-55-167-12 170m16-170 12 170" stroke-width="5" fill="none"/>
+    <path d="M160 274h160v12H160zM225 142h30v10h-30zM201 202h78v9h-78z" stroke-width="4" fill="#efbd77"/>
+    <path d="M240 90v53" stroke-width="6"/>
+    <circle cx="240" cy="90" r="15" stroke-width="5" fill="#f9c477"/>
+    <circle cx="240" cy="90" r="6" fill="#d95323"/>
+  </g>
+  <g id="relay-packets" fill="#fbe0a5" stroke="#222a24" stroke-width="2">
+    <rect x="58" y="129" width="12" height="12"/><rect x="97" y="79" width="12" height="12"/>
+    <rect x="405" y="114" width="12" height="12"/><rect x="365" y="75" width="12" height="12"/>
+    <rect x="128" y="288" width="12" height="12"/><rect x="340" y="288" width="12" height="12"/>
+  </g>
+</svg>

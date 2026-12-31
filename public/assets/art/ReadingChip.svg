@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="chip-title chip-desc">
+  <title id="chip-title">Computer engineering</title>
+  <desc id="chip-desc">A square integrated circuit with copper contacts, fine traces and a visible silicon die.</desc>
+  <defs>
+    <g id="chip-bus" stroke="#f2c880" fill="none" stroke-width="3">
+      <path d="M14 21v31l36 36h46l32 32h43M48 23v15l30 30h32l34 34h27M23 95l27 27h45l17 17h59M27 146h60l11 11h73"/>
+      <path d="M76 31h27l42 42h32M137 37h27l12 12h28v39M190 27h34v61M248 45v43"/>
+      <g fill="#e47338" stroke="#fbe2a1">
+        <circle cx="14" cy="21" r="5"/><circle cx="48" cy="23" r="5"/><circle cx="23" cy="95" r="5"/><circle cx="27" cy="146" r="5"/>
+        <circle cx="76" cy="31" r="5"/><circle cx="137" cy="37" r="5"/><circle cx="190" cy="27" r="5"/><circle cx="248" cy="45" r="5"/>
+      </g>
+    </g>
+    <g id="chip-pins" fill="#ecbb71" stroke="#252f26" stroke-width="2.5">
+      <path d="M179 68h14v35h-14zM201 68h14v35h-14zM222 68h14v35h-14zM244 68h14v35h-14zM265 68h14v35h-14zM287 68h14v35h-14z"/>
+      <path d="M181 76h10m12 0h10m11 0h10m12 0h10m11 0h10m12 0h10" stroke="#ffe4a5" stroke-width="5"/>
+    </g>
+    <pattern id="chip-grating" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M1 0v8" stroke="#222b28" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <g id="chip-board">
+    <circle cx="240" cy="160" r="144" fill="url(#chip-grating)" stroke="#ebb168" stroke-dasharray="1 8" stroke-width="6"/>
+    <use href="#chip-bus"/><use href="#chip-bus" transform="translate(480) scale(-1 1)"/>
+    <use href="#chip-bus" transform="translate(0 320) scale(1 -1)"/><use href="#chip-bus" transform="translate(480 320) scale(-1)"/>
+  </g>
+  <g id="chip-package">
+    <use href="#chip-pins"/><use href="#chip-pins" transform="rotate(90 240 160)"/>
+    <use href="#chip-pins" transform="rotate(180 240 160)"/><use href="#chip-pins" transform="rotate(270 240 160)"/>
+    <rect x="160" y="80" width="160" height="160" rx="10" fill="#202921" stroke="#d3773e" stroke-width="4"/>
+    <path d="M168 89h144l-23 24h-98zM168 89v142l23-24v-94z" fill="#576657"/>
+    <path d="M191 114h98v92h-98z" fill="#d85e21" stroke="#ffdda0" stroke-width="3"/>
+    <circle cx="178" cy="98" r="5" fill="#fcce86"/>
+  </g>
+  <g id="chip-die" fill="#ffdb84" stroke="#642c1b" stroke-width="2">
+    <path d="M202 125h42v40h-42zm49 0h27v60h-27zm-49 47h18v22h-18zm24 0h18v22h-18z"/>
+    <path d="M258 126v57m7-57v57m7-57v57M210 133h25v24h-25z" fill="#4f7768"/>
+  </g>
+</svg>

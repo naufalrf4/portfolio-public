@@ -1,0 +1,12 @@
+---
+import { turnstileSiteKey } from '@/services/server/config'
+
+interface Props {
+  action: 'contact' | 'booking' | 'guestbook'
+}
+---
+<div data-verification={Astro.props.action} data-sitekey={turnstileSiteKey} hidden>
+  <div data-widget></div>
+  <span role="status"></span>
+  <button class="line-link" type="button" data-recheck hidden>Try verification again</button>
+</div>

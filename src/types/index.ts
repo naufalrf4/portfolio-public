@@ -17,47 +17,44 @@ export type {
   ApiSuccessEnvelope,
   ApiErrorEnvelope,
   ApiEnvelope,
-} from '@naufalrf/contracts';
+} from '@naufalrf/contracts'
 
-import type { Blog } from '@naufalrf/contracts';
-export type BlogLink = Blog;
+import type { Blog } from '@naufalrf/contracts'
+export type BlogLink = Blog
 
 export interface ProjectImage {
-  id: string;
-  url: string;
-  order: number;
-  alt: string | null;
-  caption: string | null;
+  id: string
+  url: string
+  order: number
+  alt: string | null
+  caption: string | null
 }
 
 export interface Project {
-  id: string;
-  title: string;
-  slug: string;
-  summary: string;
-  description?: string;
-  content?: string | null;
-  category: string;
-  techStack: string[] | null;
-  liveUrl: string | null;
-  repoUrl: string | null;
-  imageUrl: string | null;
-  featured: boolean;
-  createdAt: string;
-  updatedAt: string;
-  projectDate?: string | null;
-  images: ProjectImage[];
+  id: string
+  title: string
+  slug: string
+  summary: string
+  description?: string
+  content?: string | null
+  category: string
+  techStack: string[] | null
+  liveUrl: string | null
+  repoUrl: string | null
+  imageUrl: string | null
+  featured: boolean
+  createdAt: string
+  updatedAt: string
+  projectDate?: string | null
+  images: ProjectImage[]
 }
 
 export interface ProjectsResponse {
-  projects: Project[];
-  meta: {
-    total: number;
-    featured: number;
-  };
+  projects: Project[]
+  meta: { total: number; featured: number }
 }
 
 export interface BlogsResponse {
-  blogs: BlogLink[];
-  meta: { total: number };
+  blogs: BlogLink[]
+  meta: { total: number }
 }

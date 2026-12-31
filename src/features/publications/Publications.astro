@@ -1,0 +1,48 @@
+---
+import Art from '@/components/Art.astro'
+import Icon from '@/components/Icon.astro'
+import Signal from '@/components/Signal.astro'
+import type { BlogLink } from '@/types'
+import { resolveMediaUrl } from '@/lib/media'
+interface Props { blogs: BlogLink[] }
+const { blogs } = Astro.props
+const plates = [
+  { match: 'pub00thesis0ipb0repo0179283', art: 'Discus' },
+  { match: 'snos0yucfoqa5l66bje9euo3', art: 'Relay' },
+  { match: 'pub00journal0spektra00103006', art: 'Oxygen' },
+  { match: 's0zst3uvxganjpmyz2klw9av', art: 'Chip' },
+  { match: 't8x0g1bcgicjph5thft2snvt', art: 'Press' },
+] as const
+const plateFor = (blog: BlogLink, index: number) => plates.find((plate) => plate.match === blog.id)?.art || ['Discus', 'Relay', 'Oxygen', 'Chip', 'Press'][index % 5]
+const pathFor = (blog: BlogLink) => `/publications/${encodeURIComponent(blog.id)}`
+const dateFor = (value: string) => {
+  const date = new Date(value)
+  return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+}
+const [first, ...rest] = blogs
+---
+<div class="journal" data-reveal>
+  <section class="library"><div class="wrap"><Signal index="03" label="Reading room"/><h1>Publications<span>.</span></h1></div></section>
+  <div class="wrap paper-index">
+    {first ? <article class="lead-paper">
+      <span class="journal-cover" data-plate={plateFor(first, 0)} aria-hidden="true">
+        {first.imageUrl ? <img src={resolveMediaUrl(first.imageUrl, first.imageUrl) || first.imageUrl} alt="" fetchpriority="high" decoding="async"/> : <Art name={`Reading${plateFor(first, 0)}`} eager/>}
+      </span>
+      <div>
+        <span class="publication-meta"><b>{first.source}</b>{dateFor(first.publishedAt) && <time datetime={first.publishedAt.slice(0, 10)}>{dateFor(first.publishedAt)}</time>}</span>
+        <h2><a href={pathFor(first)}>{first.title}</a></h2>
+        {first.description && <p>{first.description}</p>}
+        <a class="line-link" href={pathFor(first)}>Read summary <Icon name="arrow-right" size={17}/></a>
+      </div>
+    </article> : <p class="vacant">No publications have been added yet.</p>}
+    {rest.length > 0 && <section class="earlier"><h2>Previous publications</h2><ol class="note-index">
+      {rest.map((blog, index) => {
+        const plate = plateFor(blog, index + 1)
+        return <li><a class="note-item" href={pathFor(blog)}>
+          <span class="journal-cover" data-plate={plate} aria-hidden="true">{blog.imageUrl ? <img src={resolveMediaUrl(blog.imageUrl, blog.imageUrl) || blog.imageUrl} alt="" loading="lazy" decoding="async"/> : <Art name={`Reading${plate}`}/>}</span>
+          <div class="journal-copy"><span class="publication-meta"><b>{blog.source}</b>{dateFor(blog.publishedAt) && <time datetime={blog.publishedAt.slice(0, 10)}>{dateFor(blog.publishedAt)}</time>}</span><h3>{blog.title}</h3></div>
+        </a></li>
+      })}
+    </ol></section>}
+  </div>
+</div>

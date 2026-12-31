@@ -1,0 +1,237 @@
+/* The base stays fixed while the image tilts above it. */
+.color-map {
+  position: absolute;
+  pointer-events: none;
+}
+.optics {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 400;
+  perspective: 1050px;
+  isolation: isolate;
+  background: url('/assets/profile/Projector.svg') center/contain no-repeat;
+}
+.aperture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-origin: 50% 79%;
+  transition: transform 0.32s var(--snap);
+  color: #fff4d8;
+}
+.aperture:focus-visible {
+  outline: 3px solid #fff3a8;
+  outline-offset: -3px;
+}
+.projection-plane,
+.projection-plane::after,
+.projection-scan,
+.photo-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.projection-plane {
+  overflow: hidden;
+  /* The same unclipped source is used for both colours. End the light above the brass deck. */
+  mask-image: linear-gradient(#000 57%, #000e 65%, #0009 73%, transparent 81%);
+}
+.aperture img {
+  position: absolute;
+  max-width: none;
+  width: 113%;
+  height: auto;
+  left: -7.6%;
+  top: -23.7%;
+  pointer-events: none;
+}
+.portrait-amber {
+  filter: url(#project-amber);
+  opacity: 0.96;
+}
+.aperture .portrait-amber {
+  filter: url(#project-amber) drop-shadow(0 0 1.3px #ffd28a) drop-shadow(0 0 9px #ffae227a);
+}
+.portrait-original {
+  filter: url(#project-natural);
+  opacity: 0;
+  transition: opacity 0.38s var(--snap);
+}
+.projection-plane::after {
+  content: '';
+  clip-path: polygon(26% 0, 74% 0, 89% 88%, 11% 88%);
+  background: repeating-linear-gradient(0deg, #ffc45b6b 0 1px, transparent 1px 4px);
+  mask-image: linear-gradient(transparent 7%, #0002 33%, #000d 65%);
+  transition: opacity 0.27s ease;
+}
+.aperture[aria-pressed='true'] .portrait-original {
+  opacity: 1;
+}
+.aperture[aria-pressed='true'] .projection-plane::after {
+  opacity: 0;
+}
+.projection-scan {
+  opacity: 0;
+  top: 79%;
+  height: 9%;
+  background: radial-gradient(ellipse closest-side, #ffe9a6, #ffd55863 30%, transparent);
+  transform-origin: center;
+}
+.projection-scan::before {
+  content: '';
+  position: absolute;
+  inset: 47% 10% auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffd770, #fffad6, #ffd770, transparent);
+}
+.photo-screen {
+  background:
+    repeating-linear-gradient(180deg, #36140418 0 1px, transparent 1px 3px, #ffce600c 3px 4px),
+    radial-gradient(transparent 48%, #ef902d19 60%, #fbbb50ca 82%);
+  box-shadow: inset 0 0 19px #ffcc73a6;
+  border-radius: inherit;
+  mask-image: radial-gradient(ellipse at 50% 40%, #0007 8%, #000 57%);
+}
+.photo-screen:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 42%, #ffb33a1a 49%, #ffda8187 50%, transparent 51%);
+  animation: photo-boot 1.78s ease-out 1 both;
+}
+@keyframes photo-boot {
+  from {
+    transform: translateY(60%);
+  }
+  to {
+    transform: translateY(-58%);
+  }
+}
+/* Both labels occupy the same measure. The amber leading edge travels with the mask. */
+.role-tape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffbe69;
+  margin-top: 12px;
+}
+.role-line {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-size: clamp(1.22rem, 2.02vw, 1.97rem);
+  letter-spacing: -0.018em;
+  line-height: 1.24;
+  font-weight: 610;
+  padding-block: 7px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.role-line > :is(.role-text, .role-size, .role-echo) {
+  grid-area: 1/1;
+  align-self: center;
+}
+.role-size {
+  visibility: hidden;
+}
+.role-echo {
+  display: none;
+  color: #ffdc8e;
+}
+.role-sweep {
+  position: absolute;
+  pointer-events: none;
+  inset: 8% auto 8% 0;
+  width: 100%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 75%, #ec732100 79%, #ffc66541 98%, #fff5c790);
+  border-right: 2px solid #ffffc5;
+}
+.scanning {
+  --scan: 560ms cubic-bezier(0.32, 0.05, 0.22, 1);
+}
+.scanning .role-echo {
+  display: block;
+  animation: wipe-role var(--scan) both;
+}
+.scanning .role-text {
+  animation: paint-role var(--scan) both;
+}
+.scanning .role-sweep {
+  animation: role-scan var(--scan) both;
+}
+@keyframes wipe-role {
+  from {
+    clip-path: inset(0);
+  }
+  42%,
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes paint-role {
+  from,
+  42% {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes role-scan {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  9%,
+  83% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+.role-next {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #ffe3b3;
+}
+.role-next .ico {
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  border: 1px solid #d3a77180;
+  border-radius: 50%;
+  transition:
+    color 0.22s,
+    background-color 0.22s;
+}
+.role-next:is(:focus-visible, :hover) .ico {
+  color: #191d19;
+  background: #ffcd89;
+}
+@media (max-width: 700px) {
+  .role-tape {
+    margin-top: 6px;
+    justify-content: center;
+    gap: 0;
+    min-height: 44px;
+  }
+  .role-line {
+    font-size: clamp(1rem, 4.8vw, 1.28rem);
+  }
+  .role-next {
+    margin-right: -8px;
+  }
+}

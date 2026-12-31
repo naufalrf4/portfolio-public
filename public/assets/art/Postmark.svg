@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 58" fill="none" stroke="#874521" stroke-width="2">
+  <title>Archive postmark</title>
+  <circle cx="29" cy="29" r="26"/>
+  <circle cx="29" cy="29" r="21" stroke-width="3" stroke-dasharray="2 3"/>
+  <path fill="#874521" stroke="none" d="M26 14h5v9l7-7 4 4-7 6h9v6h-9l7 6-4 4-7-7v9h-5v-9l-7 7-4-4 7-6h-9v-6h9l-7-6 4-4 7 7Z"/>
+  <path d="M49 18c23 12 32-12 54 0M48 26c23 12 33-12 55 0M48 34c23 12 33-12 55 0M48 42c23 12 33-12 55 0"/>
+</svg>

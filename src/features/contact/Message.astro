@@ -1,0 +1,17 @@
+---
+import Icon from '@/components/Icon.astro'
+import IdentityFields from './IdentityFields.astro'
+import Review from './Review.astro'
+---
+<form class="fields" id="contact-form" method="post" data-astro-reload>
+  <IdentityFields channel="message" />
+  <label>Subject<input id="message-subject" type="text" name="subject" required maxlength="200" /></label>
+  <label>Message<textarea id="message-body" placeholder="What works so far? Where are you stuck?" name="message" rows="4" required minlength="20" maxlength="5000" aria-describedby="length"></textarea></label>
+  <div class="message-length" id="length">At least 20 characters<span>0 / 5000</span></div>
+  <div class="station-submit">
+    <button type="submit" class="btn" disabled>Review message <Icon name="arrow-right" size={17}/></button>
+    <p class="demo-note"><Icon name="info" size={16}/><span>Your draft stays in this tab until you send it.</span></p>
+  </div>
+  <noscript>Please enable JavaScript to send your message.</noscript>
+</form>
+<Review action="contact"/>

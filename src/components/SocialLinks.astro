@@ -1,0 +1,15 @@
+---
+import type { AboutData } from '@/types'
+import { profileChannels } from '@/lib/social-links'
+import Icon from './Icon.astro'
+interface Props { profile:AboutData; sections?:boolean }
+const {profile, sections} = Astro.props
+---
+{profileChannels(profile).map(({platform, href, name, context}) => {
+  const email = platform === 'email'
+  return <a class="channel-link" aria-label={name + (sections ? ' ' + context : '') + (email ? '' : ' (opens in a new tab)')} href={href} target={email ? undefined : '_blank'} rel={email ? undefined : 'noreferrer'}>
+    <span class="brand-glyph">{email ? <Icon name="mail" size={24}/> : <img src={'/assets/social/' + platform + '.svg'} width="24" height="24" alt="" loading="lazy" decoding="async" />}</span>
+    <span>{name}{sections && <> <small>{context}</small></>}</span>
+    {sections && <Icon name="arrow-up-right" size={17}/>}
+  </a>
+})}

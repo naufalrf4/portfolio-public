@@ -1,0 +1,30 @@
+---
+import Icon from '@/components/Icon.astro'
+import Turnstile from '@/components/Turnstile.astro'
+
+interface Props {
+  action: 'contact' | 'booking'
+}
+const { action } = Astro.props
+const booking = action === 'booking'
+---
+<div class="receipt" tabindex="-1" hidden>
+  <span class="response-stamp mono" hidden></span>
+  <h2>{booking ? 'Review request' : 'Review message'}</h2>
+  {booking && <p class="review-slot"></p>}
+  <dl class="draft-copy"></dl>
+  <p data-receipt-copy>
+    {booking ? 'I’ll confirm the time after I review your request.' : 'Check your email address so I can reply.'}
+  </p>
+  <p class="slot-conflict" role="alert" hidden></p>
+  <Turnstile action={action} />
+  <div class="actions">
+    <button type="button" data-try class="btn" disabled>
+      {booking ? 'Request a call' : 'Send message'} <Icon name="arrow-right" size={17}/>
+    </button>
+    <button type="button" data-change class="line-link">Edit details</button>
+  </div>
+  <button type="button" data-reset class="btn outline" hidden>
+    {booking ? 'Choose another time' : 'Write another message'}
+  </button>
+</div>

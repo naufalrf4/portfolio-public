@@ -1,0 +1,16 @@
+---
+import Link from '@/components/Link.astro'
+import GoogleLink from './GoogleLink.astro'
+---
+<div class="wrap small-page">
+  <div class="form-panel">
+    <h1>Guestbook sign-in</h1>
+    <p>Google verifies the identity attached to a public note.</p>
+    <p class="demo-note">Your name and profile picture will appear with your published notes.</p>
+    <GoogleLink start />
+    <div class="actions">
+      <Link href="/guestbook" label="Go back" symbol="" />
+      <Link href="/auth/error" label="Sign-in help" symbol="" />
+    </div>
+  </div>
+</div>

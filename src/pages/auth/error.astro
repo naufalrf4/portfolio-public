@@ -1,16 +1,7 @@
 ---
-import PageLayout from '../../layouts/PageLayout.astro';
-import { AuthErrorContent } from '../../components/auth/AuthErrorContent';
-
-const message = Astro.url.searchParams.get('message') || '';
-
-const title = 'Auth Error';
-const description = 'Something went wrong while signing in for the public guestbook flow.';---
-
-<PageLayout title={title} description={description} canonicalUrl="/auth/error" noindex>
-  <section class="min-h-screen px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-    <div class="mx-auto max-w-4xl">
-      <AuthErrorContent client:load message={message} />
-    </div>
-  </section>
-</PageLayout>
+import PageLayout from '../../layouts/PageLayout.astro'
+import Icon from '../../components/Icon.astro'
+import Guide from '../../components/Guide.astro'
+const message = Astro.url.searchParams.get('message')
+---
+<PageLayout title="Sign-in help" description="Guestbook sign-in help." canonicalUrl="/auth/error" noindex><section class="region"><div class="wrap small-page"><div class="recovery"><div class="night"><Guide state="error"/></div><div><span class="section-signal">Guestbook · sign in</span><h1>Sign-in interrupted<span class="period">.</span></h1><p class="lead">{message || 'Your note hasn’t been posted. Try signing in again, or read the guestbook without an account.'}</p><div class="actions"><a class="btn" href="/api/auth/guestbook-start">Try again <Icon name="arrow-right" size={18}/></a><a class="line-link" href="/guestbook">Read the guestbook <Icon name="arrow-up-right" size={17}/></a></div></div></div></div></section></PageLayout>

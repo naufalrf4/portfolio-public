@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+  <filter id="paper">
+    <feTurbulence type="fractalNoise" baseFrequency=".83" numOctaves="3" stitchTiles="stitch" result="noise"/>
+    <!-- Encode the inverse luminance as alpha once, instead of blending the entire viewport. -->
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.2126 -.7152 -.0722 0 1" color-interpolation-filters="sRGB"/>
+    <feComposite in2="noise" operator="in"/>
+  </filter>
+  <path filter="url(#paper)" opacity=".054" d="M0 0H160V160H0Z"/>
+</svg>

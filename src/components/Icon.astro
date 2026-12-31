@@ -1,0 +1,7 @@
+---
+import { paths } from '@/assets/icons'
+interface Props { name: string; size?: number }
+const { name, size = 20 } = Astro.props
+if (!Object.hasOwn(paths, name)) throw new Error('Unknown icon: ' + name)
+---
+<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" set:html={paths[name as keyof typeof paths]} />

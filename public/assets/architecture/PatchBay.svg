@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" preserveAspectRatio="none" role="img" aria-labelledby="PatchBay-title PatchBay-desc">
+<title id="PatchBay-title">Communication station patch wall</title>
+<desc id="PatchBay-desc">Original architectural surface with quiet ivory paper, faint copper circuits, stepped brass dividers and a sage institutional switchboard with ceramic sockets and fine mechanical details.</desc>
+<defs>
+ <linearGradient id="PatchBay-paper" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7efdf"/><stop offset=".68" stop-color="#f0e5ce"/><stop offset="1" stop-color="#dfd1b4"/></linearGradient>
+ <linearGradient id="PatchBay-wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a6ad91"/><stop offset=".55" stop-color="#88997f"/><stop offset="1" stop-color="#657c68"/></linearGradient>
+ <linearGradient id="PatchBay-brass"><stop stop-color="#8d7950"/><stop offset=".26" stop-color="#d1bb87"/><stop offset=".49" stop-color="#e6d4aa"/><stop offset=".7" stop-color="#b39c69"/><stop offset="1" stop-color="#8d7950"/></linearGradient>
+ <linearGradient id="PatchBay-enamel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4af94"/><stop offset="1" stop-color="#839780"/></linearGradient>
+ <linearGradient id="PatchBay-bottom" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b6b89b"/><stop offset=".1" stop-color="#9b997c"/><stop offset=".2" stop-color="#cac4a5"/><stop offset="1" stop-color="#a49f81"/></linearGradient>
+ <radialGradient id="PatchBay-daylight" cx=".1" cy="0" r="1"><stop stop-color="#fff9eb" stop-opacity=".55"/><stop offset=".7" stop-color="#fff9eb" stop-opacity="0"/></radialGradient>
+ <pattern id="PatchBay-paper-grain" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M2 3h1M11 10h1" stroke="#887f67" stroke-opacity=".09" stroke-width=".7"/></pattern>
+ <pattern id="PatchBay-slot-field" width="10" height="12" patternUnits="userSpaceOnUse"><path d="M3 2v6" stroke="#536b59" stroke-width="2"/><path d="M5 3v5" stroke="#d3d4b5" stroke-width=".7"/></pattern>
+ <g id="PatchBay-screw"><circle r="3.3" fill="#aeb398" stroke="#5c715f" stroke-width=".8"/><path d="M-1.6 1.3L1.6 -1.3" stroke="#5c715f" stroke-width=".8"/></g>
+ <g id="PatchBay-socket"><circle r="11" fill="#d4d3b8" stroke="#586e5b" stroke-width="1"/><circle r="7" fill="#a79c74" stroke="#68765c" stroke-width="1"/><circle r="3.7" fill="#4c6655"/><path d="M-8 -3A8 8 0 0 1 -3 -8" fill="none" stroke="#f2e8cd" stroke-width="1.3"/></g>
+ <g id="PatchBay-switch"><rect x="-11" y="-15" width="22" height="30" rx="3" fill="#647e68" stroke="#4f6655"/><rect x="-6" y="-11" width="12" height="22" rx="2" fill="#c7c7a9"/><path d="M-5 -3H5" stroke="#8e9777" stroke-width="2"/><path d="M-7 18H7" stroke="#cfceb1" stroke-width="1"/></g>
+ <g id="PatchBay-module"><path d="M0 8L8 0H182L190 8V135L182 143H8L0 135Z" fill="url(#PatchBay-enamel)" stroke="#617762" stroke-width="1.3"/><path d="M7 11L11 7H179L183 11" fill="none" stroke="#d1d4b5" stroke-width="1"/><rect x="17" y="18" width="156" height="8" fill="#aeb69a" stroke="#73846c" stroke-width=".6"/><path d="M24 22H70M123 22H163" stroke="#60775f" stroke-width="1"/><use href="#PatchBay-socket" x="37" y="60"/><use href="#PatchBay-socket" x="75" y="60"/><use href="#PatchBay-socket" x="113" y="60"/><use href="#PatchBay-socket" x="151" y="60"/><use href="#PatchBay-switch" x="38" y="106"/><use href="#PatchBay-switch" x="76" y="106"/><rect x="103" y="91" width="62" height="30" fill="url(#PatchBay-slot-field)"/><use href="#PatchBay-screw" x="8" y="9"/><use href="#PatchBay-screw" x="182" y="9"/><use href="#PatchBay-screw" x="8" y="134"/><use href="#PatchBay-screw" x="182" y="134"/></g>
+ <clipPath id="PatchBay-board-clip"><path d="M904 0H1600V840H904Z"/></clipPath>
+</defs>
+<g id="PatchBay-base"><path fill="url(#PatchBay-paper)" d="M0 0H1600V840H0Z"/><path fill="url(#PatchBay-wall)" d="M871 0H1600V840H871Z"/><path fill="url(#PatchBay-paper-grain)" d="M0 0H1600V840H0Z"/></g>
+<g id="PatchBay-paper-inlays" fill="none" stroke-linejoin="round">
+ <path d="M0 801H560L626 735H713L777 671V0M0 817H565L637 745H725L789 681V0" stroke="#aa956e" stroke-width="1" opacity=".24"/>
+ <path d="M0 538H208L246 576H448L502 630H637L720 547V403L760 363" stroke="#a48253" stroke-width="2" opacity=".16"/>
+ <path d="M0 553H203L242 592H442L498 647H643L738 551V408L773 373" stroke="#b28454" stroke-width="1" opacity=".21"/>
+ <path d="M0 674H132L188 730H292L354 668H519L579 728H659L755 632" stroke="#98754c" stroke-width="1.4" opacity=".16"/>
+ <path d="M0 690H126L181 745H300L362 684H513L573 744H666L768 642" stroke="#98754c" stroke-width=".7" opacity=".2"/>
+ <path d="M41 840V778L92 727V644L144 592M351 840V775L403 723V692M535 840V786L574 747M0 613H57L88 644H151" stroke="#607c6a" stroke-width="1" opacity=".13"/>
+ <path d="M0 469H153L195 511H327M363 511H471L503 543H582" stroke="#ab9166" stroke-width=".7" stroke-dasharray="3 5" opacity=".25"/>
+ <g stroke="#98754c" stroke-width="1" opacity=".25"><circle cx="144" cy="592" r="5"/><circle cx="151" cy="644" r="5"/><circle cx="403" cy="692" r="5"/><circle cx="327" cy="511" r="3.5"/><circle cx="363" cy="511" r="3.5"/><circle cx="582" cy="543" r="4"/><circle cx="760" cy="363" r="5"/></g>
+ <path d="M16 462H55M16 468H35M495 622H526M495 628H511" stroke="#ad9a72" stroke-width=".8" opacity=".26"/>
+</g>
+<g id="PatchBay-transition-piers">
+ <path d="M791 0H805V479L786 498V840H772V492L791 473Z" fill="#d6c9a7"/>
+ <path d="M805 0H813V483L794 502V840H786V498L805 479Z" fill="#c6b58e"/>
+ <path d="M815 0H832V540L813 559V840H796V552L815 533Z" fill="url(#PatchBay-brass)"/>
+ <path d="M834 0H847V554L829 572V840H816V566L834 548Z" fill="#e5d7b6"/>
+ <path d="M850 0H867V598L850 615V840H832V609L850 591Z" fill="url(#PatchBay-brass)"/>
+ <path d="M869 0H891V840H871V618L883 606V0" fill="#768772"/>
+ <path d="M891 0H905V840H891Z" fill="#c1b287"/><path d="M895 0H900V840H895Z" fill="#dfce9f"/>
+ <path d="M799 0V477L780 496V840M824 0V537L805 556V840M858 0V595L841 612V840" fill="none" stroke="#f7ecd1" stroke-width="1" opacity=".75"/>
+ <path d="M779 0V452M786 0V459" fill="none" stroke="#b9a985" stroke-width=".6" opacity=".4"/>
+</g>
+<g id="PatchBay-instrument-wall" clip-path="url(#PatchBay-board-clip)">
+ <path d="M921 29H1585V729H921Z" fill="#718771" stroke="#566e5b" stroke-width="2"/>
+ <path d="M927 36H1578V722H927Z" fill="none" stroke="#bec4a4" stroke-width="1"/>
+ <path d="M921 12H1600V25H921Z" fill="#c6bc91"/><path d="M921 13H1600M921 23H1600" stroke="#e7d9b3" stroke-width="1"/>
+ <path d="M946 52H1548V77H946Z" fill="#607963" stroke="#4e6754"/><path d="M951 57H1543" stroke="#bdc5a3" stroke-width="1"/>
+ <g fill="#c5c5a2" stroke="#5d735d" stroke-width="1"><rect x="959" y="61" width="31" height="8" rx="2"/><rect x="1008" y="61" width="31" height="8" rx="2"/><rect x="1057" y="61" width="31" height="8" rx="2"/><rect x="1106" y="61" width="31" height="8" rx="2"/><rect x="1155" y="61" width="31" height="8" rx="2"/><rect x="1204" y="61" width="31" height="8" rx="2"/><rect x="1253" y="61" width="31" height="8" rx="2"/><rect x="1302" y="61" width="31" height="8" rx="2"/><rect x="1351" y="61" width="31" height="8" rx="2"/><rect x="1400" y="61" width="31" height="8" rx="2"/><rect x="1449" y="61" width="31" height="8" rx="2"/><rect x="1498" y="61" width="31" height="8" rx="2"/></g>
+ <use href="#PatchBay-module" x="946" y="95"/>
+ <use href="#PatchBay-module" x="1156" y="95"/>
+ <use href="#PatchBay-module" x="1366" y="95"/>
+ <use href="#PatchBay-module" x="946" y="265"/>
+ <use href="#PatchBay-module" x="1156" y="265"/>
+ <use href="#PatchBay-module" x="1366" y="265"/>
+ <use href="#PatchBay-module" x="946" y="435"/>
+ <use href="#PatchBay-module" x="1156" y="435"/>
+ <use href="#PatchBay-module" x="1366" y="435"/>
+ <g id="PatchBay-copper-jumpers" fill="none" stroke-linecap="round"><path d="M983 157C983 211 1110 213 1110 157" stroke="#536b58" stroke-width="6"/><path d="M983 155C983 209 1110 211 1110 155" stroke="#b6a17a" stroke-width="3.8"/><path d="M1442 157C1442 236 1518 237 1518 157" stroke="#5d715b" stroke-width="6"/><path d="M1442 155C1442 234 1518 235 1518 155" stroke="#ad8d63" stroke-width="3.8"/><path d="M1518 327C1518 398 1442 398 1442 327" stroke="#56705c" stroke-width="6"/><path d="M1518 325C1518 396 1442 396 1442 325" stroke="#bdad85" stroke-width="3.8"/></g>
+ <path d="M936 80V698M1560 80V698" stroke="#b8bea0" stroke-width="1"/>
+ <path d="M954 648H1538V701H954Z" fill="#5e7862" stroke="#4e6755"/><path d="M963 655H1529V695H963Z" fill="url(#PatchBay-slot-field)"/><path d="M961 653H1530" stroke="#c0c6a7"/>
+ <path d="M1576 0V840" stroke="#c3b78c" stroke-width="9"/><path d="M1576 0V840" stroke="#e0ce9d" stroke-width="2"/>
+ <path d="M940 737H1600V840H940Z" fill="url(#PatchBay-bottom)"/>
+ <path d="M940 754H1600M940 813H1600" stroke="#6f8069" stroke-width="1"/><path d="M940 757H1600M940 816H1600" stroke="#e2d8b8" stroke-width="1"/>
+ <g fill="none" stroke="#9a8864" stroke-width="1"><path d="M965 768H1099L1128 798H1274L1304 768H1548"/><path d="M965 777H1095L1123 806H1279L1308 777H1548"/></g>
+ <g fill="#d5c5a0" stroke="#7f8064" stroke-width=".8"><circle cx="973" cy="769" r="4"/><circle cx="1542" cy="769" r="4"/><circle cx="973" cy="777" r="4"/><circle cx="1542" cy="777" r="4"/></g>
+</g>
+<path id="PatchBay-light" fill="url(#PatchBay-daylight)" d="M0 0H1600V840H0Z"/>
+</svg>

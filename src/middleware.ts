@@ -1,6 +1,9 @@
 import type { MiddlewareHandler } from 'astro';
 import { buildMarkdown, supportsMarkdown } from './lib/markdown-view';
 
+import { cleanDestination } from './lib/routes'
+import { adminPublicUrl, allowWrites, siteUrl } from './services/server/config'
+
 function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
 
@@ -24,35 +27,48 @@ function prefersMarkdown(accept: string | null): boolean {
   return markdown.q >= html.q;
 }
 
+function secure(response: Response) {
+  const headers = new Headers(response.headers)
+  headers.set('Referrer-Policy','no-referrer')
+  headers.set('X-Content-Type-Options','nosniff')
+  headers.set('X-Frame-Options','DENY')
+  return new Response(response.body, {status: response.status, statusText: response.statusText, headers})
+}
+
 export const onRequest: MiddlewareHandler = async (context, next) => {
-  const { request, url } = context;
-
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return next();
-  }
-
-  if (!prefersMarkdown(request.headers.get('accept')) || !supportsMarkdown(url.pathname)) {
-    const response = await next();
-    if (supportsMarkdown(url.pathname)) {
-      response.headers.append('Vary', 'Accept');
+  const { request, url } = context
+  const { pathname } = url
+  if (!['GET','HEAD'].includes(request.method)) {
+    const origin = pathname === '/api/auth/guestbook-callback' ? adminPublicUrl : url.origin
+    if (request.method !== 'POST' || !pathname.startsWith('/api/') ||
+        request.headers.get('origin') !== origin || !allowWrites(url)) {
+      return secure(new Response(null, {status:403, headers:{'Cache-Control':'no-store'}}))
     }
-    return response;
+    return secure(await next())
   }
 
-  try {
-    const markdown = await buildMarkdown(url.pathname);
-    if (!markdown) return next();
-
-    return new Response(request.method === 'HEAD' ? null : markdown, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/markdown; charset=utf-8',
-        'Cache-Control': 'public, max-age=600, stale-while-revalidate=3600',
-        Vary: 'Accept',
-        Link: `<${url.href}>; rel="canonical"`,
-      },
-    });
-  } catch {
-    return next();
+  const destination = cleanDestination(url)
+  if (destination) {
+    return secure(new Response(null, {status:302, headers:{Location:destination,'Cache-Control':'no-store'}}))
   }
-};
+
+  const negotiable = supportsMarkdown(pathname)
+  if (negotiable && prefersMarkdown(request.headers.get('accept'))) {
+    try {
+      const markdown = await buildMarkdown(pathname)
+      if (markdown) return secure(new Response(request.method === 'HEAD' ? null : markdown, {
+        headers: {
+          'Content-Type': 'text/markdown; charset=utf-8',
+          'Cache-Control': 'public, max-age=600, stale-while-revalidate=3600',
+          Vary: 'Accept',
+          Link: `<${siteUrl}${pathname}>; rel="canonical"`,
+        },
+      }))
+    } catch {
+      // The HTML route can still present partial content and a retry action.
+    }
+  }
+  const response = secure(await next())
+  if (negotiable) response.headers.append('Vary','Accept')
+  return response
+}

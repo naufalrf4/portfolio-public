@@ -1,0 +1,27 @@
+---
+import Icon from '@/components/Icon.astro'
+import type { GuestbookEntry } from '@/types'
+import VisitorSeal from './VisitorSeal.astro'
+import { noteDate, visitorName } from './note'
+
+interface Props { entry?: GuestbookEntry; preview?: boolean }
+const { entry, preview } = Astro.props
+const name = visitorName(entry?.user.name)
+const date = noteDate(entry?.createdAt)
+---
+<article class="post">
+  <div>
+    <VisitorSeal name={name} image={entry?.user.image} />
+    <b dir="auto">{name}</b>
+    <time class="mono" datetime={date?.iso} hidden={!date}>{date?.label}</time>
+  </div>
+  <p dir="auto">{entry?.message}</p>
+  {preview ? (
+    <footer>
+      <span class="postmark" aria-hidden="true"></span>
+      <button type="button" aria-haspopup="dialog" class="read-slip" aria-label={'Read note from ' + name} data-read-note>Read note <Icon name="expand" size={17}/></button>
+    </footer>
+  ) : (
+    <button type="button" aria-haspopup="dialog" class="read-slip" aria-label={'Read note from ' + name} data-read-note><Icon name="expand" size={17}/></button>
+  )}
+</article>

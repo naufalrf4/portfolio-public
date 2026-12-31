@@ -1,43 +1,41 @@
 import type { APIRoute } from 'astro';
+import { analyticsEvent } from '@/features/telemetry/policy';
 import { buildSubmissionProxyHeaders } from '@/lib/submission-context';
+import { adminApiUrl } from '@/services/server/config';
+import { readBody } from '@/services/server/body';
 
-const ADMIN_API_URL =
-  process.env.ADMIN_API_URL?.trim() ||
-  import.meta.env.ADMIN_API_URL?.trim() ||
-  'http://localhost:3001';
+function failure(status: number) {
+  return Response.json({ success: false, error: { message: 'Analytics event not accepted.' } }, { status });
+}
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return failure(415);
+  let input: unknown;
   try {
-    const body = await request.json();
-    const timezone =
-      body && typeof body === 'object' && typeof body.timezone === 'string'
-        ? body.timezone
-        : undefined;
-    const sourcePath =
-      body && typeof body === 'object' && typeof body.page === 'string' ? body.page : '/';
-
-    const response = await fetch(`${ADMIN_API_URL}/api/v1/public/analytics`, {
-      method: 'POST',
-      headers: buildSubmissionProxyHeaders({ request, sourcePath, timezone, clientAddress }),
-      body: JSON.stringify(body),
-    });
-
-    return new Response(await response.text(), {
-      status: response.status,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    input = JSON.parse(await readBody(request, 2048));
   } catch (error) {
-    const invalidJson = error instanceof SyntaxError;
-    return new Response(
-      JSON.stringify({ success: false, error: { message: invalidJson ? 'Invalid JSON body.' : 'Failed to track analytics event.' } }),
-      {
-        status: invalidJson ? 400 : 502,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    return failure(error instanceof RangeError ? 413 : 400);
+  }
+  const payload = analyticsEvent(input);
+  if (!payload) return failure(400);
+  const headers = buildSubmissionProxyHeaders({
+    request, sourcePath: payload.page, timezone: payload.timezone, clientAddress,
+  });
+  headers.delete('user-agent');
+  headers.delete('accept-language');
+  try {
+    const response = await fetch(adminApiUrl + '/api/v1/public/analytics', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers,
+      redirect: 'error',
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return failure(response.status);
+    const result = await response.json();
+    if (result?.success !== true || typeof result.data?.id !== 'string') return failure(502);
+    return Response.json({ success: true, data: { id: result.data.id } });
+  } catch {
+    return failure(502);
   }
 };

@@ -1,0 +1,103 @@
+---
+import Art from '@/components/Art.astro'
+import Icon from '@/components/Icon.astro'
+import Link from '@/components/Link.astro'
+import Signal from '@/components/Signal.astro'
+import SocialLinks from '@/components/SocialLinks.astro'
+import { faqs } from '@/content/services.json'
+import { profileChannels } from '@/lib/social-links'
+import type { AboutData } from '@/types'
+import Booking from './Booking.astro'
+import Message from './Message.astro'
+
+interface Props {
+  profile: AboutData
+  booking: boolean
+}
+
+const { profile, booking } = Astro.props
+const channel = booking ? 'booking' : 'message'
+const tabs = [
+  { id: 'message', name: 'Send Message', symbol: 'mail' },
+  { id: 'booking', name: 'Book a Call', symbol: 'phone' },
+]
+---
+<div class="station" data-channel={channel}>
+  <div class="station-wall">
+    <div class="wrap station-grid">
+      <div class="station-copy">
+        {profile.availabilityStatus === 'available' && <span class="status"><i class="lamp"></i>Available for work</span>}
+        <h1>Communication <em>Station<span class="period">.</span></em></h1>
+        <p class="lead">What are you building? Send me the rough idea, or pick a time to walk me through it.</p>
+        {profile.email && <a class="address" href={'mailto:' + profile.email}>{profile.email} <Icon name="arrow-up-right"/></a>}
+      </div>
+      <figure class="station-relay" aria-hidden="true">
+        <Art name="CommunicationRelay" eager/><Art name="BookingRelay" eager/>
+      </figure>
+      <section class="switchboard" data-reveal aria-label="Contact Naufal">
+        <header class="receiver">
+          <div class="indicator">
+            <span class="dial-label" aria-hidden="true">Channel</span>
+            <div class="graduations" aria-hidden="true"><i></i></div>
+            <span id="signal" role="status">{booking ? 'Checking times' : 'Ready to write'}</span>
+          </div>
+          <div class="rocker" role="tablist" aria-label="Communication channel">
+            {tabs.map(({ id, name, symbol }) =>
+              <button type="button" id={id + '-tab'} role="tab" aria-selected={id === channel} aria-controls={id + '-panel'} tabindex={id === channel ? 0 : -1}>
+                <Icon name={symbol}/> {name}
+              </button>
+            )}
+          </div>
+        </header>
+        <div class="station-paper">
+          <div id="message-panel" role="tabpanel" aria-labelledby="message-tab" hidden={booking}><Message/></div>
+          <div id="booking-panel" role="tabpanel" aria-labelledby="booking-tab" tabindex="0" hidden={!booking}><Booking/></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  {profileChannels(profile).length > 0 && (
+    <section class="region connections night" data-reveal id="connections" aria-labelledby="connect-title">
+      <div class="wrap socket-rail">
+        <header><Signal index="04" label="Direct lines"/><h2 id="connect-title">Find me online</h2></header>
+        <div class="social-cluster"><SocialLinks profile={profile} sections/></div>
+      </div>
+    </section>
+  )}
+  <section class="region station-faq" data-reveal aria-labelledby="common-questions">
+    <div class="wrap field-desk">
+      <header>
+        <Signal index="Q" label="Before we talk"/>
+        <h2 id="common-questions">Common questions<span class="period">.</span></h2>
+        <p>Planning a first call? Here’s how I scope work, share progress and hand over a project.</p>
+        <Link href="/about#services" label="How I can help" symbol="arrow-right"/>
+      </header>
+      <div class="question-file">
+        {faqs.map(({ id, question, answer }, i) => (
+          <details id={id}>
+            <summary><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{question}<Icon name="plus"/></summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+  import { mountContact } from './index'
+
+  type ContactController = { mount: () => void }
+  const host = window as typeof window & { __naufalContactController?: ContactController }
+  if (!host.__naufalContactController) {
+    let lifecycle: AbortController | undefined
+    const mount = () => {
+      lifecycle?.abort()
+      if (!document.querySelector('.station')) return
+      lifecycle = new AbortController()
+      mountContact(document, lifecycle.signal)
+    }
+    host.__naufalContactController = { mount }
+    document.addEventListener('astro:page-load', mount)
+  }
+  host.__naufalContactController.mount()
+</script>

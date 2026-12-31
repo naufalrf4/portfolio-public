@@ -1,0 +1,40 @@
+---
+import Art from '@/components/Art.astro'
+import Icon from '@/components/Icon.astro'
+import Link from '@/components/Link.astro'
+import Signal from '@/components/Signal.astro'
+import Unavailable from '@/components/Unavailable.astro'
+import type { GuestbookEntry } from '@/types'
+import Note from './Note.astro'
+import NoteReader from './NoteReader.astro'
+
+interface Props { entries: GuestbookEntry[]; unavailable: boolean }
+const { entries, unavailable } = Astro.props
+---
+<section class="visitor-carousel" aria-labelledby="visitors-heading">
+  <div class="wrap ledger-table">
+    <header>
+      <Signal index="05" label="Visitor notes" />
+      <h2 id="visitors-heading">Guestbook</h2>
+      <Art name="VisitorLedger" />
+      <Link href="/guestbook" label="Read & sign" symbol="arrow-right" />
+    </header>
+    <div class="ledger-roll">
+      <div id="posts" class="ledger-track" role="group" aria-label="Recent visitor notes">
+        {entries.length
+          ? entries.slice(0, 9).map(entry => <Note entry={entry} preview />)
+          : <Unavailable failed={unavailable} empty="No messages yet. Leave the first note." />}
+      </div>
+      <div class="ledger-controls" hidden>
+        <span class="mono" data-visitor-range></span>
+        <button type="button" class="icon-btn" aria-controls="posts" data-visitor-auto aria-label="Pause automatic note changes">
+          <span data-pause><Icon name="pause" size={16}/></span>
+          <span data-play hidden><Icon name="play" size={16}/></span>
+        </button>
+        <button type="button" class="icon-btn" aria-controls="posts" aria-label="Previous visitor note" data-visitor-prev><Icon name="arrow-left"/></button>
+        <button type="button" class="icon-btn" aria-controls="posts" aria-label="Next visitor note" data-visitor-next><Icon name="arrow-right"/></button>
+      </div>
+    </div>
+  </div>
+  <NoteReader />
+</section>

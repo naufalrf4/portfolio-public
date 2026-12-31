@@ -1,0 +1,25 @@
+---
+interface Props { state?: string; class?: string }
+const { state = 'idle', class: className = '' } = Astro.props
+const safeState = ['idle', 'welcome', 'greeting', 'listening', 'thinking', 'speaking', 'success', 'confused', 'error', 'minimized', 'goodbye'].includes(state) ? state : 'idle'
+---
+<svg class={`nau-guide ${className}`} data-state={safeState} viewBox="0 0 480 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <g class="ng-projection" fill="none" stroke="currentColor" stroke-width="1.2">
+    <g transform="scale(4)">
+      <path fill="currentColor" stroke="none" d="M49 70h5v4h1v3h1v2h2v2h1v3h-5v-2h-1v-2h-1v-2h-1v-3h-1v-2h-1zm10 0h5v3h1v3h1v2h1v2h2v2h1v3h-5v-2h-1v-2h-1v-2h-1v-3h-1v-2h-1z"/>
+      <g class="ng-head">
+        <g class="ng-left"><path d="M33 37H30V36H28V35H26V34H24V33H22V32H21V28H23V29H25V30H27V31H29V32H31V33H34Z" fill="currentColor" stroke="none"/></g>
+        <g class="ng-right"><path d="M84 39h12v4H84Z" fill="currentColor" stroke="none"/></g>
+        <path class="ng-rim" d="M53 17H63V18H67V19H70V20H72V21H74V22H75V23H77V24H78V25H79V26H80V28H81V29H82V31H83V33H84V36H85V40H86V49H85V53H84V56H83V58H82V60H81V61H80V63H79V64H78V65H77V66H75V67H74V68H72V69H70V70H67V71H63V72H53V71H49V70H46V69H44V68H42V67H41V66H39V65H38V64H37V63H36V61H35V60H34V58H33V56H32V53H31V49H30V40H31V36H32V33H33V31H34V29H35V28H36V26H37V25H38V24H39V23H41V22H42V21H44V20H46V19H49V18H53Z" fill="var(--glass)" stroke-width="2.25"/>
+        <path d="M58 20V28M58 61V69M33 44.5H41M75 44.5H83" stroke-width="2.1"/>
+        <g class="ng-eyes"><circle cx="50" cy="42" r="3" fill="currentColor"/><circle cx="66" cy="42" r="3" fill="currentColor"/></g>
+        <path class="ng-brows" d="M46 27h3v-1h3v-1h2m8 0h2v1h3v1h3" stroke-width="1.5"/>
+        <path class="ng-grin" d="M48 50h1v1h1v2h-2v-1m18-2h1v1h1v2h-1m-17-1v1h1v1h3v1h8v-1h3v-1h2v-2M53 54v1h2v2h1v1h5v-1h1v-2h1" stroke-width="1.3"/>
+        <path class="ng-small" d="M52 53h2v1h8v-1h2" stroke-width="1.7"/>
+        <path class="ng-oh" d="M56 56v-4h1v-1h3v1h1v4h-1v1h-3v-1z" stroke-width="1.6"/>
+        <path class="ng-frown" d="M53 56v-1h1v-1h8v1h1v1" stroke-width="1.7"/>
+        <path class="ng-elated" d="M46 41v-2h1v-2h6v2h1v2m8 0v-2h1v-2h6v2h1v2" stroke-width="2"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+---
+import PageLayout from '../layouts/PageLayout.astro'
+import { getAboutSafe } from '../lib/api'
+const about = await getAboutSafe()
+---
+<PageLayout title="CV" description="Naufal Rizqullah Firdaus’s professional CV." canonicalUrl="/cv"><section class="cv-desk"><div class="cv-reader" data-state="ready"><header class="cv-bar"><h1 id="cv-heading">{about.fullName}</h1><div class="cv-actions"><a class="cv-download" href="/api/cv?download=1">Download <span aria-hidden="true">↗</span></a></div></header><div id="cv-window" role="region" aria-label="CV PDF" tabindex="0"><iframe class="cv-frame" src="/api/cv#toolbar=1&navpanes=0" title={`${about.fullName} CV`}></iframe><p class="cv-fallback">Your browser does not support embedded PDF viewing. <a href="/api/cv?download=1">Download the CV</a>.</p></div></div></section></PageLayout>

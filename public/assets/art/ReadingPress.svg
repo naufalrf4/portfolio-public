@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="press-title press-desc">
+  <title id="press-title">At the typewriter</title>
+  <desc id="press-desc">An archive typewriter holds a half-written article above black and cream mechanical keys.</desc>
+  <defs>
+    <pattern id="press-keys" width="19" height="14" patternUnits="userSpaceOnUse">
+      <rect x="2" y="1" width="15" height="11" rx="4" fill="#eee0b6"/><path d="M4 11h11" stroke="#bca377" stroke-width="2"/>
+    </pattern>
+    <pattern id="press-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M1 0v7" stroke="#502921" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <g id="press-shadow">
+    <circle cx="240" cy="156" r="136" fill="#f5aa4e" stroke="#ffe197" stroke-width="2"/>
+    <path d="M0 147h65m350 0h65M68 35l53 54m291-54-53 54M16 79l64 28m384-28-64 28M5 221l53-15m417 15-53-15M28 271h424" stroke="#ffd78c" stroke-width="3"/>
+    <path d="M16 298l88-34h268l91 34z" fill="url(#press-hatch)"/>
+  </g>
+  <g id="press-page" fill="#f8edcb" stroke="#222b26" stroke-width="3">
+    <path d="M158 149V15h160v134z"/><path d="M173 29h67v15h-67z" fill="#194939"/>
+    <path d="M248 31h51m-51 8h41m-116 16h126m-126 8h115m-115 8h126m-126 8h92m-92 8h43" stroke-width="2"/>
+    <path d="M124 116h225M105 121V99l-33-2-14-22H38" stroke-width="7" fill="none"/>
+    <path d="M99 103h273v35H99z" fill="#1e2c28"/><path d="M112 114h246" stroke="#b9834b" stroke-width="6"/>
+    <path d="M73 105h22v32H73zM375 105h22v32h-22z" fill="#29463b"/>
+    <path d="M79 111v18m8-18v18m295-18v18m8-18v18" stroke="#baaa77" stroke-width="2"/>
+    <path d="M227 133l-9-21h38l-9 21" fill="#dea451"/>
+  </g>
+  <g id="press-machine" stroke="#232d27" stroke-width="4" stroke-linejoin="round">
+    <path d="M101 140q5-13 15-13h243q10 0 15 13l27 117v18q0 10-9 10H84q-9 0-9-10v-18z" fill="#2b4d46"/>
+    <path d="M101 140q5-13 15-13h243q10 0 15 13l27 117q0 10-9 10H84q-9 0-9-10z" fill="#619084"/>
+    <path d="M115 145h245l-25 29H140z" fill="#24423b"/>
+    <path d="M164 145h146l-27 17h-92z" fill="#162b26"/>
+    <circle cx="237" cy="160" r="8" fill="#f2be74"/>
+    <path d="M134 184h207l20 67H114z" fill="#192d28"/>
+    <path d="M100 269h276" stroke="#d6cd94" stroke-width="2"/>
+  </g>
+  <g id="press-keyboard" fill="url(#press-keys)">
+    <path d="M136 186h202v11H136zM128 197h220v13H128zM136 211h202v13H136z"/>
+    <rect x="163" y="230" width="150" height="13" rx="5" fill="#f3d5a0"/>
+    <rect x="135" y="230" width="21" height="13" rx="5" fill="#ce5423"/>
+    <rect x="322" y="230" width="21" height="13" rx="5" fill="#ce5423"/>
+  </g>
+</svg>

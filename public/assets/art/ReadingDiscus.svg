@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="discus-title discus-desc">
+  <title id="discus-title">Discus aquarium</title>
+  <desc id="discus-desc">Screen print of a striped discus, trailing fins, aquatic plants and a suspended water probe.</desc>
+  <defs>
+    <pattern id="discus-scales" width="13" height="9" patternUnits="userSpaceOnUse">
+      <path d="M2 0Q9 4.5 2 9" fill="none" stroke="#70321f" stroke-width="1.6" opacity=".42"/>
+    </pattern>
+    <pattern id="discus-ribs" width="6" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+      <path d="M1 0v9" stroke="#ffc677" stroke-width="2"/>
+    </pattern>
+    <path id="discus-body" d="M129 162q6-26 40-56c55-46 133-25 158 32l20 26-20 25c-38 69-149 80-198-15l6-5z"/>
+  </defs>
+  <g id="discus-water" stroke="#89beb0" fill="none">
+    <circle cx="233" cy="165" r="137"/><circle cx="233" cy="165" r="123" stroke-dasharray="1 6" stroke-width="3"/>
+    <path d="M3 166h463M233 16v291" stroke-dasharray="19 5 2 5"/>
+    <path d="M0 52q50-15 119 0t119 0t119 0t123 0M0 61q50-15 119 0t119 0t119 0t123 0" stroke-width="2"/>
+    <path d="M0 250q59-15 111 0t118 0t132 0t119 0M0 272q74-17 131 0t119 0t119 0t111 0"/>
+  </g>
+  <g id="discus-reeds" fill="#85af91">
+    <path d="M32 320q29-96-20-145 12 51 20 145m-12 0q4-73-20-97v97zm61 0q34-67 51-72 4 34-51 72M49 320Q31 188 97 148 51 219 54 320m363 0q-7-94 53-136-9 42-53 136"/>
+    <path d="M76 320q-42-78 12-115-11 57-12 115m300 0q-9-49-57-67 10 45 57 67m20 0q27-62 11-121-29 65-11 121m52 0q-3-38 32-75v75z" fill="#e7c57e"/>
+  </g>
+  <g id="discus-probe" stroke="#1a3029" stroke-width="3" fill="#efdcad">
+    <path d="M387 0v57" fill="none" stroke="#ecd298" stroke-width="6"/>
+    <path d="M381 49h12v15h-12zM378 64h18v60l-5 13h-8l-5-13z"/><path d="M378 76h18v29h-18z" fill="#d5562e"/>
+    <path d="M381 114h12m-12 5h12m-11 5h10"/>
+  </g>
+  <g id="discus-fins" stroke="#252820" stroke-width="3" stroke-linejoin="round">
+    <path d="M138 146Q189 31 268 51q39 6 78 80l-8 69q-48 84-129 72-50-23-69-95z" fill="#bc4b29"/>
+    <path d="M152 123Q221 5 322 96l17 38-1 67q-94 140-169 26z" fill="url(#discus-ribs)"/>
+    <path d="M324 151q17 6 44-18 18 37 0 65-24-21-45-19z" fill="#f2b14a"/>
+    <path d="M327 161l41-17m-41 21h48m-48 3 41 18" stroke="#a44423" stroke-width="2"/>
+    <use href="#discus-body" fill="#f8b84e"/>
+    <use href="#discus-body" fill="url(#discus-scales)" stroke="none"/>
+    <path d="M183 99q-37 58 0 126m30-139q-32 70-1 153m32-153q-20 78 2 156m28-147q-10 84 2 139m24-123q-6 68 1 105m21-77v57" stroke="#b43a1e" stroke-width="13" fill="none"/>
+    <path d="M226 167q50-23 66-7-21 32-66 12z" fill="#e86a2d"/>
+    <path d="M231 167l44-5m-44 7 33 2" stroke="#f7d897" stroke-width="2"/>
+    <path d="M184 158q12 35-18 43m-32-32h12" fill="none"/>
+    <circle cx="156" cy="150" r="10" fill="#f8d893"/><circle cx="156" cy="150" r="4" fill="#202820"/>
+    <path d="M175 212q30 45 73 63m-60-56q21 32 72 50" stroke="#ffcf81" stroke-width="3" fill="none"/>
+  </g>
+  <g id="discus-bubbles" fill="none" stroke="#e6e7b7" stroke-width="2">
+    <circle cx="114" cy="147" r="4"/><circle cx="101" cy="129" r="7"/><circle cx="112" cy="108" r="9"/><circle cx="93" cy="78" r="4"/>
+    <circle cx="369" cy="226" r="6"/><circle cx="356" cy="240" r="3"/>
+  </g>
+</svg>
