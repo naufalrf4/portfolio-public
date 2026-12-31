@@ -215,6 +215,9 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           document.addEventListener('astro:before-preparation', beginTransition)
           document.addEventListener('astro:after-swap', restoreTransitionAfterSwap)
           document.addEventListener('astro:page-load', () => {
+            // Astro may reconcile persisted attributes after after-swap. Restore
+            // once more at page-load so the handoff cannot disappear mid-route.
+            restoreTransitionAfterSwap()
             if (transitionPhase === 'idle' || motionOff()) markArrival()
             scheduleTransitionFinish()
             const nextOpening = document.querySelector('.initial-read')
