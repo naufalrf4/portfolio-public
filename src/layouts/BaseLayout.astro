@@ -203,7 +203,17 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
               if (token === transitionToken && transitionPhase !== 'idle' && transition.isConnected && title) title.textContent = label
             }, 300)
           }
+          const restoreTransitionAfterSwap = () => {
+            if (transitionPhase !== 'traveling') return
+            const transition = getTransition()
+            if (!transition) return
+            transition.hidden = false
+            transition.setAttribute('aria-hidden', 'false')
+            if (!transition.hasAttribute('data-active')) transition.setAttribute('data-active', '')
+            if (!transition.hasAttribute('data-phase')) transition.setAttribute('data-phase', 'travel')
+          }
           document.addEventListener('astro:before-preparation', beginTransition)
+          document.addEventListener('astro:after-swap', restoreTransitionAfterSwap)
           document.addEventListener('astro:page-load', () => {
             if (transitionPhase === 'idle' || motionOff()) markArrival()
             scheduleTransitionFinish()
