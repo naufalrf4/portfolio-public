@@ -1,3 +1,7 @@
+import { acknowledge, failureMessage } from '@/lib/forms'
+import { getBrowserTimezone } from '@/lib/submission-context'
+import { verification } from '@/lib/turnstile'
+
 function mountAssistant() {
   const launcher = document.querySelector<HTMLButtonElement>('#ask')
   const dialog = document.querySelector<HTMLDialogElement>('#assistant')
@@ -143,6 +147,108 @@ function mountPortraitInteractions() {
 }
 
 function mountGuestbookInteractions() {
+  const compose = document.querySelector<HTMLElement>('#compose')
+  const signedOut = compose?.querySelector<HTMLElement>('[data-signed-out]')
+  const noteForm = compose?.querySelector<HTMLFormElement>('#note')
+  const noteBody = noteForm?.querySelector<HTMLTextAreaElement>('#note-body')
+  const noteStatus = compose?.querySelector<HTMLElement>('[data-note-status]')
+  const visitor = noteForm?.querySelector<HTMLElement>('[data-visitor]')
+  const signOut = noteForm?.querySelector<HTMLButtonElement>('[data-exit]')
+  const submit = noteForm?.querySelector<HTMLButtonElement>('[type="submit"]')
+  if (compose && signedOut && noteForm && noteBody && noteStatus && visitor && submit && !compose.dataset.sessionBound) {
+    compose.dataset.sessionBound = 'true'
+    const controller = new AbortController()
+    const challenge = verification(compose, submit, controller.signal)
+    let signedIn = false
+
+    const showSignedOut = (message = '') => {
+      signedIn = false
+      signedOut.hidden = false
+      noteForm.hidden = true
+      challenge.clear()
+      noteStatus.textContent = message
+      submit.disabled = true
+    }
+    const showSignedIn = (name: string) => {
+      signedIn = true
+      signedOut.hidden = true
+      noteForm.hidden = false
+      visitor.textContent = `Signed in as ${name || 'your Google account'}.`
+      noteStatus.textContent = ''
+      void challenge.start()
+    }
+    const loadSession = async () => {
+      try {
+        const response = await fetch('/api/auth/guestbook-session', {
+          credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+        })
+        const result = await response.json().catch(() => null)
+        if (controller.signal.aborted) return
+        if (response.ok && result?.success === true && result.data) showSignedIn(typeof result.data.name === 'string' ? result.data.name : '')
+        else showSignedOut()
+      } catch {
+        if (!controller.signal.aborted) showSignedOut('Sign in to leave a note.')
+      }
+    }
+    noteForm.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      if (!signedIn || !noteBody.value.trim()) {
+        noteBody.focus()
+        return
+      }
+      const turnstileToken = challenge.take()
+      if (!turnstileToken) {
+        noteStatus.textContent = 'Complete the browser verification first.'
+        void challenge.start()
+        return
+      }
+      submit.disabled = true
+      noteBody.readOnly = true
+      noteStatus.textContent = 'Posting your note…'
+      try {
+        const response = await fetch('/api/guestbook', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ message: noteBody.value.trim(), turnstileToken, timezone: getBrowserTimezone() }),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
+        })
+        const result = await response.json().catch(() => null)
+        if (!response.ok || result?.success !== true) {
+          if (response.status === 401) showSignedOut('Your sign-in expired. Sign in again to leave a note.')
+          else {
+            noteStatus.textContent = failureMessage(response.status, result?.error?.code)
+            void challenge.start()
+          }
+          return
+        }
+        noteForm.reset()
+        noteStatus.textContent = 'Your note was sent for moderation.'
+        acknowledge('guestbook')
+        void challenge.start()
+      } catch {
+        noteStatus.textContent = 'The note could not be confirmed. Check the guestbook before trying again.'
+        void challenge.start()
+      } finally {
+        noteBody.readOnly = false
+        if (signedIn) submit.disabled = true
+      }
+    }, { signal: controller.signal })
+    signOut?.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/guestbook-logout', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin', signal: controller.signal,
+        })
+      } finally {
+        noteForm.reset()
+        showSignedOut('Signed out.')
+      }
+    }, { signal: controller.signal })
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+    void loadSession()
+  }
+
   const readers = [...document.querySelectorAll<HTMLDialogElement>('.note-reader')]
   readers.forEach((reader) => {
     if (reader.dataset.interactionBound) return

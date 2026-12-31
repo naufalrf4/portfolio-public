@@ -24,7 +24,7 @@ const { entries, unavailable } = Astro.props
         <h2>Leave a note</h2>
         <div data-signed-out>
           <p>Sign in with Google to write a public message. Guestbook entries are moderated.</p>
-          <GoogleLink />
+          <GoogleLink start />
           <p class="demo-note"><Icon name="info" size={16}/><span>Your name and profile picture will appear with your note.</span></p>
         </div>
         <form class="fields" id="note" method="post" data-astro-reload autocomplete="off" hidden>
