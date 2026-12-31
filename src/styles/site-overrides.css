@@ -16,8 +16,9 @@ html:has(#route-transition[data-active]) #ask { opacity: 0; pointer-events: none
 html[data-route-transition] main[data-arrival] > :first-child:not(.initial-read),
 html[data-route-transition] main[data-arrival] > .initial-read + :first-child { animation: none !important; }
 @keyframes route-shutter {
-  0% { opacity: 0; clip-path: inset(100% 0 0); }
-  18%, 78% { opacity: 1; clip-path: inset(0); }
+  /* Route navigation starts as one solid handoff. Revealing the old page
+     before the green overlay made the same transition look like two passes. */
+  0%, 18%, 78% { opacity: 1; clip-path: inset(0); }
   100% { opacity: 0; clip-path: inset(0 0 100%); }
 }
 @keyframes route-wave {
