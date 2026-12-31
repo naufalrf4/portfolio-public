@@ -291,6 +291,19 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           if (moreHandler && more) more.removeEventListener('click', moreHandler)
           moreHandler = (event) => { const button = event.currentTarget; const menu = document.querySelector('#destinations'); const open = button.getAttribute('aria-expanded') === 'true'; button.setAttribute('aria-expanded', String(!open)); if (menu) menu.hidden = open }
           more?.addEventListener('click', moreHandler)
+            const signInStart = document.querySelector('a[data-guestbook-start]')
+            if (signInStart && !signInStart.hasAttribute('data-start-bound')) {
+              signInStart.setAttribute('data-start-bound', '')
+              signInStart.addEventListener('click', (event) => {
+                if (signInStart.hasAttribute('data-starting')) {
+                  event.preventDefault()
+                  return
+                }
+                event.preventDefault()
+                signInStart.setAttribute('data-starting', '')
+                window.location.assign(signInStart.href)
+              }, { capture: true })
+            }
         }
         setup()
         if (!window.__naufalShellListenersInstalled) {
