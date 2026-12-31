@@ -158,10 +158,6 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
               transition.setAttribute('aria-hidden', 'true')
               transition.hidden = true
             }
-            // Start the page reveal after the route handoff has finished. If
-            // this is set while the overlay is active, removing the root flag
-            // restarts the same CSS animation and creates a second transition.
-            markArrival()
             handoffLauncher(false)
           }
           const scheduleTransitionFinish = () => {
@@ -218,7 +214,10 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             // Astro may reconcile persisted attributes after after-swap. Restore
             // once more at page-load so the handoff cannot disappear mid-route.
             restoreTransitionAfterSwap()
-            if (transitionPhase === 'idle' || motionOff()) markArrival()
+            // The opening page gets its own arrival reveal. Route navigation
+            // uses only the Miss Minutes handoff and section reveals, so a
+            // second page-arrive animation cannot replay after the overlay.
+            if (transitionToken === 0) markArrival()
             scheduleTransitionFinish()
             const nextOpening = document.querySelector('.initial-read')
             if (openingDone && nextOpening && nextOpening !== opening) nextOpening.remove()

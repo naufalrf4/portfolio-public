@@ -43,6 +43,12 @@ export function adminRequest(
     clientAddress: context.clientAddress,
     timezone,
   })
+  // This is a server-to-server request. Browser Origin and fetch metadata would
+  // make Admin treat the exchange as an untrusted direct browser submission.
+  headers.delete('origin')
+  headers.delete('sec-fetch-site')
+  headers.delete('sec-fetch-mode')
+  headers.delete('sec-fetch-dest')
   const form = body instanceof URLSearchParams
   if (form) headers.set('Content-Type', 'application/x-www-form-urlencoded')
   return fetch(`${adminApiUrl}/api/v1/public/${path}`, {
