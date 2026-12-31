@@ -188,6 +188,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             }
             handoffLauncher(false)
             syncCompanionVisibility()
+            setup()
           }
           const scheduleTransitionFinish = () => {
             const transition = getTransition()
@@ -269,6 +270,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           const catchUpReveal = () => {
             revealFrame = 0
+            if (transitionPhase !== 'idle') return
             const viewportBottom = innerHeight - 24
             document.querySelectorAll('[data-reveal]').forEach((element) => {
               const node = element
@@ -285,7 +287,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           revealObservers.forEach((observer) => observer.disconnect())
           revealObservers = []
           revealEntries = new Map()
-          document.querySelectorAll('[data-reveal]').forEach((element) => { if (reduced.matches || !('IntersectionObserver' in window)) markArrived(element); else { const io = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) markArrived(entry.target) }), { threshold: .12, rootMargin: '0px 0px -32px' }); revealObservers.push(io); revealEntries.set(element, io); io.observe(element) } })
+          document.querySelectorAll('[data-reveal]').forEach((element) => { if (reduced.matches || !('IntersectionObserver' in window)) markArrived(element); else { const io = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting && transitionPhase === 'idle') markArrived(entry.target) }), { threshold: .12, rootMargin: '0px 0px -32px' }); revealObservers.push(io); revealEntries.set(element, io); io.observe(element) } })
           scheduleRevealCatchUp()
           const more = document.querySelector('#more')
           if (moreHandler && more) more.removeEventListener('click', moreHandler)
