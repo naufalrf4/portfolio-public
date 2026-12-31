@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro'
 import { readBody } from '@/services/server/body'
-import { adminPublicUrl } from '@/services/server/config'
 import {
-  adminRequest, canSignIn, cookieOptions, flowCookieOptions, flowCookie, flowLifetime, privateHeaders, proof,
+  adminRequest, canSignIn, cookieOptions, flowCookieOptions, flowCookie, flowLifetime, isGuestbookCallbackOrigin, privateHeaders, proof,
   sessionCookie, validToken,
 } from '@/services/guestbook/server'
 
@@ -14,7 +13,7 @@ function finish(success = false) {
 export const POST: APIRoute = async (context) => {
   const { cookies, request, url } = context
   const origin = request.headers.get('origin')
-  if (!canSignIn(url) || (origin !== adminPublicUrl && origin !== 'null') ||
+  if (!canSignIn(url) || !isGuestbookCallbackOrigin(origin) ||
       request.headers.get('content-type')?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') {
     return finish()
   }

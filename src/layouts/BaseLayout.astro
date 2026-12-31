@@ -24,6 +24,7 @@ import { getSiteUrl } from '@/lib/site'
 import Navbar from '../components/layout/Navbar.astro'
 import Footer from '../components/layout/Footer.astro'
 import Assistant from '../components/Assistant.astro'
+import Companion from '../components/Companion.astro'
 import Guide from '../components/Guide.astro'
 
 interface Props {
@@ -87,12 +88,13 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
   <body data-page={Astro.url.pathname === '/' ? 'home' : 'inner'}>
     <a class="skip" href="#main">Skip to content</a>
     <div id="scroll-progress" aria-hidden="true"></div>
-    <div id="route-transition" aria-hidden="true" hidden transition:persist="route-transition"><div class="route-transition-inner"><Guide state="greeting"/><strong data-transition-title>Hi, I’m N.A.U.</strong></div></div>
+    <div id="route-transition" aria-hidden="true" hidden transition:persist="route-transition"><div class="route-transition-inner"><strong data-transition-title>Hi, I’m N.A.U.</strong></div></div>
     <div class="initial-read" aria-hidden="true" transition:persist="initial-read"><div class="opening-guide"><Guide state={openingCue.state}/></div><span class="opening-name">Hi, I’m N.A.U.</span><strong class="opening-title">{openingCue.title}</strong><span class="sr" role="status">Loading {openingCue.title}…</span></div>
     <Navbar />
     <main id="main" tabindex="-1" data-view={Astro.url.pathname}><slot /></main>
     {!hideFooter && <Footer profile={about} />}
-    {!hideAssistant && <Assistant />}
+    <Companion hidden={hideAssistant} />
+    {!hideAssistant && <Assistant includeCompanion={false} />}
     <script is:inline>
       (() => {
         const root = document.documentElement
@@ -107,18 +109,39 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           let transitionToken = 0
           let transitionStartedAt = 0
           let transitionPhase = 'idle'
+          let launcherFlight = null
           const transitionDuration = 1250
           const motionOff = () => reduced.matches || root.dataset.motion === 'quiet'
-          const handoffLauncher = (moving) => {
+          const handoffLauncher = (moving, pose = 'greeting') => {
             const launcher = document.querySelector('#ask')
-            if (!launcher) return
+            const companion = document.querySelector('#companion')
+            const face = launcher?.querySelector('.miniature')
+            if (!launcher || !face) return
             window.clearTimeout(launcherHandoffTimer)
             if (!moving || motionOff()) {
+              launcherFlight?.cancel()
+              launcherFlight = null
               launcher.removeAttribute('data-flying')
+              companion?.removeAttribute('data-route-visible')
+              face.style.removeProperty('transform')
+              face.style.removeProperty('opacity')
               return
             }
             launcher.setAttribute('data-flying', '')
-            launcherHandoffTimer = window.setTimeout(() => launcher.removeAttribute('data-flying'), 920)
+            companion?.setAttribute('data-route-visible', '')
+            face.querySelector('.nau-guide')?.setAttribute('data-state', pose)
+            const box = face.getBoundingClientRect()
+            const x = innerWidth / 2 - box.left - box.width / 2
+            const y = innerHeight / 2 - 28 - box.top - box.height / 2
+            const scale = Math.min(164, innerWidth * .39, innerHeight * .4) / Math.max(1, box.width)
+            const center = `translate(${x}px, ${y}px) scale(${scale})`
+            launcherFlight?.cancel()
+            launcherFlight = face.animate([
+              { transform: 'none', opacity: 1, easing: 'cubic-bezier(.38,0,.2,1)' },
+              { transform: center, opacity: 1, offset: .31 },
+              { transform: center, opacity: 1, offset: .62, easing: 'cubic-bezier(.4,0,.18,1)' },
+              { transform: 'none', opacity: 1 },
+            ], { duration: transitionDuration, fill: 'both' })
           }
           const finishOpening = (node = document.querySelector('.initial-read'), immediate = false) => {
             if (!node) return
@@ -130,7 +153,6 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
               node.remove()
               return
             }
-            handoffLauncher(true)
             node.setAttribute('data-closing', '')
             window.setTimeout(() => node.remove(), 820)
           }
@@ -140,6 +162,12 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           const getTransition = () => document.querySelector('#route-transition')
           const cue = (path) => ({ '/': ['Meet Naufal', 'welcome'], '/about': ['About Naufal', 'greeting'], '/projects': ['Work archive', 'speaking'], '/contact': ['Communication station', 'listening'], '/guestbook': ['Guestbook', 'greeting'], '/publications': ['Publications', 'thinking'], '/chat': ['Ask N.A.U.', 'listening'], '/cv': ['CV', 'speaking'] }[path] || ['Archive record', 'confused'])
+          const syncCompanionVisibility = () => {
+            const companion = document.querySelector('#companion')
+            if (!companion) return
+            if (location.pathname === '/chat') companion.setAttribute('data-compact-hidden', '')
+            else companion.removeAttribute('data-compact-hidden')
+          }
           const markArrival = () => {
             const main = document.querySelector('#main')
             if (main) { main.dataset.arrival = ''; main.dataset.view = location.pathname }
@@ -159,6 +187,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
               transition.hidden = true
             }
             handoffLauncher(false)
+            syncCompanionVisibility()
           }
           const scheduleTransitionFinish = () => {
             const transition = getTransition()
@@ -173,6 +202,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           const beginTransition = (event) => {
             if (motionOff()) return
+            if (transitionPhase === 'traveling') return
             const transition = getTransition()
             if (!transition) return
             if (opening && !openingDone) finishOpening(opening, true)
@@ -183,10 +213,8 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             transitionStartedAt = performance.now()
             transitionPhase = 'traveling'
             const title = transition.querySelector('[data-transition-title]')
-            const guide = transition.querySelector('.nau-guide')
-            guide?.setAttribute('data-state', pose)
             if (title) title.textContent = 'Hi, I’m N.A.U.'
-            handoffLauncher(true)
+            handoffLauncher(true, pose)
             root.setAttribute('data-route-transition', '')
             transition.removeAttribute('data-active')
             transition.removeAttribute('data-phase')
@@ -218,6 +246,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             // uses only the Miss Minutes handoff and section reveals, so a
             // second page-arrive animation cannot replay after the overlay.
             if (transitionToken === 0) markArrival()
+            if (transitionPhase === 'idle') syncCompanionVisibility()
             scheduleTransitionFinish()
             const nextOpening = document.querySelector('.initial-read')
             if (openingDone && nextOpening && nextOpening !== opening) nextOpening.remove()

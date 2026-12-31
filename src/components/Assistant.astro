@@ -1,13 +1,19 @@
 ---
 import Guide from './Guide.astro'
 import Icon from './Icon.astro'
+
+interface Props {
+  includeCompanion?: boolean
+}
+
+const { includeCompanion = true } = Astro.props
 ---
-<div id="companion">
+{includeCompanion && <div id="companion">
   <button id="ask" type="button" aria-controls="assistant" aria-expanded="false" aria-label="Ask N.A.U.">
     <span class="miniature"><Guide state="idle" /></span>
     <span class="launcher-text">Ask N.A.U.</span>
   </button>
-</div>
+</div>}
 <dialog id="assistant" aria-labelledby="assistant-title">
   <header class="assistant-head"><strong id="assistant-title">Ask N.A.U.</strong><span class="mono">Neural Archive Utility</span><button type="button" class="icon-btn" data-close-assistant aria-label="Close assistant"><Icon name="x"/></button></header>
   <div class="chat-body">

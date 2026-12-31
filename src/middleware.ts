@@ -2,7 +2,8 @@ import type { MiddlewareHandler } from 'astro';
 import { buildMarkdown, supportsMarkdown } from './lib/markdown-view';
 
 import { cleanDestination } from './lib/routes'
-import { adminPublicUrl, allowWrites, siteUrl } from './services/server/config'
+import { allowWrites, siteUrl } from './services/server/config'
+import { isGuestbookCallbackOrigin } from './services/guestbook/server'
 
 function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
@@ -40,9 +41,9 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const { pathname } = url
   if (!['GET','HEAD'].includes(request.method)) {
     const callback = pathname === '/api/auth/guestbook-callback'
-    const origin = callback ? adminPublicUrl : url.origin
+    const origin = url.origin
     const requestOrigin = request.headers.get('origin')
-    const originAllowed = callback ? requestOrigin === adminPublicUrl || requestOrigin === 'null' : requestOrigin === origin
+    const originAllowed = callback ? isGuestbookCallbackOrigin(requestOrigin) : requestOrigin === origin
     if (request.method !== 'POST' || !pathname.startsWith('/api/') ||
         !originAllowed || !allowWrites(url)) {
       return secure(new Response(null, {status:403, headers:{'Cache-Control':'no-store'}}))

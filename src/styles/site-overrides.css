@@ -2,17 +2,17 @@
 #route-transition { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: #122b25; color: #ffe2ac; opacity: 0; pointer-events: none; }
 #route-transition[data-active] { opacity: 1; pointer-events: auto; }
 #route-transition[data-phase='travel'] { animation: route-shutter 1.25s cubic-bezier(.22,.7,.3,1) both; }
-#route-transition[data-phase='travel'] .route-transition-inner .nau-guide { animation: miss-minutes-route 1.25s cubic-bezier(.18,.72,.23,1) both; }
 #route-transition[data-phase='travel'] .route-transition-inner strong { animation: route-title-route 1.25s ease both; }
 .route-transition-inner { display: grid; justify-items: center; gap: 13px; text-align: center; }
-.route-transition-inner .nau-guide { width: clamp(105px, 27vmin, 180px); }
-.route-transition-inner .ng-left { animation: route-wave .78s .18s ease-in-out 2 alternate; }
 .route-transition-inner strong { color: #fff2cd; font: 540 clamp(2rem, 6vw, 4.4rem)/1.05 var(--serif); letter-spacing: -.04em; }
-#ask[data-flying] .miniature { opacity: 0; transform: none; translate: 0; transition: none; }
+#companion[data-compact-hidden] { display: none; }
+#companion[data-route-visible] { display: block; }
+#companion[data-route-visible], html[data-route-transition] #companion { z-index: 90; }
+#ask[data-flying] .miniature { position: relative; z-index: 2; transition: none; }
 #ask[data-flying]::before, #ask[data-flying] .launcher-text { opacity: 0; translate: 0 4px; transition: none; }
-html[data-route-transition] #ask { opacity: 0; pointer-events: none; }
+html[data-route-transition] #ask { pointer-events: none; }
 html[data-initial-reveal] #ask { opacity: 0; pointer-events: none; }
-html:has(#route-transition[data-active]) #ask { opacity: 0; pointer-events: none; }
+html:has(#route-transition[data-active]) #ask { pointer-events: none; }
 html[data-route-transition] main[data-arrival] > :first-child:not(.initial-read),
 html[data-route-transition] main[data-arrival] > .initial-read + :first-child { animation: none !important; }
 @keyframes route-shutter {
@@ -21,10 +21,6 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
   0%, 18%, 78% { opacity: 1; clip-path: inset(0); }
   100% { opacity: 0; clip-path: inset(0 0 100%); }
 }
-@keyframes route-wave {
-  from { transform: rotate(-44deg); }
-  to { transform: rotate(18deg); }
-}
 .initial-read { transition: opacity .58s ease, visibility .58s ease; }
 .initial-read[data-closing] { opacity: 0; visibility: hidden; pointer-events: none; }
 .initial-read[data-closing] .opening-guide { animation: miss-minutes-dock .78s cubic-bezier(.18,.72,.23,1) both; }
@@ -32,13 +28,6 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
 @keyframes miss-minutes-dock {
   0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
   58% { transform: translate3d(10vw, 8vh, 0) scale(.78); opacity: 1; }
-  100% { transform: translate3d(calc(50vw - 54px), calc(50vh - 50px), 0) scale(.3); opacity: 0; }
-}
-@keyframes miss-minutes-route {
-  0% { transform: translate3d(calc(50vw - 54px), calc(50vh - 50px), 0) scale(.3); opacity: 0; }
-  20% { transform: translate3d(calc(50vw - 54px), calc(50vh - 50px), 0) scale(.3); opacity: 1; }
-  56% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  76% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
   100% { transform: translate3d(calc(50vw - 54px), calc(50vh - 50px), 0) scale(.3); opacity: 0; }
 }
 @keyframes route-title-route {
@@ -59,13 +48,6 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
     0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
     58% { transform: translate3d(8vw, 8vh, 0) scale(.78); opacity: 1; }
     100% { transform: translate3d(calc(50vw - 42px), calc(-50vh + 28px), 0) scale(.34); opacity: 0; }
-  }
-  @keyframes miss-minutes-route {
-    0% { transform: translate3d(calc(50vw - 42px), calc(50vh - 42px), 0) scale(.34); opacity: 0; }
-    20% { transform: translate3d(calc(50vw - 42px), calc(50vh - 42px), 0) scale(.34); opacity: 1; }
-    56% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-    76% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-    100% { transform: translate3d(calc(50vw - 42px), calc(50vh - 42px), 0) scale(.34); opacity: 0; }
   }
 }
 /* Astro's native root crossfade would duplicate the custom route handoff. */

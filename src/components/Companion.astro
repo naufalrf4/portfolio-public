@@ -1,0 +1,15 @@
+---
+import Guide from './Guide.astro'
+
+interface Props {
+  hidden?: boolean
+}
+
+const { hidden = false } = Astro.props
+---
+<div id="companion" data-compact-hidden={hidden ? '' : undefined} transition:persist="companion">
+  <button id="ask" type="button" aria-controls="assistant" aria-expanded="false" aria-label="Ask N.A.U.">
+    <span class="miniature"><Guide state="idle" /></span>
+    <span class="launcher-text">Ask N.A.U.</span>
+  </button>
+</div>

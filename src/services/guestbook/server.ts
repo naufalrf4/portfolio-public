@@ -17,6 +17,15 @@ export const privateHeaders = {
   'X-Robots-Tag': 'noindex, nofollow',
 }
 
+// The Admin handoff is a top-level HTML form navigation. Chromium currently
+// sends either the Admin origin or the opaque `null` origin for that request,
+// while some privacy modes omit Origin entirely. State and PKCE validation in
+// the callback remain the trust boundary, so these browser variants can share
+// one allowlist without forwarding Origin to Admin's server-to-server exchange.
+export function isGuestbookCallbackOrigin(value: string | null) {
+  return value === null || value === 'null' || value === adminPublicUrl || value === siteUrl
+}
+
 export function canSignIn(url: URL) {
   if (!turnstileSiteKey || !allowWrites(url) || url.origin !== siteUrl || url.search) return false
   if (isLocal(url)) return isLocal(new URL(adminPublicUrl)) && isLocal(new URL(adminApiUrl))
