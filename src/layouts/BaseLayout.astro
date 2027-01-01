@@ -204,6 +204,9 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             window.clearTimeout(transitionCleanupTimer)
             transitionCleanupTimer = window.setTimeout(() => finishTransition(token), remaining)
           }
+          const removeOpeningAfterReveal = () => {
+            if (openingDone) document.querySelector('.initial-read')?.remove()
+          }
           const beginTransition = (event) => {
             if (motionOff()) return
             if (transitionPhase === 'traveling') return
@@ -248,6 +251,10 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             transition.setAttribute('aria-hidden', 'false')
             if (!transition.hasAttribute('data-active')) transition.setAttribute('data-active', '')
             if (!transition.hasAttribute('data-phase')) transition.setAttribute('data-phase', 'travel')
+            // Persisted nodes are reconciled just after this event. Remove a
+            // completed opening on the next task so it cannot flash over the
+            // destination between swap and page-load.
+            window.setTimeout(removeOpeningAfterReveal, 0)
           }
           document.addEventListener('astro:before-preparation', beginTransition)
           document.addEventListener('astro:after-swap', restoreTransitionAfterSwap)
@@ -261,8 +268,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             if (transitionToken === 0) markArrival()
             if (transitionPhase === 'idle') syncCompanionVisibility()
             scheduleTransitionFinish()
-            const nextOpening = document.querySelector('.initial-read')
-            if (openingDone && nextOpening && nextOpening !== opening) nextOpening.remove()
+            removeOpeningAfterReveal()
             setup()
           })
         }
