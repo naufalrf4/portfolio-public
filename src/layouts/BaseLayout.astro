@@ -106,6 +106,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           let openingDone = false
           let launcherHandoffTimer = 0
           let transitionCleanupTimer = 0
+          let transitionWatchdogTimer = 0
           let transitionToken = 0
           let transitionStartedAt = 0
           let transitionPhase = 'idle'
@@ -174,11 +175,13 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           const clearTransitionTimers = () => {
             window.clearTimeout(transitionCleanupTimer)
+            window.clearTimeout(transitionWatchdogTimer)
           }
           const finishTransition = (token) => {
             if (token !== transitionToken) return
             const transition = getTransition()
             transitionPhase = 'idle'
+            window.clearTimeout(transitionWatchdogTimer)
             root.removeAttribute('data-route-transition')
             if (transition) {
               transition.removeAttribute('data-active')
@@ -224,6 +227,11 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             transition.setAttribute('aria-hidden', 'false')
             transition.setAttribute('data-active', '')
             transition.setAttribute('data-phase', 'travel')
+            // A stalled preparation has no page-load event to clean up the
+            // persisted handoff. Fail open so navigation never stays covered.
+            transitionWatchdogTimer = window.setTimeout(() => {
+              if (token === transitionToken && transitionPhase === 'traveling') finishTransition(token)
+            }, 5000)
             window.setTimeout(() => {
               if (token === transitionToken && transitionPhase !== 'idle' && transition.isConnected && title) title.textContent = label
             }, 300)
@@ -232,6 +240,10 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             if (transitionPhase !== 'traveling') return
             const transition = getTransition()
             if (!transition) return
+            if (openingDone) {
+              const nextOpening = document.querySelector('.initial-read')
+              if (nextOpening && nextOpening !== opening) nextOpening.remove()
+            }
             transition.hidden = false
             transition.setAttribute('aria-hidden', 'false')
             if (!transition.hasAttribute('data-active')) transition.setAttribute('data-active', '')
