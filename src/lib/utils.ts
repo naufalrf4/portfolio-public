@@ -50,31 +50,31 @@ export function formatDateShort(date: string | Date): string {
   });
 }
 
-// `projectDate` is a free-text column (`text()`, validated as `z.string().max(50)`),
-// so it holds things like '2025', '2024-06', or a range such as '2023 - 2024'.
-// Bare years and unparseable ranges are returned untouched instead of being coerced
-// into a fabricated month, and anything date-like is narrowed to month + year.
-export function formatMonthYear(value: string | Date): string {
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    if (/^\d{4}$/.test(trimmed)) return trimmed;
-    if (/^\d{4}\s*\(ongoing\)$/i.test(trimmed)) return trimmed;
+const CMS_DATE = /^(\d{4})-(\d{2})(?:-(\d{2})(?:[T ]\d{2}:\d{2}.*)?)?$/;
 
-    const parsed = new Date(trimmed);
-    if (Number.isNaN(parsed.getTime())) return trimmed;
+/** The instant behind a CMS date such as `2025-03` or `2026-08-14 07:00:00+07`, or null for free text. */
+export function parseCmsDate(value: string | null | undefined): Date | null {
+  const text = String(value ?? '').trim();
+  const [, year, month, day] = CMS_DATE.exec(text) ?? [];
+  // `new Date()` alone turns "Batch 3" into 2001 and February 30 into March.
+  if (!year || Number(day ?? 1) > new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate()) return null;
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
-    return parsed.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      timeZone: JAKARTA_TIME_ZONE,
-    });
-  }
+/** Formats a CMS date. Anything that is not a date is returned as written, so one bad record cannot break a page. */
+export function formatCmsDate(
+  value: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short' }
+): string {
+  const date = parseCmsDate(value);
+  if (!date) return String(value ?? '').trim();
+  return new Intl.DateTimeFormat('en', { timeZone: JAKARTA_TIME_ZONE, ...options }).format(date);
+}
 
-  return value.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    timeZone: JAKARTA_TIME_ZONE,
-  });
+// `projectDate` is a free-text column, so it also holds '2025' or '2023 - 2024'.
+export function formatMonthYear(value: string | null | undefined): string {
+  return formatCmsDate(value, { year: 'numeric', month: 'long' });
 }
 
 export function getJakartaYear(date: string | Date = new Date()): number {
