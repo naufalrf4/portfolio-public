@@ -41,8 +41,9 @@
   color: #321a0f;
 }
 .bench-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Flex lets a short last row fill the bench whatever the number of keys. */
+  display: flex;
+  flex-wrap: wrap;
   padding: 7px 8px 10px;
   gap: 8px;
   background: linear-gradient(103deg, #453829, #282821 76%);
@@ -54,6 +55,7 @@
     0 -1px #a4825a;
 }
 .bench-tabs button {
+  flex: 1 1 calc(50% - 8px);
   min-height: 48px;
   display: flex;
   gap: clamp(7px, 0.9vw, 14px);
@@ -91,7 +93,7 @@
   outline: 3px solid #ffe6a3;
   outline-offset: 2px;
 }
-.bench-tabs button:is([aria-pressed='true'], :active) {
+.bench-tabs button:is([aria-selected='true'], :active) {
   background: linear-gradient(#ef9340, #ffbd68 15%, #ff9a4e);
   translate: 0 2px;
   color: #2c2116;
@@ -99,7 +101,7 @@
     inset 0 2px 3px #99491d,
     0 1px 0 #ce7325;
 }
-.bench-tabs button[aria-pressed='true']::before {
+.bench-tabs button[aria-selected='true']::before {
   background: radial-gradient(#fffaaa 15%, #ffcf39 46%, #8c5214 59%);
   box-shadow:
     0 0 0 1px #794722,
@@ -132,6 +134,12 @@
   gap: 1.6vw;
   padding: 10px clamp(20px, 2vw, 36px) 10px 6px;
   min-height: clamp(190px, 14vw, 244px);
+}
+.bench-vacant {
+  padding: 10px clamp(20px, 2vw, 36px);
+}
+.bench-vacant .line-link {
+  color: #ffd28b;
 }
 .drawing img {
   display: block;
@@ -205,8 +213,8 @@
   .workbench h2 {
     font-size: clamp(1.54rem, 5.1vw, 2.4rem);
   }
-  .bench-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .bench-tabs button {
+    flex-basis: calc(33.3% - 8px);
   }
   .workbench .section-head {
     margin: 1px 0 8px;
@@ -224,10 +232,8 @@
   .workbench {
     gap: 15px;
   }
-  .bench-tabs {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .bench-tabs button {
+    flex-basis: calc(50% - 8px);
     min-height: 44px;
     padding: 5px 7px;
   }

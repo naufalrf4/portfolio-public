@@ -54,6 +54,14 @@
     0 0 0 3px #49865855,
     0 0 9px #b9ec8277;
 }
+.intro-meta [data-availability='busy'] .lamp {
+  background: #ffbd6f;
+  box-shadow: 0 0 0 3px #a8683655;
+}
+.intro-meta [data-availability='unavailable'] .lamp {
+  background: #b9b39c;
+  box-shadow: 0 0 0 3px #b9b39c33;
+}
 .intro-meta span + span {
   border-inline-start: 1px solid #dbbf8f92;
   padding-left: 17px;
@@ -477,9 +485,15 @@
     display: grid;
     grid-template-columns: 36% 1fr;
     align-items: center;
-    gap: 14px;
+    gap: 0 14px;
     padding: 16px 0 0;
     border-top: var(--line);
+  }
+  /* The label runs across the card; the picture and the text share the row below it. */
+  .show-project:not(:first-child) .print-label {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+    border-radius: 5px;
   }
   .show-project:not(:first-child) .project-board {
     aspect-ratio: 1.5;

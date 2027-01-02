@@ -1,6 +1,17 @@
 import { mountAssistant } from '@/features/assistant'
 import { mountGuestbookInteractions } from '@/features/guestbook/interactions'
 
+/** Arrow keys move between tabs, as the tab role promises. */
+function bindTabKeys(buttons: HTMLButtonElement[], select: (index: number) => void) {
+  buttons.forEach((button, index) => button.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+    select(next)
+    buttons[next].focus()
+  }))
+}
+
 function bindPanelTabs(buttons: HTMLButtonElement[], panels: HTMLElement[], group: string) {
   if (buttons.length === 0 || panels.length === 0 || buttons[0].dataset.interactionBound) return
   const owner = buttons[0].closest<HTMLElement>('[role="tablist"]')?.parentElement
@@ -16,7 +27,6 @@ function bindPanelTabs(buttons: HTMLButtonElement[], panels: HTMLElement[], grou
       const active = buttonIndex === nextIndex
       button.setAttribute('role', 'tab')
       button.setAttribute('aria-selected', String(active))
-      button.setAttribute('aria-pressed', String(active))
       button.tabIndex = active ? 0 : -1
       const panel = panels[buttonIndex]
       if (!panel) return
@@ -35,15 +45,8 @@ function bindPanelTabs(buttons: HTMLButtonElement[], panels: HTMLElement[], grou
   buttons.forEach((button, index) => {
     button.dataset.interactionBound = 'true'
     button.addEventListener('click', () => setActive(index))
-    button.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-      event.preventDefault()
-      const delta = event.key === 'ArrowRight' ? 1 : -1
-      const nextIndex = (activeIndex + delta + buttons.length) % buttons.length
-      setActive(nextIndex)
-      buttons[nextIndex].focus()
-    })
   })
+  bindTabKeys(buttons, setActive)
   setActive(activeIndex)
 }
 
@@ -192,6 +195,12 @@ function mountAboutInteractions() {
       detail.addEventListener('toggle', () => { if (detail.open) selectTool(detail) })
       detail.querySelector('summary')?.addEventListener('click', () => selectTool(detail))
     })
+    // The home toolkit links to one panel; only the first is open by default.
+    const linked = toolDetails.find((detail) => detail.id === location.hash.slice(1))
+    if (linked) {
+      linked.open = true
+      selectTool(linked)
+    }
   }
 
   const filterButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-record-filter]')]
@@ -204,7 +213,7 @@ function mountAboutInteractions() {
   if (filterButtons.length && recordItems.length && !filterButtons[0].dataset.interactionBound) {
     filterButtons[0].dataset.interactionBound = 'true'
     let activeRecord = Number(document.querySelector<HTMLElement>('.chrono-point[data-current]')?.dataset.index || 0)
-    let activeFilter = filterButtons.find((button) => button.getAttribute('aria-pressed') === 'true')?.dataset.recordFilter || 'work'
+    let activeFilter = filterButtons.find((button) => button.getAttribute('aria-selected') === 'true')?.dataset.recordFilter || 'work'
     let tuneTimer = 0
     const selectRecord = (index: number, open = false) => {
       activeRecord = index
@@ -222,7 +231,6 @@ function mountAboutInteractions() {
       const changed = filter !== activeFilter
       filterButtons.forEach((item) => {
         const active = item === button
-        item.setAttribute('aria-pressed', String(active))
         item.setAttribute('aria-selected', String(active))
         item.tabIndex = active ? 0 : -1
       })
@@ -240,6 +248,7 @@ function mountAboutInteractions() {
       activeFilter = filter
     }
     filterButtons.forEach((button) => button.addEventListener('click', () => applyFilter(button)))
+    bindTabKeys(filterButtons, (index) => applyFilter(filterButtons[index]))
     recordPoints.forEach((point) => {
       point.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') selectRecord(Number(point.dataset.index)) })
       point.addEventListener('focusin', () => selectRecord(Number(point.dataset.index)))
