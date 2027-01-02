@@ -59,6 +59,39 @@ export function draft(form: HTMLFormElement) {
   return data
 }
 
+// Session storage can be blocked or full. Losing a saved value must never break a form.
+export function recall(key: string) {
+  try {
+    return JSON.parse(sessionStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
+export function remember(key: string, value: unknown) {
+  try {
+    if (value === null) sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // The form still works, only without a saved copy.
+  }
+}
+
+/** Keeps a draft in this tab until the form is reset. Call before Turnstile adds anything to the form. */
+export function keepDraft(form: HTMLFormElement, key: string, signal: AbortSignal) {
+  const fields = Array.from(form.querySelectorAll<Field>('input[name],textarea[name]'))
+  const saved = recall(key)
+  for (const field of fields) {
+    const value = saved?.[field.name]
+    if (!field.value && typeof value === 'string') field.value = value
+  }
+  form.addEventListener('input', () => {
+    const written = fields.filter(field => field.value)
+    remember(key, written.length ? Object.fromEntries(written.map(field => [field.name, field.value])) : null)
+  }, { signal })
+  form.addEventListener('reset', () => remember(key, null), { signal })
+}
+
 export type Action = 'contact' | 'booking' | 'guestbook'
 
 export async function send<T>(action: Action, fields: Record<string, string>, turnstileToken: string, signal: AbortSignal) {
@@ -90,5 +123,12 @@ export function failureMessage(status: number, code?: string) {
   if (code?.startsWith('TURNSTILE_')) return 'Please verify again. Your draft is still here.'
   if (status === 400) return 'Check your details before trying again.'
   if (status === 403) return 'This page can’t accept submissions right now.'
-  return 'I couldn’t verify the result. Check with me before trying again.'
+  if (status === 413) return 'That’s too long to send. Shorten it and try again.'
+  if (status >= 400 && status < 500) return 'This wasn’t sent. Refresh the page and try again.'
+  return 'I couldn’t confirm the result. It may have arrived, so check with me before sending it again.'
+}
+
+/** True when a write may have gone through although no usable answer came back. */
+export function isUnconfirmed(status: number, code?: string) {
+  return !code?.startsWith('TURNSTILE_') && (status < 400 || status >= 500)
 }
