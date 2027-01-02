@@ -353,9 +353,6 @@
   line-height: 1.38;
   letter-spacing: -0.02em;
 }
-.closing .actions {
-  margin-top: clamp(28px, 2.6vw, 38px);
-}
 @media (max-width: 1050px) {
   .hero {
     grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);

@@ -316,12 +316,6 @@
   margin-top: 3px;
   max-width: 78ch;
 }
-.chrono-preview-org {
-  display: block;
-  margin-top: 3px;
-  color: #eadcc0;
-  font-size: 0.93rem;
-}
 .chrono-preview .line-link {
   color: #ffe3a8;
   border-bottom: 1px solid;
@@ -504,17 +498,6 @@
   border-radius: 11px;
   box-shadow: 0 9px 55px #16150fc2;
 }
-#chrono-record > header {
-  position: sticky;
-  top: 0;
-  padding-left: clamp(12px, 3vw, 28px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--slate);
-  color: var(--amber);
-  border-bottom: 3px solid var(--orange);
-}
 #chrono-record .icon-btn {
   margin: 4px;
 }
@@ -533,15 +516,6 @@
   margin-top: 10px;
   color: var(--teal);
   font-weight: 660;
-}
-.chrono-photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
-  gap: 10px;
-  margin-block: 17px;
-}
-.chrono-photos img {
-  width: 100%;
 }
 
 .chrono-dial {

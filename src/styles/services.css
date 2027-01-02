@@ -19,20 +19,6 @@
   padding-bottom: 20px;
   border-bottom: 1px solid #e7c58b66;
 }
-.award-controls {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--gilt);
-}
-.award-controls button {
-  border: 1px solid #e7c58b99;
-  border-radius: 50%;
-}
-.award-controls button:hover {
-  color: var(--slate);
-  background: var(--gilt);
-}
 .award-showcase,
 .recognition {
   display: grid;
@@ -115,9 +101,6 @@
 }
 .recognition .gallery {
   min-width: 0;
-}
-.recognition .film {
-  justify-content: center;
 }
 .achievement-gallery .enlarge {
   aspect-ratio: 4 / 3;
@@ -541,15 +524,6 @@
   }
 }
 @media (max-width: 700px) {
-  .award-controls {
-    gap: 8px;
-  }
-  .award-controls .mono {
-    display: none;
-  }
-  #awards-heading {
-    font-size: clamp(1.67rem, 8.7vw, 2.7rem);
-  }
   #achievements .section-head {
     margin-block: 6px 14px;
     padding-bottom: 13px;
@@ -564,9 +538,6 @@
   }
   .award-strip img {
     width: 100%;
-  }
-  .award-strip .mono {
-    font-size: 0.7rem;
   }
   .recognition {
     grid-template-columns: minmax(0, 1fr);
@@ -635,19 +606,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .service-guide .ico {
-    transition: transform 0.23s var(--snap);
-  }
   .award-strip button,
   .service-folder button {
     transition:
       color 0.16s,
       background 0.17s,
       box-shadow 0.17s;
-  }
-  .recognition .enlarge img,
-  .service-plate img {
-    animation: register-slide 0.35s var(--snap);
   }
   .award-story,
   .service-copy {

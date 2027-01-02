@@ -18,9 +18,6 @@
   transform-origin: 32px 35px;
   transform: rotate(var(--left, 0deg));
 }
-.nau-guide .ng-glove {
-  transform-origin: 21px 30px;
-}
 .nau-guide .ng-right {
   transform-origin: 84px 41px;
   transform: rotate(var(--right, 0deg));
@@ -28,13 +25,7 @@
 .nau-guide .ng-eyes {
   transform-origin: 58px 41px;
 }
-.nau-guide .ng-mouth {
-  transform-origin: 58px 53px;
-}
-.nau-guide .ng-pupil {
-  transform: translate(var(--gaze, 0px), var(--raise, 0px));
-}
-.nau-guide :is(.ng-head, .ng-left, .ng-right, .ng-pupil, .ng-mouth) {
+.nau-guide :is(.ng-head, .ng-left, .ng-right) {
   transition: transform 0.32s var(--ease);
 }
 .nau-guide :is(.ng-small, .ng-brows, .ng-frown, .ng-oh, .ng-elated) {
@@ -48,14 +39,11 @@
   --tilt: 7deg;
   --left: -44deg;
   --right: 51deg;
-  --gaze: -2px;
 }
 .nau-guide[data-state='thinking'] {
   --tilt: -6deg;
   --left: -53deg;
   --right: 60deg;
-  --gaze: -3px;
-  --raise: -2px;
 }
 .nau-guide[data-state='speaking'] {
   --left: -48deg;
@@ -70,12 +58,10 @@
   --tilt: 10deg;
   --left: -20deg;
   --right: 14deg;
-  --gaze: -3px;
 }
 .nau-guide[data-state='error'] {
   --left: -62deg;
   --right: 60deg;
-  --gaze: -1px;
   color: #ff975e;
 }
 .nau-guide[data-state='minimized'] {
@@ -105,9 +91,6 @@
 .nau-guide[data-state='success'] .ng-elated {
   display: inline;
 }
-.nau-guide[data-state='thinking'] .ng-mouth {
-  transform: translateX(-4px) rotate(-8deg);
-}
 .miniature .nau-guide {
   color: #ffbf66;
   filter: drop-shadow(0 0 1px #201008) drop-shadow(0 1px 1px #24150b);
@@ -121,21 +104,12 @@
 .miniature .ng-eyes {
   stroke-width: 1.5;
 }
-.miniature .ng-mouth {
-  transform: scale(1.18);
-}
 @media (prefers-reduced-motion: no-preference) {
   .nau-guide .ng-projection {
     animation: clock-hover 6.2s ease-in-out infinite;
   }
   .nau-guide .ng-eyes {
     animation: clock-blink 5.5s linear infinite;
-  }
-  .nau-guide:is([data-state='welcome'], [data-state='greeting'], [data-state='goodbye']) .ng-glove {
-    animation: clock-wave 0.54s ease-in-out 2;
-  }
-  .nau-guide[data-state='speaking'] .ng-mouth {
-    animation: clock-reply 0.42s ease-in-out 4;
   }
   .nau-guide[data-state='thinking'] .ng-eyes {
     animation: clock-look 1.4s ease-in-out 2;
@@ -147,21 +121,9 @@
     animation: clock-no 0.32s ease 1;
   }
 }
-.nau-guide.paused *,
-.paused .nau-guide * {
-  animation-play-state: paused !important;
-}
 @media (prefers-reduced-motion: reduce) {
   .nau-guide * {
     transition: none !important;
-  }
-}
-@keyframes clock-wave {
-  25% {
-    transform: rotate(17deg);
-  }
-  76% {
-    transform: rotate(-15deg);
   }
 }
 @keyframes clock-hover {
@@ -187,17 +149,6 @@
   20%,
   70% {
     transform: translate(1px, -1.6px);
-  }
-}
-@keyframes clock-reply {
-  24% {
-    transform: scale(0.8, 1.36);
-  }
-  58% {
-    transform: scale(0.96, 0.65);
-  }
-  78% {
-    transform: scale(0.86, 1.12);
   }
 }
 @keyframes clock-nod {

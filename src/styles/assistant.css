@@ -185,9 +185,6 @@
   display: flex;
   margin: 4px 0 0;
 }
-.message .line-link .ico {
-  width: 17px;
-}
 .confirmation {
   display: flex;
   align-items: center;

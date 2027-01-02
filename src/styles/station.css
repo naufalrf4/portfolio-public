@@ -731,12 +731,6 @@
   .station-faq.arrive .question-file {
     animation: place-file 0.55s var(--snap);
   }
-  .station-grid.arrive .switchboard {
-    animation: place-file 0.46s var(--snap);
-  }
-  .station-grid.arrive .station-relay {
-    animation: engage-socket 0.62s var(--snap);
-  }
   .station [role='tabpanel']:not([hidden]) {
     animation: channel-lock 0.35s var(--snap);
   }
@@ -847,9 +841,6 @@
   .station-copy .lead {
     max-width: 65%;
     font-size: 0.944rem;
-  }
-  .station .address {
-    font-size: 0.997rem;
   }
   .station-wall {
     background-size: 177% 64%;

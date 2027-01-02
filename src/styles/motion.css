@@ -66,21 +66,6 @@
     translate: 0;
   }
 }
-@keyframes route-echo {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
-  14%,
-  83% {
-    opacity: 1;
-    translate: 0;
-  }
-  to {
-    opacity: 0;
-    translate: 0 -3px;
-  }
-}
 @keyframes file-pass {
   from {
     translate: 0 19px;
@@ -153,64 +138,6 @@
     scale: 1;
   }
 }
-@keyframes pass-beam {
-  from {
-    translate: -3% 0;
-    opacity: 0;
-  }
-  18%,
-  72% {
-    opacity: 1;
-  }
-  to {
-    translate: 105% 0;
-    opacity: 0;
-  }
-}
-@keyframes sketch {
-  from {
-    opacity: 0.55;
-    transform: translateX(-10px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes file-shutter {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(101%);
-  }
-}
-@keyframes reflection {
-  from {
-    translate: -120% 0;
-    opacity: 0;
-  }
-  20%,
-  70% {
-    opacity: 1;
-  }
-  to {
-    translate: 600% 0;
-    opacity: 0;
-  }
-}
-@keyframes turn-cover {
-  from {
-    rotate: y -49deg;
-    translate: 0 19px;
-    opacity: 0.7;
-  }
-  to {
-    rotate: y 0deg;
-    translate: 0;
-    opacity: 1;
-  }
-}
 @keyframes transmission {
   from {
     scale: 0.72;
@@ -232,11 +159,8 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal]:not(.arrive) { opacity: 0.001; translate: 0 18px; }
   [data-reveal].arrive { animation: settle 0.6s cubic-bezier(0.18, 0.72, 0.23, 1) both; }
-  .arrive > .section-head,
   .arrive > .wrap > .section-head,
   .arrive > .chrono-header,
-  .arrive > .index-title,
-  .arrive > .station-copy,
   details[open] > :not(summary),
   .message:last-child,
   #destinations:not([hidden]) {
@@ -265,9 +189,6 @@
   .opening-guide:not(:empty)::before {
     animation: extend-rule 0.54s var(--snap);
   }
-  .route-cue:not([hidden]) {
-    animation: route-echo 1.85s ease both;
-  }
   [data-arrival] .projection-plane {
     animation: project-up 0.82s var(--snap);
   }
@@ -290,9 +211,6 @@
   [data-arrival] .ledger-welcome figure {
     animation: open-volume 0.6s var(--snap);
   }
-  [data-arrival] .library h1 {
-    animation: cut-type 0.51s var(--snap);
-  }
   [data-arrival] .lead-paper .journal-cover img,
   [data-arrival] .paper > header .journal-cover img {
     transform-origin: left;
@@ -308,80 +226,9 @@
   [data-arrival] .small-page .recovery h1 {
     animation: unfile 0.45s var(--snap);
   }
-  .bench-panels.arrive .drawing {
-    animation: sketch 0.68s var(--snap);
-  }
-  .bench-panels.arrive .readout {
-    animation: reel-in 0.53s var(--snap) 0.08s backwards;
-  }
-  .bench-panels.arrive .bench-device::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-    pointer-events: none;
-    background: linear-gradient(90deg, #abf7d4b0, transparent 2px, transparent 95%);
-    animation: pass-beam 0.61s var(--snap) both;
-  }
-  .show-project.arrive .project-board::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, #efab61 4px, #285147eb 4px, #19342ede);
-    transform: translateX(101%);
-    animation: file-shutter 0.68s cubic-bezier(0.26, 0.7, 0.28, 1) backwards;
-  }
-  .show-project:focus-visible .project-board::after {
-    opacity: 0;
-  }
-  .show-project:nth-child(2) {
-    --delay: 0.07s;
-  }
-  .show-project:nth-child(3) {
-    --delay: 0.14s;
-  }
-  .show-project.arrive .project-board::after {
-    animation-delay: var(--delay, 0s);
-  }
-  .show-project.arrive .show-caption {
-    animation: unfile 0.5s var(--snap) var(--delay, 0s) backwards;
-  }
-  .chrono-case.arrive .chrono-plate::after {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 19%;
-    background: linear-gradient(
-      112deg,
-      transparent 32%,
-      #ffefa514 33% 52%,
-      transparent 53% 58%,
-      #ffefa51a 59% 60%,
-      transparent 61%
-    );
-    animation: reflection 1s ease-out backwards;
-    opacity: 0;
-  }
-  .note-item.arrive .journal-cover {
-    transform-origin: left;
-    animation: turn-cover 0.7s var(--snap) backwards;
-  }
-  .note-index li:nth-child(2) .note-item.arrive .journal-cover {
-    animation-delay: 0.1s;
-  }
-  .note-index li:nth-child(3) .note-item.arrive .journal-cover {
-    animation-delay: 0.2s;
-  }
   .closing.arrive::before {
     transform-origin: 0 85%;
     animation: transmission 0.94s var(--snap);
-  }
-  .closing .wrap.arrive h2 {
-    animation: cut-type 0.63s var(--snap);
-  }
-  .closing .wrap.arrive .actions {
-    animation: reel-in 0.5s var(--snap) 0.12s backwards;
   }
   @supports (animation-timeline: view()) {
     .reception {
@@ -411,9 +258,6 @@
   .receipt:not([hidden]) {
     animation: unfile 0.32s var(--snap);
   }
-  .deck .project-board img {
-    animation: register-slide 0.43s var(--snap);
-  }
   #assistant[open],
   #quick-file[open],
   #chrono-record[open] {
@@ -427,11 +271,6 @@
     animation-duration: 0.31s;
   }
 }
-.paused *,
-.paused *:before,
-.paused *:after {
-  animation-play-state: paused !important;
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -441,26 +280,7 @@
     scroll-behavior: auto !important;
   }
 }
-html[data-motion='quiet'] *,
-html[data-motion='quiet'] *::before,
-html[data-motion='quiet'] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-@keyframes wire-contact {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .arrive .schematic path {
-    stroke-dasharray: 1;
-    animation: wire-contact 0.72s var(--snap);
-  }
   .study-plate img {
     animation: unfile 0.31s var(--snap);
   }
@@ -495,99 +315,37 @@ body dialog:modal {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='quiet']) {
-    dialog:modal {
-      animation: settle 0.37s cubic-bezier(0.2, 0.78, 0.24, 1);
+  dialog:modal {
+    animation: settle 0.37s cubic-bezier(0.2, 0.78, 0.24, 1);
+  }
+  dialog:modal::backdrop {
+    transition: background-color 0.26s;
+    @starting-style {
+      background-color: transparent;
     }
-    dialog:modal::backdrop {
-      transition: background-color 0.26s;
-      @starting-style {
-        background-color: transparent;
-      }
-    }
-    main[data-arrival]:not([data-view='/'])
-      :is(.personal-bio, .feature-copy, .station-copy, .ledger-welcome, .library header)
-      > :is(h1, h2, p, .actions, .address),
-    :is(
-      .prose,
-      .service-folder,
-      .award-showcase,
-      .project-row,
-      .question-file details,
-      #service-terms dl > div
-    ).arrive,
-    .process-rail + ol > [role='tabpanel']:not([hidden]),
-    .station-paper > [role='tabpanel']:not([hidden]),
-    .show-project.arrive .show-caption {
-      animation: settle 0.6s cubic-bezier(0.18, 0.72, 0.23, 1) backwards;
-    }
-    main[data-arrival] :is(.personal-bio, .feature-copy, .station-copy) > p,
-    .project-row.arrive:nth-child(even),
-    .show-project.arrive .show-caption {
-      animation-delay: 0.1s;
-    }
-    main[data-arrival] :is(.personal-bio, .station-copy) > :is(.actions, .address) {
-      animation-delay: 0.18s;
-    }
-    #service-process.arrive .process-rail,
-    .bio.arrive .bio-heading img,
-    .switchboard.arrive .graduations {
-      animation: uncover 0.72s var(--snap);
-    }
+  }
+  main[data-arrival]:not([data-view='/'])
+    :is(.personal-bio, .feature-copy, .station-copy, .ledger-welcome)
+    > :is(h1, h2, p, .actions, .address),
+  .process-rail + ol > [role='tabpanel']:not([hidden]),
+  .station-paper > [role='tabpanel']:not([hidden]) {
+    animation: settle 0.6s cubic-bezier(0.18, 0.72, 0.23, 1) backwards;
+  }
+  main[data-arrival] :is(.personal-bio, .feature-copy, .station-copy) > p {
+    animation-delay: 0.1s;
+  }
+  main[data-arrival] :is(.personal-bio, .station-copy) > :is(.actions, .address) {
+    animation-delay: 0.18s;
+  }
+  #service-process.arrive .process-rail,
+  .bio.arrive .bio-heading img,
+  .switchboard.arrive .graduations {
+    animation: uncover 0.72s var(--snap);
   }
 }
 
-@keyframes route-dim {
-  0%,
-  61% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes route-title {
-  0%,
-  18% {
-    opacity: 0;
-    translate: 0 8px;
-  }
-  32%,
-  65% {
-    opacity: 1;
-    translate: 0;
-  }
-  79%,
-  100% {
-    opacity: 0;
-    translate: 0 -5px;
-  }
-}
-.route-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 12;
-  pointer-events: none;
-  text-align: center;
-  background: var(--transition-green);
-  animation: route-dim 1.25s ease both;
-}
-.route-intro strong {
-  position: absolute;
-  inset: calc(50% + min(60px, 14vw, 14vh)) 0 auto;
-  color: #ffe2ac;
-  font:
-    500 clamp(1.7rem, 5vmin, 3rem)/1.1 Georgia,
-    serif;
-  animation: route-title 1.25s ease both;
-}
 #ask::before, #ask .launcher-text {
   transition: opacity .24s ease-out, translate .28s var(--snap);
-}
-#ask[data-flying]::before, #ask[data-flying] .launcher-text {
-  transition: none;
-  opacity: 0;
-  translate: 0 4px;
 }
 #ask[data-flying] .miniature {
   transition: none;
@@ -598,33 +356,4 @@ body dialog:modal {
   to {
     opacity: 0;
   }
-}
-.initial-read.departing {
-  pointer-events: none;
-}
-.departing::before {
-  animation: opening-fade 0.58s var(--handoff) ease-in-out both;
-}
-.initial-read.departing > :is(.opening-name, .opening-title) {
-  animation:
-    guide-caption 0.36s 0.14s ease-out backwards,
-    opening-fade 0.26s var(--handoff) ease-out forwards;
-}
-.departing .opening-guide::before,
-.departing .opening-guide::after {
-  animation: opening-fade 0.26s var(--handoff) ease-out forwards;
-}
-.departing .opening-guide:not(:empty)::before {
-  animation:
-    extend-rule 0.54s var(--snap),
-    opening-fade 0.26s var(--handoff) ease-out forwards;
-}
-
-body:has(.initial-read.departing) #ask .miniature {
-  opacity: 0;
-}
-main[data-opening] .projection-plane,
-main[data-opening] .projection-scan {
-  animation-delay: calc(var(--handoff) + 0.2s);
-  animation-fill-mode: backwards;
 }

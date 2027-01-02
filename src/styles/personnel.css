@@ -107,8 +107,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 8;
-  transform: rotateX(var(--rx, 3deg)) rotateY(var(--ry, -7deg)) rotateZ(-2.3deg);
-  transition: transform 0.32s var(--snap);
+  transform: rotateX(3deg) rotateY(-7deg) rotateZ(-2.3deg);
 }
 .pass-layers,
 .pass-face,
@@ -186,7 +185,7 @@
   background:
     url('/assets/grain.svg'),
     radial-gradient(
-      ellipse 75% 58% at var(--shine-x, 26%) var(--shine-y, 5%),
+      ellipse 75% 58% at 26% 5%,
       #fff2bf36,
       #f5b3610d 55%,
       transparent
