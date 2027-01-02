@@ -1,7 +1,9 @@
 import type { MiddlewareHandler } from 'astro';
+import { ApiFetchFailedError } from './lib/api'
 import { buildMarkdown, supportsMarkdown } from './lib/markdown-view';
 
 import { cleanDestination } from './lib/routes'
+import { serviceUnavailableResponse } from './lib/site'
 import { allowWrites, siteUrl } from './services/server/config'
 import { isGuestbookCallbackOrigin } from './services/guestbook/server'
 
@@ -60,16 +62,20 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   if (negotiable && prefersMarkdown(request.headers.get('accept'))) {
     try {
       const markdown = await buildMarkdown(pathname)
-      if (markdown) return secure(new Response(request.method === 'HEAD' ? null : markdown, {
+      if (markdown) return secure(new Response(request.method === 'HEAD' ? null : markdown.body, {
         headers: {
           'Content-Type': 'text/markdown; charset=utf-8',
-          'Cache-Control': 'public, max-age=600, stale-while-revalidate=3600',
+          'Cache-Control': markdown.partial ? 'no-store' : 'public, max-age=600, stale-while-revalidate=3600',
           Vary: 'Accept',
           Link: `<${siteUrl}${pathname}>; rel="canonical"`,
         },
       }))
-    } catch {
-      // The HTML route can still present partial content and a retry action.
+    } catch (error) {
+      if (!(error instanceof ApiFetchFailedError)) throw error
+      // Falling through to the HTML route would wait for Admin a second time.
+      const response = secure(serviceUnavailableResponse('text/markdown; charset=utf-8'))
+      response.headers.append('Vary', 'Accept')
+      return response
     }
   }
   const response = secure(await next())

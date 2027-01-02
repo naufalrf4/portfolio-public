@@ -1,5 +1,5 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
-import { getAbout, getAboutSafe, getAchievements, getBlogs, getProjectBySlug, getProjects } from './api';
+import { ApiFetchFailedError, FALLBACK_ABOUT, getAbout, getAchievements, getBlogs, getProjectBySlug, getProjects, OPTIONAL_TIMEOUT_MS, orNull } from './api';
 import services from '../content/services.json'
 import { profileChannels } from './social-links'
 import {validRecordId} from './routes'
@@ -288,38 +288,51 @@ export function supportsMarkdown(pathname: string): boolean {
   return MARKDOWN_ROUTES.has(normalized) || /^\/projects\/[^/]+$/.test(normalized);
 }
 
-export async function buildMarkdown(pathname: string): Promise<string | null> {
+/** `partial` marks a document that is missing a feed and must not be cached. */
+export interface MarkdownView { body: string; partial: boolean }
+
+const missing = (what: string) => `_${what} could not be loaded right now. Please try again in a minute._`;
+
+/** Returns null when there is no markdown for the path. Throws when Admin cannot supply it. */
+export async function buildMarkdown(pathname: string): Promise<MarkdownView | null> {
   const normalized = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
 
   if (normalized === '/') {
-    const [about, projects] = await Promise.all([getAbout(), getProjects({featured:true,limit:3})]);
-    return homeMarkdown(about, projects.projects);
+    const [about, projects] = await Promise.all([
+      orNull(getAbout(OPTIONAL_TIMEOUT_MS)),
+      orNull(getProjects({ featured: true, limit: 3 }, OPTIONAL_TIMEOUT_MS)),
+    ]);
+    if (!about && !projects) throw new ApiFetchFailedError('No home page feed is available');
+    const body = homeMarkdown(about ?? FALLBACK_ABOUT, projects?.projects ?? []);
+    return { body: join([body, projects ? null : missing('Featured projects')]), partial: !about || !projects };
   }
 
   if (normalized === '/about') {
-    const [about, achievements] = await Promise.all([getAbout(), getAchievements()]);
-    return join([aboutMarkdown(about, achievements.achievements),servicesMarkdown(about)])
+    const [about, achievements] = await Promise.all([getAbout(), orNull(getAchievements(undefined, OPTIONAL_TIMEOUT_MS))]);
+    return {
+      body: join([aboutMarkdown(about, achievements?.achievements ?? []), achievements ? null : missing('Recognition'), servicesMarkdown(about)]),
+      partial: !achievements,
+    };
   }
 
+  // The lists need only the author's name, which the built-in profile already has.
   if (normalized === '/projects') {
-    const [{ projects }, about] = await Promise.all([getProjects(), getAboutSafe()]);
-    return projectListMarkdown(projects, about.fullName);
+    return { body: projectListMarkdown((await getProjects()).projects, FALLBACK_ABOUT.fullName), partial: false };
   }
 
   if (normalized === '/publications') {
-    const [{ blogs }, about] = await Promise.all([getBlogs(), getAboutSafe()]);
-    return publicationsMarkdown(blogs, about.fullName);
+    return { body: publicationsMarkdown((await getBlogs()).blogs, FALLBACK_ABOUT.fullName), partial: false };
   }
 
-
   if (normalized === '/contact') {
-    return contactMarkdown(await getAboutSafe());
+    const about = await orNull(getAbout(OPTIONAL_TIMEOUT_MS));
+    return { body: contactMarkdown(about ?? FALLBACK_ABOUT), partial: !about };
   }
 
   const slugMatch = normalized.match(/^\/projects\/([^/]+)$/);
   if (slugMatch && validRecordId(slugMatch[1])) {
     const project = await getProjectBySlug(slugMatch[1]);
-    return project ? projectDetailMarkdown(project) : null;
+    return project ? { body: projectDetailMarkdown(project), partial: false } : null;
   }
 
   return null;
