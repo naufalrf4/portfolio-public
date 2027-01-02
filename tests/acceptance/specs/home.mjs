@@ -181,11 +181,30 @@ export default {
     assert.equal(schemas((await html(get, '/projects/not-here')).text).length, 1)
     assert.doesNotMatch(await (await get('/llms.txt')).text(), /naufalrf\.net\/services|emits Service|repository\.ipb/)
   },
+  async 'search engines get full titles, every record and permanent redirects'({ origin, get, admin }) {
+    const head = async (path) => { const { text } = await html(get, path); return { title: text.match(/<title>(.*?)<\/title>/)[1], description: text.match(/name="description" content="(.*?)"/)[1], image: text.match(/og:image" content="(.*?)"/)[1] } }
+    assert.equal((await head('/')).title, 'Naufal Rizqullah Firdaus · Full-Stack &amp; IoT Engineer')
+    for (const path of ['/', '/about', '/projects', '/publications', '/contact', '/guestbook', '/chat', '/cv']) {
+      const { title, description } = await head(path)
+      assert.ok(title.length >= 15, `${path}: ${title}`)
+      assert.ok(description.length >= 40 && description.length <= 165, `${path}: ${description}`)
+    }
+    const map = await (await get('/sitemap.xml')).text()
+    for (const path of [...MOCK_PROJECTS.map((item) => `/projects/${item.slug}`), ...MOCK_BLOGS.map((item) => `/publications/${item.id}`)]) assert.ok(map.includes(`<loc>${origin}${path}</loc>`), path)
+    for (const [from, to, status] of [['/blogs', '/publications', 301], ['/blog/', '/publications', 301], ['/about/', '/about', 301], ['/services', '/about#services', 301], ['/resume', '/cv', 301], ['/portfolio', '/projects', 301], ['/about?utm_source=x', '/about', 302]]) {
+      const response = await get(from)
+      assert.deepEqual([response.status, response.headers.get('location')], [status, to], from)
+    }
+    const project = { ...MOCK_PROJECTS[0], imageUrl: null, images: [{ id: 'a', url: '/media/monevhub.webp', order: 0, alt: 'Cover', caption: null }] }
+    admin.set({ '/projects': () => ok(project) })
+    assert.equal((await head('/projects/realtime-presence')).image, `${origin}/media/share/monevhub.jpg`)
+  },
   async 'share card, icons and cache headers are served'({ get }) {
     const { text } = await html(get, '/')
-    assert.match(text, /twitter:card" content="summary"/)
-    assert.match(text, /og:image:width" content="1024"/)
-    for (const path of ['/favicon.ico', '/apple-touch-icon.png', '/assets/profile/portrait.webp']) assert.equal((await get(path)).status, 200, path)
+    assert.match(text, /twitter:card" content="summary_large_image"/)
+    assert.match(text, /og:image" content="[^"]+\/assets\/share\/naufal\.jpg"/)
+    assert.match(text, /og:image:width" content="1200"/)
+    for (const path of ['/favicon.ico', '/apple-touch-icon.png', '/assets/profile/portrait.webp', '/assets/share/naufal.jpg', '/media/share/monevhub.jpg']) assert.equal((await get(path)).status, 200, path)
     const asset = readdirSync(resolve(app, '.acceptance', 'dist', '_astro'))[0]
     assert.match((await get(`/_astro/${asset}`)).headers.get('cache-control'), /max-age=31536000, immutable/)
   },

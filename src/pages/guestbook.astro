@@ -7,4 +7,4 @@ void getAboutSafe(Astro.request) // starts the footer profile alongside the entr
 const data = await orNull(getGuestbookEntries(OPTIONAL_TIMEOUT_MS))
 if (!data) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
-<PageLayout title="Guestbook" description="Notes from visitors to Naufal’s engineering archive." canonicalUrl="/guestbook"><Guestbook entries={data?.entries ?? []} unavailable={!data} /></PageLayout>
+<PageLayout title="Guestbook" description="Read the notes visitors have left for Naufal Rizqullah Firdaus, or sign in with Google to leave your own in the guestbook." canonicalUrl="/guestbook"><Guestbook entries={data?.entries ?? []} unavailable={!data} /></PageLayout>

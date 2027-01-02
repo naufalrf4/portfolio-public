@@ -18,8 +18,10 @@ Where the files in `public/` come from and what they are for. Nothing is loaded 
 
 | Files | Source | Notes |
 |---|---|---|
-| `assets/profile/portrait.webp` | The owner's portrait, 1024 by 1024, SHA-256 `b5ef1430f8ee7db56203b593474025b6448745b217b83290c8e96d7b3147b1b1` | Home, the About card, the quick profile and the default share image. Its cut-out must be checked again if the photo changes. |
+| `assets/profile/portrait.webp` | The owner's portrait, 1024 by 1024, SHA-256 `b5ef1430f8ee7db56203b593474025b6448745b217b83290c8e96d7b3147b1b1` | Home, the About card, the quick profile and the Person record for search engines. Its cut-out must be checked again if the photo changes. |
 | `media/*.webp` | The owner's public Admin media, converted to WebP | 80 files, about 3 MB: project boards, organization logos and award photos. `src/content/images.json` maps each Admin address to its file. Logos belong to their organizations. |
+| `assets/share/naufal.jpg` | The Home hero at 1200 by 630 with the full name, role and address | Default share image. Render it again when the hero or the role changes. |
+| `media/share/*.jpg` | Project covers from `media/`, cropped to 1200 by 630 | One per project, listed in `src/content/share-images.json`. A project without one shares its WebP cover. To add one: `magick public/media/NAME.webp -resize 1200x630^ -gravity north -extent 1200x630 -strip -quality 82 public/media/share/NAME.jpg`, then add NAME to the list. |
 
 ## Fonts
 

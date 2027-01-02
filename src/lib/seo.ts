@@ -1,9 +1,40 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
-import { publicationPath, publicationSource, safeHref } from './media';
+import shareImages from '../content/share-images.json';
+import { publicationPath, publicationSource, resolveMediaUrl, safeHref } from './media';
 import { getSiteUrl } from './site';
 
+export const SITE_TITLE = 'Naufal Rizqullah Firdaus · Full-Stack & IoT Engineer';
 export const SITE_DESCRIPTION =
   'Naufal Rizqullah Firdaus builds web applications, IoT devices and AI workflows in Depok, Indonesia. Explore his projects, publications and services.';
+
+const PORTRAIT = '/assets/profile/portrait.webp';
+export const DEFAULT_SHARE_IMAGE = '/assets/share/naufal.jpg';
+
+/** Search results cut descriptions near 160 characters, so end on a whole sentence or word. */
+export function metaDescription(text: string, limit = 160): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= limit) return clean;
+  const head = clean.slice(0, limit);
+  const sentence = Math.max(...['. ', '! ', '? '].map((end) => head.lastIndexOf(end)));
+  if (sentence >= limit / 2) return head.slice(0, sentence + 1);
+  const words = clean.slice(0, limit - 1);
+  return `${words.slice(0, Math.max(words.lastIndexOf(' '), 1)).replace(/[\s,;:.]+$/, '')}…`;
+}
+
+function projectCover(project: Project): string | null {
+  return project.imageUrl || project.images?.[0]?.url || null;
+}
+
+/**
+ * The share card of a project: a 1200 by 630 JPEG when one was made, because
+ * not every site shows WebP cards, and otherwise the cover itself.
+ */
+export function projectShareImage(project: Project): string | undefined {
+  const cover = resolveMediaUrl(projectCover(project));
+  const name = cover?.match(/^\/media\/([\w-]+)\.webp$/)?.[1];
+  if (name && shareImages.includes(name)) return `/media/share/${name}.jpg`;
+  return cover && stableImageUrl(cover) ? cover : undefined;
+}
 
 /**
  * Canonical `@id` fragments. Schema graphs only resolve into a single entity
@@ -104,6 +135,28 @@ function isoPartialDate(value: string | null | undefined): string | undefined {
   return isoDate(date)?.startsWith(date) ? date : undefined;
 }
 
+/** Statements about the person that every page makes in the same words. */
+function personFacts(about: AboutData, siteUrl: string): JsonLd {
+  const schools = (about.experience ?? [])
+    .filter((item) => item.type?.trim().toLowerCase() === 'education' && item.organization?.trim())
+    .map((item) => ({ '@type': 'EducationalOrganization', name: item.organization }));
+  return {
+    '@type': 'Person',
+    '@id': personId(siteUrl),
+    name: about.fullName,
+    jobTitle: about.roles?.find((role) => role.trim()),
+    image: stableImageUrl(about.avatarUrl, siteUrl) ?? absoluteUrl(PORTRAIT, siteUrl),
+    url: siteUrl,
+    alumniOf: schools,
+    // Only profiles of the person. The CMS lists the business, this site and
+    // its subdomains as `website`, and those are not the person.
+    sameAs: (about.socialLinks ?? [])
+      .filter((link) => link.platform?.trim().toLowerCase() !== 'website' && /^https?:/i.test(link.url ?? ''))
+      .map((link) => link.url)
+      .filter((url) => safeHref(url)),
+  };
+}
+
 /**
  * The two entities every other schema refers to by `@id`. It is emitted on
  * every page, so those references always resolve.
@@ -113,14 +166,8 @@ export function buildSiteSchema(about: AboutData, siteUrl = getSiteUrl()): JsonL
     '@context': 'https://schema.org',
     '@graph': [
       compact({
-        '@type': 'Person',
-        '@id': personId(siteUrl),
-        name: about.fullName,
+        ...personFacts(about, siteUrl),
         description: about.shortBio || about.bio,
-        url: siteUrl,
-        sameAs: (about.socialLinks ?? [])
-          .map((link) => link.url)
-          .filter((url) => /^https?:/i.test(url ?? '') && safeHref(url)),
       }),
       {
         '@type': 'WebSite',
@@ -201,7 +248,6 @@ export function buildProfilePageSchema(
   achievements: readonly Achievement[] = [],
   siteUrl = getSiteUrl()
 ): JsonLd {
-  const jobTitle = about.roles?.find((role) => role.trim().length > 0) ?? undefined;
   const skillNames = (about.skills ?? [])
     .map((skill) => skill.name)
     .filter((name): name is string => Boolean(name && name.trim()));
@@ -222,30 +268,14 @@ export function buildProfilePageSchema(
       .map((item) => compact({ '@type': 'Organization', name: item.organization }));
 
   const worksFor = namedOrgsOfType('work', true);
-  const alumniOf = namedOrgsOfType('education');
   const memberOf = namedOrgsOfType('organizational');
 
   const person = compact({
-    '@type': 'Person',
-    '@id': personId(siteUrl),
-    name: about.fullName,
-    description: about.shortBio || about.tagline || options.description,
-    jobTitle,
+    ...personFacts(about, siteUrl),
+    description: about.shortBio || about.bio || options.description,
     email: about.email ? `mailto:${about.email}` : undefined,
-    image: stableImageUrl(about.avatarUrl, siteUrl),
-    url: siteUrl,
     knowsAbout: skillNames,
-    // `socialLinks` also carries the contact address and the site's own URL.
-    // `sameAs` is for *other* profiles identifying the same person: a mailto
-    // is not a profile (email already has its own property), and listing the
-    // canonical host as an alias of itself asserts nothing.
-    sameAs: (about.socialLinks ?? [])
-      .map((link) => link.url)
-      .filter((url): url is string => Boolean(url))
-      .filter((url) => !url.toLowerCase().startsWith('mailto:'))
-      .filter((url) => url.replace(/\/$/, '') !== siteUrl.replace(/\/$/, '')),
     worksFor: worksFor.length > 0 ? worksFor : undefined,
-    alumniOf: alumniOf.length > 0 ? alumniOf : undefined,
     memberOf: memberOf.length > 0 ? memberOf : undefined,
     homeLocation: about.location
       ? compact({ '@type': 'Place', name: about.location })
@@ -307,7 +337,7 @@ export function buildProjectCollectionSchema(
           url: `${siteUrl}/projects/${project.slug}`,
           name: project.title,
           description: project.summary,
-          image: stableImageUrl(project.imageUrl, siteUrl),
+          image: stableImageUrl(projectCover(project), siteUrl),
           genre: project.category,
           keywords: project.techStack?.length ? project.techStack.join(', ') : undefined,
           dateModified: isoDate(project.updatedAt),

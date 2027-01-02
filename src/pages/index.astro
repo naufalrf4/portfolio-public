@@ -2,7 +2,7 @@
 import PageLayout from '../layouts/PageLayout.astro'
 import HomePage from '../features/home/HomePage.astro'
 import { FALLBACK_ABOUT, OPTIONAL_TIMEOUT_MS, getAchievements, getBlogs, getGuestbookEntries, getPageAbout, getProjects, orNull } from '../lib/api'
-import { SITE_DESCRIPTION } from '../lib/seo'
+import { SITE_DESCRIPTION, SITE_TITLE } from '../lib/seo'
 // Every feed here is optional: one that fails leaves a notice in its own section.
 const feeds = await Promise.all([
   // The profile waits a little longer: an evenly slow Admin should cost sections, not the page.
@@ -17,7 +17,7 @@ if (feeds.every((feed) => !feed)) return Astro.rewrite('/503')
 if (feeds.some((feed) => !feed)) Astro.response.headers.set('Cache-Control', 'no-store')
 const [about, projects, blogs, guestbook, achievements] = feeds
 ---
-<PageLayout title="NaufalRF" description={SITE_DESCRIPTION} canonicalUrl="/">
+<PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION} canonicalUrl="/">
   <Fragment slot="head"><meta name="author" content="Naufal Rizqullah Firdaus" /></Fragment>
   <HomePage
     about={about ?? FALLBACK_ABOUT}

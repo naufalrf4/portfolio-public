@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from 'astro';
 import { ApiFetchFailedError } from './lib/api'
 import { buildMarkdown, supportsMarkdown } from './lib/markdown-view';
 
-import { cleanDestination } from './lib/routes'
+import { cleanDestination, redirectStatus } from './lib/routes'
 import { serviceUnavailableResponse } from './lib/site'
 import { allowWrites, siteUrl } from './services/server/config'
 import { isGuestbookCallbackOrigin } from './services/guestbook/server'
@@ -54,8 +54,11 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   }
 
   const destination = cleanDestination(url)
+  if (url.hostname === `www.${new URL(siteUrl).hostname}`) {
+    return secure(new Response(null, {status:301, headers:{Location:siteUrl + (destination ?? pathname + url.search)}}))
+  }
   if (destination) {
-    return secure(new Response(null, {status:302, headers:{Location:destination,'Cache-Control':'no-store'}}))
+    return secure(new Response(null, {status:redirectStatus(url, destination), headers:{Location:destination,'Cache-Control':'no-store'}}))
   }
 
   const negotiable = supportsMarkdown(pathname)

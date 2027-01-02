@@ -6,7 +6,7 @@ import { buildBreadcrumbSchema, buildPublicationCollectionSchema, serializeJsonL
 void getAboutSafe(Astro.request) // starts the footer profile alongside the record
 let data
 try { data = await getBlogs() } catch (error) { if (error instanceof ApiFetchFailedError) return Astro.rewrite('/503'); throw error }
-const description = 'Engineering notes by Naufal Rizqullah Firdaus.'
+const description = 'Research papers and articles by Naufal Rizqullah Firdaus on IoT sensors, water quality monitoring and MQTT, with press coverage of his work.'
 ---
 <PageLayout title="Publications" description={description} canonicalUrl="/publications">
   <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildPublicationCollectionSchema(data.blogs, { canonicalPath: '/publications', name: 'Publications', description }))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications' }]))} /></Fragment>

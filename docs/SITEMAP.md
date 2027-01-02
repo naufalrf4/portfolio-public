@@ -23,7 +23,7 @@ The More menu also opens [Anonymous message](https://ngl.naufalrf.net), [Link in
 
 ## Old addresses
 
-Each of these answers with a 302 from the middleware.
+The middleware answers with a 301, or a 302 when the address has a query. `www.naufalrf.net` also redirects here once its DNS record and Pages custom domain exist.
 
 | Incoming | Destination |
 |---|---|
@@ -31,7 +31,9 @@ Each of these answers with a 302 from the middleware.
 | `/ai-chatbot` | `/chat` |
 | `/auth/signin` | `/auth/sign-in` |
 | `/contact/meeting`, `/booking`, `/book-a-call` | `/contact?tab=booking` |
-| `/playground`, `/playground/[slug]`, `/projects/experiments/[slug]` | `/projects` |
+| `/playground`, `/playground/[slug]`, `/projects/experiments/[slug]`, `/portfolio` | `/projects` |
+| `/blog`, `/blogs` | `/publications` |
+| `/resume` | `/cv` |
 | `/publications/drawing-with-two-signals`, `/publications/two-points-one-sensor` | `/publications` |
 | Any page with a `guestbook_*` query key | `/guestbook` |
 | A page with a trailing slash or any other query | The same page without it |
@@ -44,11 +46,11 @@ Project slugs and publication IDs match exactly. An unknown record returns 404, 
 
 | Path | Content |
 |---|---|
-| `/sitemap.xml` | The eight main pages and every project. It lists the main pages alone when Admin is down. |
+| `/sitemap.xml` | The eight main pages, every project and every publication. It lists the main pages alone when Admin is down. |
 | `/sitemap-index.xml` | 301 to `/sitemap.xml` |
 | `/rss.xml` | Projects and publications. 503 when neither can be read. |
 | `/robots.txt` | Allows every crawler, except under `/api/` and `/auth/` |
 | `/llms.txt` | A static introduction for AI tools. Update it by hand when facts change. |
 | `Accept: text/markdown` | A Markdown version of the main pages and projects |
 
-Pages carry a canonical link, Open Graph tags and JSON-LD that match their content. The sitemap leaves out publication pages.
+Pages carry a canonical link, Open Graph tags and JSON-LD that match their content. Descriptions are cut to 160 characters. A project page shares its own cover, every other page shares `assets/share/naufal.jpg`.

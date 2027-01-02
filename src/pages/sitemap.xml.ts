@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getBlogs, getProjects, orNull } from '../lib/api';
+import { publicationPath } from '../lib/media';
 import { getSiteUrl } from '../lib/site';
 
 interface SitemapEntry {
@@ -86,9 +87,16 @@ export const GET: APIRoute = async () => {
     lastmod: toW3cDate(project.updatedAt),
   }));
 
+  const publicationEntries: SitemapEntry[] = blogs.map((blog) => ({
+    loc: `${siteUrl}${publicationPath(blog)}`,
+    changefreq: 'yearly',
+    priority: '0.6',
+    lastmod: toW3cDate(blog.publishedAt),
+  }));
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...staticEntries, ...projectEntries].map(renderEntry).join('\n')}
+${[...staticEntries, ...projectEntries, ...publicationEntries].map(renderEntry).join('\n')}
 </urlset>`;
 
   return new Response(xml, {

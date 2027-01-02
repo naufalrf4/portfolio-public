@@ -6,9 +6,10 @@ import { buildBreadcrumbSchema, buildProjectCollectionSchema, serializeJsonLd } 
 void getAboutSafe(Astro.request) // starts the footer profile alongside the record
 let data
 try { data = await getProjects() } catch (error) { if (error instanceof ApiFetchFailedError) return Astro.rewrite('/503'); throw error }
-const description = 'Selected software, IoT, automation and AI projects by Naufal Rizqullah Firdaus.'
+const description = 'Web platforms, IoT devices, desktop apps and AI assistants built by Naufal Rizqullah Firdaus, with the problem and the stack behind each project.'
+const title = 'Web, IoT and AI projects'
 ---
-<PageLayout title="Work archive" description={description} canonicalUrl="/projects">
-  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildProjectCollectionSchema(data.projects, { canonicalPath: '/projects', name: 'Work archive', description }))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects' }]))} /></Fragment>
+<PageLayout title={title} description={description} canonicalUrl="/projects">
+  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildProjectCollectionSchema(data.projects, { canonicalPath: '/projects', name: title, description }))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects' }]))} /></Fragment>
   <WorkArchive projects={data.projects} />
 </PageLayout>
