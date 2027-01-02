@@ -3,7 +3,12 @@ import PageLayout from '../layouts/PageLayout.astro'
 import Publications from '../features/publications/Publications.astro'
 import { getBlogs, ApiFetchFailedError } from '../lib/api'
 import { serviceUnavailableResponse } from '../lib/site'
+import { buildBreadcrumbSchema, buildPublicationCollectionSchema, serializeJsonLd } from '../lib/seo'
 let data
 try { data = await getBlogs() } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+const description = 'Engineering notes by Naufal Rizqullah Firdaus.'
 ---
-<PageLayout title="Publications" description="Engineering notes by Naufal Rizqullah Firdaus." canonicalUrl="/publications"><Publications blogs={data.blogs} /></PageLayout>
+<PageLayout title="Publications" description={description} canonicalUrl="/publications">
+  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildPublicationCollectionSchema(data.blogs, { canonicalPath: '/publications', name: 'Publications', description }))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications' }]))} /></Fragment>
+  <Publications blogs={data.blogs} />
+</PageLayout>

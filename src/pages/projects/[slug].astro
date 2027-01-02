@@ -3,10 +3,14 @@ import PageLayout from '../../layouts/PageLayout.astro'
 import ProjectDetail from '../../features/work/ProjectDetail.astro'
 import { getProjectBySlug, ApiFetchFailedError } from '../../lib/api'
 import { serviceUnavailableResponse } from '../../lib/site'
+import { buildBreadcrumbSchema, buildProjectSchema, serializeJsonLd } from '../../lib/seo'
 import MissingRecord from '../../components/MissingRecord.astro'
 const slug = Astro.params.slug || ''
 let project
 try { project = await getProjectBySlug(slug) } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
 if (!project) Astro.response.status = 404
 ---
-<PageLayout title={project?.title || 'Project not found'} description={project?.summary || 'This project record does not exist.'} canonicalUrl={project ? `/projects/${project.slug}` : '/projects'} ogType="article" noindex={!project}>{project ? <ProjectDetail project={project} /> : <MissingRecord kind="project record" />}</PageLayout>
+<PageLayout title={project?.title || 'Project not found'} description={project?.summary || 'This project record does not exist.'} canonicalUrl={project ? `/projects/${project.slug}` : '/projects'} ogType="article" noindex={!project}>
+  {project && <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildProjectSchema(project))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects' }, { name: project.title, path: `/projects/${project.slug}` }]))} /></Fragment>}
+  {project ? <ProjectDetail project={project} /> : <MissingRecord kind="project record" />}
+</PageLayout>

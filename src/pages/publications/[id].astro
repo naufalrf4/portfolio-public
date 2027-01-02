@@ -3,6 +3,8 @@ import PageLayout from '../../layouts/PageLayout.astro'
 import PublicationDetail from '../../features/publications/PublicationDetail.astro'
 import { getBlogs, ApiFetchFailedError } from '../../lib/api'
 import { serviceUnavailableResponse } from '../../lib/site'
+import { publicationPath } from '../../lib/media'
+import { buildBreadcrumbSchema, serializeJsonLd } from '../../lib/seo'
 import MissingRecord from '../../components/MissingRecord.astro'
 
 const id = Astro.params.id || ''
@@ -19,5 +21,6 @@ const plate = ({
 } as Record<string, string>)[blog?.id || ''] || 'Press'
 ---
 <PageLayout title={blog?.title || 'Publication not found'} description={blog?.description || 'This publication record does not exist.'} canonicalUrl={blog ? `/publications/${blog.id}` : '/publications'} ogType="article" noindex={!blog}>
+  {blog && <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Publications', path: '/publications' }, { name: blog.title, path: publicationPath(blog) }]))} /></Fragment>}
   {blog ? <PublicationDetail blog={blog} related={data.blogs.filter((item) => item.id !== blog.id)} plate={plate}/> : <MissingRecord kind="publication record" />}
 </PageLayout>
