@@ -66,7 +66,7 @@ export function mountSound() {
     const button = event.target.closest('button,summary')
     if (!button || button.matches(':disabled')) return
     if (button.matches('#ask')) playSound('terminal')
-    else if (button.matches('.aperture,.film button,.flip button,.role-next')) playSound('projector')
+    else if (button.matches('.aperture,.film button,.role-next')) playSound('projector')
     else if (button.matches('.quick-trigger,.chrono-point,.read-slip,[data-open-chrono],.pass-switch,summary')) playSound('paper')
     else if (button.matches('[role=tab],[data-choice],#more,.bench-tabs button')) playSound('select')
   }, {capture:true})

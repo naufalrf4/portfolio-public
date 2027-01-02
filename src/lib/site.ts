@@ -12,11 +12,3 @@ export function serviceUnavailableResponse(contentType = 'text/plain; charset=ut
     headers: { 'Content-Type': contentType, ...failureHeaders },
   })
 }
-
-// NOTE: A `SITE_CONTENT_BUILD_TIME` (module-load timestamp) constant used to
-// live here and was rendered on the About page as a "Last updated" label.
-// It was removed because it reflected server/module load time, not any real
-// content edit - `AboutData` (see packages/contracts/src/index.ts) has no
-// `updatedAt`/`publishedAt` field. Re-add a real build-time constant only if
-// paired with a genuine CMS `updatedAt` field for About content; do not
-// reintroduce a fabricated date as a stand-in.

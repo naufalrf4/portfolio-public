@@ -2,21 +2,10 @@ export type {
   AboutData,
   Skill,
   ExperienceItem,
-  ExperienceItem as Experience,
-  SocialLink,
   Achievement,
   AchievementsResponse,
   GuestbookEntry,
-  GuestbookUser,
   GuestbookResponse,
-  ContactSubmissionInput,
-  BookingAvailability,
-  BookingSlotItem,
-  BookingSlotItem as BookingSlot,
-  BookingSubmissionInput,
-  ApiSuccessEnvelope,
-  ApiErrorEnvelope,
-  ApiEnvelope,
 } from '@naufalrf/contracts'
 
 import type { Blog } from '@naufalrf/contracts'

@@ -1,5 +1,4 @@
 import { acknowledge, failureMessage, isUnconfirmed, keepDraft, recall, send } from '@/lib/forms'
-import { reducedMotion } from '@/lib/motion'
 import { verification } from '@/lib/turnstile'
 
 const draftKey = 'nau:draft:note'
@@ -198,7 +197,7 @@ export function mountGuestbookInteractions() {
       const { end, first } = layout()
       const wrap = delta > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2
       const left = wrap ? (delta > 0 ? 0 : end) : cards[Math.max(0, Math.min(cards.length - 1, first + delta))].offsetLeft
-      track.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' })
+      track.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
     controls.hidden = false
     previous?.addEventListener('click', () => move(-1))
