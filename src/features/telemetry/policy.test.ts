@@ -92,7 +92,7 @@ test('invalid bodies never reach Admin, and an unavailable network remains a fai
   expect((await submit(JSON.stringify({ ...pageview, entityType: marker }))).status).toBe(400);
   expect(upstream).not.toHaveBeenCalled();
   const response = await submit(JSON.stringify(pageview));
-  expect(response.status).toBe(502);
+  expect(response.status).toBe(503);
   expect(await response.text()).not.toContain(marker);
 });
 

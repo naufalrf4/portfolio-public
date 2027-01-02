@@ -1,5 +1,6 @@
 // Acceptance gate: real Cloudflare build in workerd, stub Admin, real Chrome.
-// Usage: node tests/acceptance/run.mjs [--no-build] [spec-name ...]
+// Usage: node tests/acceptance/run.mjs [--no-build] [--build-only] [--shard=1/2] [spec-name ...]
+// all.sh builds once, then runs every spec file in its own instance.
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -12,9 +13,10 @@ const app = resolve(here, '../..')
 const port = Number(process.env.GATE_PORT || 4310)
 const origin = `http://127.0.0.1:${port}`
 const adminOrigin = `http://127.0.0.1:${port + 1}`
-const out = join(app, '.acceptance', String(port))
+const out = join(app, '.acceptance', 'dist')
 const args = process.argv.slice(2)
 const wanted = args.filter((item) => !item.startsWith('--'))
+const [shard, shards] = (args.find((item) => item.startsWith('--shard='))?.slice(8) ?? '1/1').split('/').map(Number)
 const env = {
   ...process.env, CF_PAGES: '1', WRANGLER_SEND_METRICS: 'false', CI: '1',
   ADMIN_API_URL: adminOrigin, ADMIN_PUBLIC_URL: adminOrigin, SITE_URL: origin, PUBLIC_SITE_URL: origin,
@@ -37,12 +39,14 @@ const run = (command, params) => new Promise((done, fail) => {
 })
 
 if (!args.includes('--no-build')) await run('bunx', ['astro', 'build', '--outDir', out])
+if (args.includes('--build-only')) process.exit(0)
 
 const admin = await startAdmin(port + 1)
 let serverLog = ''
 const bindings = ['ADMIN_API_URL', 'ADMIN_PUBLIC_URL', 'SITE_URL', 'PUBLIC_SITE_URL', 'PUBLIC_TURNSTILE_SITE_KEY', 'PUBLIC_MOCK_DATA']
   .flatMap((name) => ['--binding', `${name}=${env[name]}`])
-const server = spawn('bunx', ['wrangler', 'pages', 'dev', out, '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(port + 2), ...bindings],
+const server = spawn('bunx', ['wrangler', 'pages', 'dev', out, '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(port + 2),
+  '--persist-to', join(app, '.acceptance', `state-${port}`), ...bindings],
   { cwd: app, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
 server.stdout.on('data', (data) => { serverLog += data }); server.stderr.on('data', (data) => { serverLog += data })
 const stop = async () => { try { process.kill(-server.pid, 'SIGTERM') } catch { /* already stopped */ } await admin.close() }
@@ -62,7 +66,7 @@ try {
   for (const name of names.filter((item) => !wanted.length || wanted.includes(item))) {
     // Specs that never call admin.set() export `parallel = true`.
     const { default: tests, parallel = false } = await import(`./specs/${name}.mjs`)
-    const queue = Object.entries(tests)
+    const queue = Object.entries(tests).filter((_, index) => index % shards === shard - 1)
     const runTest = async ([title, test]) => {
       const contexts = []
       // open() gives a page whose uncaught errors are collected in page.errors.
@@ -81,7 +85,11 @@ try {
       } catch (error) {
         failed += 1
         console.log(`FAIL  ${name} · ${title}\n      ${String(error?.message || error).split('\n').slice(0, 12).join('\n      ')}`)
-      } finally { await Promise.all(contexts.map((context) => context.close())) }
+      } finally {
+        await Promise.all(contexts.map((context) => context.close()))
+        // Requests a closed page already sent must not count against the next test.
+        if (!parallel && contexts.length) await new Promise((done) => setTimeout(done, 200))
+      }
     }
     admin.set()
     await Promise.all(Array.from({ length: parallel ? 4 : 1 }, async () => {

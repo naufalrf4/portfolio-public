@@ -1,4 +1,5 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
+import { publicationPath, publicationSource, safeHref } from './media';
 import { getSiteUrl } from './site';
 
 export const SITE_DESCRIPTION =
@@ -17,6 +18,17 @@ export function personId(siteUrl = getSiteUrl()): string {
 }
 
 type JsonLd = Record<string, unknown>;
+
+/**
+ * Serializes structured data for an inline script. CMS text may contain
+ * `</script>`, which would end the block and run whatever follows it.
+ */
+export function serializeJsonLd(data: JsonLd): string {
+  return JSON.stringify(data).replace(
+    /[<\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`
+  );
+}
 
 /**
  * Drops empty values so a page never emits `"image": null` or `"sameAs": []`.
@@ -90,6 +102,35 @@ function isoPartialDate(value: string | null | undefined): string | undefined {
   if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) return undefined;
   // A round trip catches impossible dates such as February 30.
   return isoDate(date)?.startsWith(date) ? date : undefined;
+}
+
+/**
+ * The two entities every other schema refers to by `@id`. It is emitted on
+ * every page, so those references always resolve.
+ */
+export function buildSiteSchema(about: AboutData, siteUrl = getSiteUrl()): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      compact({
+        '@type': 'Person',
+        '@id': personId(siteUrl),
+        name: about.fullName,
+        description: about.shortBio || about.bio,
+        url: siteUrl,
+        sameAs: (about.socialLinks ?? [])
+          .map((link) => link.url)
+          .filter((url) => /^https?:/i.test(url ?? '') && safeHref(url)),
+      }),
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/${WEBSITE_ID}`,
+        name: 'NaufalRF',
+        url: siteUrl,
+        publisher: { '@id': personId(siteUrl) },
+      },
+    ],
+  };
 }
 
 export interface BreadcrumbCrumb {
@@ -284,7 +325,7 @@ export function buildProjectCollectionSchema(
  * `IPB University`, `Medium`, `Jurnal`, and `Metropolitan`. Guessing from a
  * publisher name would assert authorship of someone else's article, so no
  * `author` is emitted at all: each entry gets its true `publisher` and links
- * to its real off-site `url`. Add `author` here only once the API exposes an
+ * to its real off-site `url` while that still resolves. Add `author` here only once the API exposes an
  * explicit authored/coverage flag.
  */
 export function buildPublicationCollectionSchema(
@@ -306,83 +347,25 @@ export function buildPublicationCollectionSchema(
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: blogs.length,
-      itemListElement: blogs.map((blog, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        item: compact({
-          '@type': 'Article',
-          '@id': blog.url,
-          url: blog.url,
-          headline: blog.title,
-          description: blog.description,
-          image: stableImageUrl(blog.imageUrl, siteUrl),
-          datePublished: isoDate(blog.publishedAt),
-          articleSection: blog.category,
-          publisher: blog.source ? compact({ '@type': 'Organization', name: blog.source }) : undefined,
-        }),
-      })),
-    },
-  });
-}
-
-export interface ServiceOffering {
-  name: string;
-  description: string;
-}
-
-/**
- * `Service` + `hasOfferCatalog` describes what is actually on offer without
- * inventing prices or ratings. No `Offer.price` is emitted because none is
- * published on the page, and fabricating one to chase a rich result would be
- * both wrong and a policy violation.
- */
-export function buildServiceSchema(
-  offerings: readonly ServiceOffering[],
-  options: {
-    canonicalPath: string;
-    name: string;
-    description: string;
-    areaServed?: string | readonly string[];
-    /**
-     * Indonesian phrasings for the same services. Commercial demand here is
-     * searched in Indonesian ("jasa pembuatan sistem monitoring IoT"), but the
-     * visible copy is English, so the page has nothing for those queries to
-     * match. These belong in `alternateName` rather than in the UI: they are
-     * genuine alternate labels for services actually offered, not keyword
-     * padding, and they keep the visible design untouched.
-     */
-    alternateNames?: readonly string[];
-  },
-  siteUrl = getSiteUrl()
-): JsonLd {
-  const pageUrl = absoluteUrl(options.canonicalPath, siteUrl);
-
-  return compact({
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    '@id': pageUrl,
-    url: pageUrl,
-    name: options.name,
-    alternateName: options.alternateNames?.length ? [...options.alternateNames] : undefined,
-    description: options.description,
-    serviceType: options.name,
-    provider: { '@id': personId(siteUrl) },
-    areaServed: Array.isArray(options.areaServed)
-      ? options.areaServed.map((place) => compact({ '@type': 'Place', name: place }))
-      : options.areaServed
-        ? compact({ '@type': 'Place', name: options.areaServed })
-        : undefined,
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: options.name,
-      itemListElement: offerings.map((offering) => ({
-        '@type': 'Offer',
-        itemOffered: compact({
-          '@type': 'Service',
-          name: offering.name,
-          description: offering.description,
-        }),
-      })),
+      itemListElement: blogs.map((blog, index) => {
+        // The record page stands in when the original host is gone.
+        const url = publicationSource(blog) ?? `${siteUrl}${publicationPath(blog)}`;
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          item: compact({
+            '@type': 'Article',
+            '@id': url,
+            url,
+            headline: blog.title,
+            description: blog.description,
+            image: stableImageUrl(blog.imageUrl, siteUrl),
+            datePublished: isoDate(blog.publishedAt),
+            articleSection: blog.category,
+            publisher: blog.source ? compact({ '@type': 'Organization', name: blog.source }) : undefined,
+          }),
+        };
+      }),
     },
   });
 }
@@ -433,7 +416,7 @@ export function buildProjectSchema(
     isPartOf: { '@id': `${siteUrl}/${WEBSITE_ID}` },
     // `codeRepository` and `sameAs` are only meaningful when the project
     // actually exposes them; many are client work with neither.
-    sameAs: project.liveUrl ? [project.liveUrl] : undefined,
-    ...(project.repoUrl ? { codeRepository: project.repoUrl } : {}),
+    sameAs: safeHref(project.liveUrl) ? [project.liveUrl] : undefined,
+    codeRepository: safeHref(project.repoUrl),
   });
 }

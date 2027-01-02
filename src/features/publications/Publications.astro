@@ -3,7 +3,8 @@ import Art from '@/components/Art.astro'
 import Icon from '@/components/Icon.astro'
 import Signal from '@/components/Signal.astro'
 import type { BlogLink } from '@/types'
-import { resolveMediaUrl } from '@/lib/media'
+import { publicationPath, resolveMediaUrl } from '@/lib/media'
+import { formatCmsDate, parseCmsDate } from '@/lib/utils'
 interface Props { blogs: BlogLink[] }
 const { blogs } = Astro.props
 const plates = [
@@ -14,11 +15,8 @@ const plates = [
   { match: 't8x0g1bcgicjph5thft2snvt', art: 'Press' },
 ] as const
 const plateFor = (blog: BlogLink, index: number) => plates.find((plate) => plate.match === blog.id)?.art || ['Discus', 'Relay', 'Oxygen', 'Chip', 'Press'][index % 5]
-const pathFor = (blog: BlogLink) => `/publications/${encodeURIComponent(blog.id)}`
-const dateFor = (value: string) => {
-  const date = new Date(value)
-  return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', month: 'short', day: 'numeric', year: 'numeric' }).format(date)
-}
+const dateFor = (value: string) => formatCmsDate(value, { month: 'short', day: 'numeric', year: 'numeric' })
+const datetimeFor = (value: string) => parseCmsDate(value) ? value.slice(0, 10) : undefined
 const [first, ...rest] = blogs
 ---
 <div class="journal" data-reveal>
@@ -29,18 +27,18 @@ const [first, ...rest] = blogs
         {first.imageUrl ? <img src={resolveMediaUrl(first.imageUrl, first.imageUrl) || first.imageUrl} alt="" fetchpriority="high" decoding="async"/> : <Art name={`Reading${plateFor(first, 0)}`} eager/>}
       </span>
       <div>
-        <span class="publication-meta"><b>{first.source}</b>{dateFor(first.publishedAt) && <time datetime={first.publishedAt.slice(0, 10)}>{dateFor(first.publishedAt)}</time>}</span>
-        <h2><a href={pathFor(first)}>{first.title}</a></h2>
+        <span class="publication-meta"><b>{first.source}</b>{dateFor(first.publishedAt) && <time datetime={datetimeFor(first.publishedAt)}>{dateFor(first.publishedAt)}</time>}</span>
+        <h2><a href={publicationPath(first)}>{first.title}</a></h2>
         {first.description && <p>{first.description}</p>}
-        <a class="line-link" href={pathFor(first)}>Read summary <Icon name="arrow-right" size={17}/></a>
+        <a class="line-link" href={publicationPath(first)}>Read summary <Icon name="arrow-right" size={17}/></a>
       </div>
     </article> : <p class="vacant">No publications have been added yet.</p>}
     {rest.length > 0 && <section class="earlier"><h2>Previous publications</h2><ol class="note-index">
       {rest.map((blog, index) => {
         const plate = plateFor(blog, index + 1)
-        return <li><a class="note-item" href={pathFor(blog)}>
+        return <li><a class="note-item" href={publicationPath(blog)}>
           <span class="journal-cover" data-plate={plate} aria-hidden="true">{blog.imageUrl ? <img src={resolveMediaUrl(blog.imageUrl, blog.imageUrl) || blog.imageUrl} alt="" loading="lazy" decoding="async"/> : <Art name={`Reading${plate}`}/>}</span>
-          <div class="journal-copy"><span class="publication-meta"><b>{blog.source}</b>{dateFor(blog.publishedAt) && <time datetime={blog.publishedAt.slice(0, 10)}>{dateFor(blog.publishedAt)}</time>}</span><h3>{blog.title}</h3></div>
+          <div class="journal-copy"><span class="publication-meta"><b>{blog.source}</b>{dateFor(blog.publishedAt) && <time datetime={datetimeFor(blog.publishedAt)}>{dateFor(blog.publishedAt)}</time>}</span><h3>{blog.title}</h3></div>
         </a></li>
       })}
     </ol></section>}

@@ -213,6 +213,7 @@ const tests = {
     for (const rule of [{ delay: 400, ...calendar(...both) }, { status: 500 }]) {
       admin.set({ '/bookings/available': rule })
       await returnToTab(page)
+      for (let wait = 0; !admin.requests.length && wait < 50; wait += 1) await page.waitForTimeout(100)
       for (const pause of [150, 700]) {
         await page.waitForTimeout(pause)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'booking-notes')

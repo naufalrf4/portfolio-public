@@ -31,7 +31,11 @@ function fixture(method, url, body) {
     return notFound
   }
   if (path === '/bookings') return ok({ id: 'booking-1', status: 'PENDING', date: tomorrow(), time: '10:00', duration: 30 })
-  if (path === '/rag/chat') return ok({ answer: 'Stub answer.', message: 'Stub answer.' })
+  // Admin relays the RAG service's bare reply, without a success envelope.
+  if (path === '/rag/chat') return { status: 200, body: {
+    sessionId: '00000000-0000-4000-8000-000000000001', message: 'Stub answer.', sources: [], citations: [], suggestedActions: [],
+    metadata: { workflow: 'answer', intent: 'general', queryLanguage: 'en', answerLanguage: 'en', retrievalConfidence: 1, abstained: false },
+  } }
   return ok({ id: 'stub-1', echo: body?.length ?? 0 })
 }
 

@@ -6,7 +6,6 @@ export const routes = ['/', '/about', '/projects', '/publications', '/contact', 
 export async function scrollThrough(page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 60)) }
-    await new Promise((done) => setTimeout(done, 900))
   })
 }
 const hidden = (page) => page.evaluate(() => [...document.querySelectorAll('[data-reveal]')]
@@ -47,6 +46,9 @@ for (const route of routes) tests[`${route} reveals every section without script
   const page = await open()
   assert.equal((await page.goto(origin + route)).status(), 200)
   await scrollThrough(page)
+  // Reveals fade in, so poll instead of guessing how long a busy machine needs.
+  const deadline = Date.now() + 5000
+  while ((await hidden(page)).length && Date.now() < deadline) await page.waitForTimeout(100)
   assert.deepEqual(await hidden(page), [])
   assert.deepEqual(page.errors, [])
 }

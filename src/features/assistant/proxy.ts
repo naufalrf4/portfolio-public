@@ -41,7 +41,7 @@ function readRequest(path: Path, input: unknown) {
 
 export function chatRoute(path: Path): APIRoute {
   return async ({ request, clientAddress }) => {
-    const rate = getRateLimitState(`${path}:${clientAddress || getClientIp(request)}`, limits[path])
+    const rate = getRateLimitState(`${path}:${getClientIp(request, clientAddress)}`, limits[path])
     const reply = (body: string, status: number, retryAfter?: string | null) => {
       const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       applyRateLimitHeaders(headers, rate)

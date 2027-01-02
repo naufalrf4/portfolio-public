@@ -9,7 +9,8 @@ const feeds = await Promise.all([
   orNull(getProjects({ featured: true, limit: 3 }, OPTIONAL_TIMEOUT_MS)),
   orNull(getBlogs(3, OPTIONAL_TIMEOUT_MS)),
   orNull(getGuestbookEntries(OPTIONAL_TIMEOUT_MS)),
-  orNull(getAchievements(3, OPTIONAL_TIMEOUT_MS)),
+  // Admin trims before the newest-first sort, so the page asks for all of them.
+  orNull(getAchievements(undefined, OPTIONAL_TIMEOUT_MS)),
 ])
 if (feeds.every((feed) => !feed)) return Astro.rewrite('/503')
 if (feeds.some((feed) => !feed)) Astro.response.headers.set('Cache-Control', 'no-store')

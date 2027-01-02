@@ -2,6 +2,7 @@ import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { getBlogs, getProjects, orNull } from '../lib/api';
 import { getSiteUrl, serviceUnavailableResponse } from '../lib/site';
+import { publicationPath, publicationSource } from '../lib/media';
 
 /** A record with an unusable date stays in the feed without one. */
 function toDate(value: string): Date | undefined {
@@ -23,7 +24,7 @@ export const GET: APIRoute = async () => {
     ...(blogs?.blogs ?? []).map((blog) => ({
       title: blog.title,
       description: blog.description ?? undefined,
-      link: blog.url,
+      link: publicationSource(blog) ?? `${siteUrl}${publicationPath(blog)}`,
       pubDate: toDate(blog.publishedAt),
     })),
   ].sort((a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0));

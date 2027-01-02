@@ -51,7 +51,7 @@
 .chrono-header .switch button:hover {
   background: #f7deb3;
 }
-.chrono-header .switch button[aria-pressed='true'] {
+.chrono-header .switch button[aria-selected='true'] {
   color: var(--amber);
   background: var(--slate);
   border-color: var(--slate);

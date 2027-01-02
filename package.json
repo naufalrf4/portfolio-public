@@ -10,7 +10,7 @@
     "astro": "astro",
     "test": "bun test src",
     "check": "astro check",
-    "acceptance": "node tests/acceptance/run.mjs",
+    "acceptance": "bash tests/acceptance/all.sh",
     "gate": "bun run check && bun run test && bun run acceptance"
   },
   "dependencies": {

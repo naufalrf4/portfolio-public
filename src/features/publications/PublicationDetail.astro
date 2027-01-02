@@ -2,13 +2,13 @@
 import Art from '@/components/Art.astro'
 import Icon from '@/components/Icon.astro'
 import type { BlogLink } from '@/types'
-import { resolveMediaUrl } from '@/lib/media'
+import { publicationPath, publicationSource, resolveMediaUrl } from '@/lib/media'
+import { formatCmsDate, parseCmsDate } from '@/lib/utils'
 
 interface Props { blog: BlogLink; related: BlogLink[]; plate: string }
 const { blog, related, plate } = Astro.props
-const date = new Date(blog.publishedAt)
-const dateLabel = Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', month: 'short', day: 'numeric', year: 'numeric' }).format(date)
-const originalUrl = blog.url.replace(/^http:\/\/repository\.ipb\.ac\.id\/handle\//, 'https://repository.ipb.ac.id/handle/')
+const dateLabel = formatCmsDate(blog.publishedAt, { month: 'short', day: 'numeric', year: 'numeric' })
+const originalUrl = publicationSource(blog)
 const cover = resolveMediaUrl(blog.imageUrl)
 const plateFor = (item: BlogLink, index: number) => ({
   pub00thesis0ipb0repo0179283: 'Discus',
@@ -22,7 +22,7 @@ const plateFor = (item: BlogLink, index: number) => ({
   <a class="back" href="/publications"><Icon name="arrow-left" size={18}/> All publications</a>
   <header>
     <div>
-      <span class="publication-meta"><b>{blog.source}</b>{dateLabel && <time datetime={blog.publishedAt.slice(0, 10)}>{dateLabel}</time>}</span>
+      <span class="publication-meta"><b>{blog.source}</b>{dateLabel && <time datetime={parseCmsDate(blog.publishedAt) ? blog.publishedAt.slice(0, 10) : undefined}>{dateLabel}</time>}</span>
       <h1>{blog.title}</h1>
     </div>
     <span class="journal-cover" data-plate={plate} aria-hidden="true">
@@ -33,14 +33,16 @@ const plateFor = (item: BlogLink, index: number) => ({
     <span class="mono">Summary</span>
     <div class="prose">
       {blog.description && <p>{blog.description}</p>}
-      <a class="btn" href={originalUrl} target="_blank" rel="noreferrer">Read on {blog.source || 'the original source'} <Icon name="arrow-up-right" size={17}/></a>
+      {originalUrl
+        ? <a class="btn" href={originalUrl} target="_blank" rel="noreferrer">Read on {blog.source || 'the original source'} <Icon name="arrow-up-right" size={17}/></a>
+        : <p>The original page is no longer online, so only this summary is available.</p>}
     </div>
   </div>
   {related.length > 0 && <section class="region" data-reveal><h2>More writing</h2><ol class="note-index">
     {related.slice(0, 2).map((item, index) => {
       const itemPlate = plateFor(item, index)
       const itemCover = resolveMediaUrl(item.imageUrl)
-      return <li><a class="note-item" href={`/publications/${encodeURIComponent(item.id)}`}>
+      return <li><a class="note-item" href={publicationPath(item)}>
         <span class="journal-cover" data-plate={itemPlate} aria-hidden="true">{itemCover ? <img src={itemCover} alt="" loading="lazy" decoding="async"/> : <Art name={`Reading${itemPlate}`}/>}</span>
         <div class="journal-copy"><span class="publication-meta"><b>{item.source}</b></span><h3>{item.title}</h3></div>
       </a></li>

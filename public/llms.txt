@@ -172,7 +172,7 @@ The examples below cover hardware, web and desktop development.
 
 - Implementation of an IoT-Based Water Quality Monitoring System for Discus Fish
   Aquariums with a Risk Index — IPB University, Aug 2026
-  http://repository.ipb.ac.id/handle/123456789/179283
+  https://naufalrf.net/publications/pub00thesis0ipb0repo0179283
 
 - MQTT vs HTTP: Choosing the Right Protocol for Internet of Things (IoT)
   Applications — Medium, Jul 2025
@@ -234,8 +234,8 @@ The publications list mixes work he authored with coverage written about him.
 
 - https://naufalrf.net/ — Overview and entry point
 - https://naufalrf.net/about — Background, skills, experience, education, certifications, achievements
+  and services (at /about#services)
 - https://naufalrf.net/projects — Engineering case studies, individually at /projects/<slug>
-- https://naufalrf.net/services — Engagement types, engineering process, what working together involves
 - https://naufalrf.net/publications — Research, writing, and press coverage
 - https://naufalrf.net/contact — Contact and collaboration entry point
 
@@ -257,9 +257,9 @@ HTML.
 Structured data: every page emits JSON-LD. The Person entity is published under
 the stable identifier https://naufalrf.net/#person and the site under
 https://naufalrf.net/#website, so references resolve to a single entity across
-pages. `/about` emits ProfilePage, `/projects` and `/publications` emit
-CollectionPage with an ItemList, `/services` emits Service with an OfferCatalog,
-and each project page emits CreativeWork.
+pages. `/about` emits ProfilePage, `/contact` emits FAQPage, `/projects` and
+`/publications` emit CollectionPage with an ItemList, and each project page
+emits CreativeWork.
 
 ---
 

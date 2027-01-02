@@ -1,6 +1,7 @@
 import type { Achievement, AboutData, BlogLink, Project } from '../types';
 import { ApiFetchFailedError, FALLBACK_ABOUT, getAbout, getAchievements, getBlogs, getProjectBySlug, getProjects, OPTIONAL_TIMEOUT_MS, orNull } from './api';
 import services from '../content/services.json'
+import { publicationPath, publicationSource } from './media'
 import { profileChannels } from './social-links'
 import {validRecordId} from './routes'
 const {beyondTheCode,servedAreas,technicalServices} = services
@@ -191,7 +192,7 @@ function publicationsMarkdown(blogs: readonly BlogLink[], authorName: string): s
           list([
             bullet('Source', blog.source),
             bullet('Published', blog.publishedAt),
-            bullet('URL', blog.url),
+            bullet('URL', publicationSource(blog) ?? `${getSiteUrl()}${publicationPath(blog)}`),
           ]),
         ])
       )

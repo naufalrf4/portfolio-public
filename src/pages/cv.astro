@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro'
 import { getAboutSafe } from '../lib/api'
-const about = await getAboutSafe()
+const about = await getAboutSafe(Astro.request)
 ---
 <PageLayout title="CV" description="Naufal Rizqullah Firdaus’s professional CV." canonicalUrl="/cv">
   <section class="cv-desk">
@@ -26,7 +26,6 @@ const about = await getAboutSafe()
       </div>
     </div>
   </section>
-</PageLayout>
 <script>
   import { required } from '@/lib/dom'
 
@@ -94,3 +93,4 @@ const about = await getAboutSafe()
   document.addEventListener('astro:page-load', mount)
   mount()
 </script>
+</PageLayout>

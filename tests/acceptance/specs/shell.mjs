@@ -54,7 +54,7 @@ export default {
     assert.deepEqual(page.errors, [])
   },
   async 'assistant sends one question at a time and keeps the conversation across pages'({ open, origin, admin }) {
-    admin.set({ '/rag/chat': { ...answer(), delay: 600 } })
+    admin.set({ '/rag/chat': { ...answer(), delay: 3000 } })
     const page = await visit(open)
     await page.goto(origin); await ready(page)
     await page.click('#ask')

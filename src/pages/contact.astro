@@ -2,13 +2,13 @@
 import PageLayout from '../layouts/PageLayout.astro'
 import Contact from '../features/contact/Contact.astro'
 import { getAboutSafe } from '../lib/api'
-import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo'
+import { buildBreadcrumbSchema, buildFaqSchema, serializeJsonLd } from '../lib/seo'
 import { faqs } from '../content/services.json'
 const about = await getAboutSafe(Astro.request)
 const booking = Astro.url.searchParams.get('tab') === 'booking'
 const description = 'Send Naufal a project brief or book a call about software, connected devices, infrastructure and AI workflows.'
 ---
 <PageLayout title="Contact" description={description} canonicalUrl="/contact">
-  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(buildFaqSchema(faqs, '/contact'))} /><script type="application/ld+json" set:html={JSON.stringify(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]))} /></Fragment>
+  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildFaqSchema(faqs, '/contact'))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]))} /></Fragment>
   <Contact profile={about} booking={booking} />
 </PageLayout>

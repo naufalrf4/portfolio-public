@@ -2,7 +2,7 @@
 import PageLayout from '../layouts/PageLayout.astro'
 import AboutPage from '../features/about/AboutPage.astro'
 import { OPTIONAL_TIMEOUT_MS, getAchievements, getPageAbout, orNull } from '../lib/api'
-import { buildBreadcrumbSchema, buildProfilePageSchema } from '../lib/seo'
+import { buildBreadcrumbSchema, buildProfilePageSchema, serializeJsonLd } from '../lib/seo'
 const [about, recognition] = await Promise.all([orNull(getPageAbout(Astro.request)), orNull(getAchievements(undefined, OPTIONAL_TIMEOUT_MS))])
 if (!about) return Astro.rewrite('/503')
 if (!recognition) Astro.response.headers.set('Cache-Control', 'no-store')
@@ -10,6 +10,6 @@ const achievements = recognition?.achievements ?? []
 const description = about.shortBio || about.bio || 'About Naufal Rizqullah Firdaus, a systems builder working across software, connected devices and AI workflows.'
 ---
 <PageLayout title="About Naufal" description={description} canonicalUrl="/about" ogType="profile">
-  <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(buildProfilePageSchema(about, { canonicalPath: '/about', description }, achievements))} /><script type="application/ld+json" set:html={JSON.stringify(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]))} /></Fragment>
-  <AboutPage about={about} achievements={achievements} />
+  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildProfilePageSchema(about, { canonicalPath: '/about', description }, achievements))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]))} /></Fragment>
+  <AboutPage about={about} achievements={achievements} achievementsUnavailable={!recognition} />
 </PageLayout>

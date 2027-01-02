@@ -33,9 +33,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
     if (!response.ok) return failure(response.status);
     const result = await response.json();
-    if (result?.success !== true || typeof result.data?.id !== 'string') return failure(502);
+    if (result?.success !== true || typeof result.data?.id !== 'string') return failure(503);
     return Response.json({ success: true, data: { id: result.data.id } });
   } catch {
-    return failure(502);
+    return failure(503);
   }
 };

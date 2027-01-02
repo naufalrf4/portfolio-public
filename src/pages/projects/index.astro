@@ -2,8 +2,13 @@
 import PageLayout from '../../layouts/PageLayout.astro'
 import WorkArchive from '../../features/work/WorkArchive.astro'
 import { getProjects, getAboutSafe, ApiFetchFailedError } from '../../lib/api'
+import { buildBreadcrumbSchema, buildProjectCollectionSchema, serializeJsonLd } from '../../lib/seo'
 void getAboutSafe(Astro.request) // starts the footer profile alongside the record
 let data
 try { data = await getProjects() } catch (error) { if (error instanceof ApiFetchFailedError) return Astro.rewrite('/503'); throw error }
+const description = 'Selected software, IoT, automation and AI projects by Naufal Rizqullah Firdaus.'
 ---
-<PageLayout title="Work archive" description="Selected software, IoT, automation and AI projects by Naufal Rizqullah Firdaus." canonicalUrl="/projects"><WorkArchive projects={data.projects} /></PageLayout>
+<PageLayout title="Work archive" description={description} canonicalUrl="/projects">
+  <Fragment slot="head"><script type="application/ld+json" set:html={serializeJsonLd(buildProjectCollectionSchema(data.projects, { canonicalPath: '/projects', name: 'Work archive', description }))} /><script type="application/ld+json" set:html={serializeJsonLd(buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects' }]))} /></Fragment>
+  <WorkArchive projects={data.projects} />
+</PageLayout>
