@@ -6,7 +6,7 @@ import {
 } from '@/services/guestbook/server'
 import { readBody } from '@/services/server/body'
 
-const unavailable = () => errorResponse(502, 'GUESTBOOK_UNAVAILABLE', 'Could not load messages.')
+const unavailable = () => errorResponse(503, 'GUESTBOOK_UNAVAILABLE', 'Could not load messages.')
 const expired = () => errorResponse(401, 'UNAUTHORIZED', 'Sign in to post a note.')
 const invalid = (status = 400) => errorResponse(status, 'VALIDATION_ERROR', 'Check your note and verification.')
 
@@ -65,5 +65,5 @@ export const POST: APIRoute = async (context) => {
   } catch {
     // The write may already have reached Admin. Never replay it.
   }
-  return errorResponse(502, 'POST_UNCONFIRMED', 'Could not confirm the post. Check the guestbook before trying again.')
+  return errorResponse(503, 'POST_UNCONFIRMED', 'Could not confirm the post. Check the guestbook before trying again.')
 }

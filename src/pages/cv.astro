@@ -3,4 +3,94 @@ import PageLayout from '../layouts/PageLayout.astro'
 import { getAboutSafe } from '../lib/api'
 const about = await getAboutSafe()
 ---
-<PageLayout title="CV" description="Naufal Rizqullah Firdaus’s professional CV." canonicalUrl="/cv"><section class="cv-desk"><div class="cv-reader" data-state="ready"><header class="cv-bar"><h1 id="cv-heading">{about.fullName}</h1><div class="cv-actions"><a class="cv-download" href="/api/cv?download=1">Download <span aria-hidden="true">↗</span></a></div></header><div id="cv-window" role="region" aria-label="CV PDF" tabindex="0"><iframe class="cv-frame" src="/api/cv#toolbar=1&navpanes=0" title={`${about.fullName} CV`}></iframe><p class="cv-fallback">Your browser does not support embedded PDF viewing. <a href="/api/cv?download=1">Download the CV</a>.</p></div></div></section></PageLayout>
+<PageLayout title="CV" description="Naufal Rizqullah Firdaus’s professional CV." canonicalUrl="/cv">
+  <section class="cv-desk">
+    <div class="cv-reader" data-state="loading">
+      <header class="cv-bar">
+        <h1 id="cv-heading">{about.fullName}</h1>
+        <div class="cv-actions" hidden>
+          <a class="cv-download" href="/api/cv">Open</a>
+          <a class="cv-download" href="/api/cv?download=1">Download <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div id="cv-window" role="region" aria-label="CV PDF" tabindex="0">
+        <iframe class="cv-frame" title={`${about.fullName} CV`} hidden></iframe>
+        <div class="cv-note">
+          <p role="status"></p>
+          <div class="actions" data-cv-help hidden>
+            <button type="button" class="cv-download" data-cv-retry>Try again</button>
+            <a href="/contact">Ask me for a copy</a>
+          </div>
+          <noscript><p><a href="/api/cv">Open the CV</a></p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+<script>
+  import { required } from '@/lib/dom'
+
+  const problems: Record<number, string> = {
+    0: 'I couldn’t load the CV. Check your connection, then try again.',
+    404: 'The CV isn’t available right now.',
+    429: 'The CV was requested too many times. Wait a minute, then try again.',
+  }
+  let lifecycle: AbortController | undefined
+
+  function mount() {
+    const reader = document.querySelector<HTMLElement>('.cv-reader')
+    if (!reader || reader.dataset.bound) return
+    reader.dataset.bound = 'true'
+    const { signal } = lifecycle = new AbortController()
+    const frame = required<HTMLIFrameElement>(reader, '.cv-frame')
+    const actions = required(reader, '.cv-actions')
+    const note = required(reader, '.cv-note')
+    const message = required(note, '[role=status]')
+    const help = required(note, '[data-cv-help]')
+    const retry = required<HTMLButtonElement>(note, '[data-cv-retry]')
+    // Many phone browsers have no PDF viewer for frames. They get the links, and only a check.
+    const inline = navigator.pdfViewerEnabled !== false
+    let file = ''
+
+    const show = (state: 'loading' | 'ready' | 'links' | 'error', text = '') => {
+      reader.dataset.state = state
+      actions.hidden = state !== 'ready' && state !== 'links'
+      frame.hidden = state !== 'ready'
+      note.hidden = state === 'ready'
+      message.textContent = text
+      help.hidden = state !== 'error'
+    }
+    const load = async () => {
+      show('loading', 'Loading the CV…')
+      let status = 0
+      try {
+        // The viewer shows the bytes fetched here, so checking does not cost a second download.
+        const response = await fetch('/api/cv', {
+          method: inline ? 'GET' : 'HEAD', signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+        })
+        status = response.status
+        if (response.ok && response.headers.get('content-type')?.startsWith('application/pdf')) {
+          if (!inline) return show('links', 'This browser can’t show the PDF on this page. Use Open or Download above.')
+          const content = await response.blob()
+          if (signal.aborted) return
+          file = URL.createObjectURL(content)
+          frame.src = file + '#toolbar=1&navpanes=0'
+          return show('ready')
+        }
+      } catch {
+        status = 0
+      }
+      if (!signal.aborted) show('error', problems[status] ?? 'I couldn’t load the CV. Try again in a moment.')
+    }
+    retry.addEventListener('click', async () => {
+      await load()
+      if (!signal.aborted) (retry.checkVisibility() ? retry : required(reader, '#cv-window')).focus()
+    }, { signal })
+    signal.addEventListener('abort', () => URL.revokeObjectURL(file), { once: true })
+    void load()
+  }
+
+  document.addEventListener('astro:before-swap', () => lifecycle?.abort())
+  document.addEventListener('astro:page-load', mount)
+  mount()
+</script>

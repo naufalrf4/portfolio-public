@@ -5,7 +5,7 @@ import {
 } from '@/services/guestbook/server'
 
 const signedOut = () => Response.json({ success: true, data: null }, { headers: privateHeaders })
-const unavailable = (status = 502) => errorResponse(status, 'SESSION_UNAVAILABLE', 'Unable to check sign-in.')
+const unavailable = (status = 503) => errorResponse(status, 'SESSION_UNAVAILABLE', 'Unable to check sign-in.')
 
 export const GET: APIRoute = async (context) => {
   const { cookies, url } = context
@@ -17,7 +17,7 @@ export const GET: APIRoute = async (context) => {
       cookies.delete(sessionCookie, cookieOptions)
       return signedOut()
     }
-    if (!response.ok) return unavailable(response.status === 429 ? 429 : 502)
+    if (!response.ok) return unavailable(response.status === 429 ? 429 : 503)
     const result = await response.json()
     const user = result?.data
     if (result?.success !== true || typeof user?.id !== 'string' || !user.id) return unavailable()

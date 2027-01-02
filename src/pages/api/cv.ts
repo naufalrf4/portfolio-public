@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { getAbout } from '../../lib/api'
-import { applyRateLimitHeaders, getClientIp, getRateLimitState } from '../../lib/rate-limit'
+import { applyRateLimitHeaders, getClientIp, getRateLimitState, type RateLimitResult } from '../../lib/rate-limit'
 import { fetchUpstream } from '@/services/server/upstream'
 
 const MAX_RESUME_BYTES = 25 * 1024 * 1024
@@ -25,19 +25,23 @@ function isAllowedResumeUrl(value: string | null | undefined): URL | null {
   }
 }
 
-function errorResponse(status: number, message: string, rateLimit?: ReturnType<typeof getRateLimitState>) {
+function errorResponse(request: Request, rateLimit: RateLimitResult, status: number, message: string) {
+  // Someone who opened or downloaded the file gets the CV page, which explains the problem.
+  if (request.headers.get('sec-fetch-dest') === 'document')
+    return new Response(null, { status: 303, headers: { Location: '/cv', 'Cache-Control': 'private, no-store' } })
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, nofollow',
   })
-  if (rateLimit) applyRateLimitHeaders(headers, rateLimit)
+  applyRateLimitHeaders(headers, rateLimit)
   return new Response(JSON.stringify({ success: false, error: { message } }), { status, headers })
 }
 
 export const GET: APIRoute = async ({ request, clientAddress }) => {
-  const rateLimit = getRateLimitState(`cv-pdf:${clientAddress || getClientIp(request)}`, RATE_LIMIT_CONFIG)
-  if (!rateLimit.allowed) return errorResponse(429, 'Try again later.', rateLimit)
+  const rateLimit = getRateLimitState(`cv-pdf:${getClientIp(request, clientAddress)}`, RATE_LIMIT_CONFIG)
+  const fail = (status: number, message: string) => errorResponse(request, rateLimit, status, message)
+  if (!rateLimit.allowed) return fail(429, 'Try again later.')
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15_000)
@@ -45,19 +49,19 @@ export const GET: APIRoute = async ({ request, clientAddress }) => {
   try {
     const about = await getAbout()
     const resumeUrl = isAllowedResumeUrl(about.resumeUrl)
-    if (!resumeUrl) return errorResponse(404, 'CV unavailable.', rateLimit)
+    if (!resumeUrl) return fail(404, 'CV unavailable.')
 
     const upstream = await fetchUpstream(resumeUrl, { signal: controller.signal })
-    if (!upstream.ok) return errorResponse(502, 'CV source unavailable.', rateLimit)
+    if (!upstream.ok) return fail(503, 'CV source unavailable.')
 
     const contentLength = Number(upstream.headers.get('content-length'))
     if (Number.isFinite(contentLength) && contentLength > MAX_RESUME_BYTES)
-      return errorResponse(413, 'CV file is too large.', rateLimit)
+      return fail(503, 'CV file is too large.')
 
     const bytes = new Uint8Array(await upstream.arrayBuffer())
-    if (bytes.byteLength > MAX_RESUME_BYTES) return errorResponse(413, 'CV file is too large.', rateLimit)
+    if (bytes.byteLength > MAX_RESUME_BYTES) return fail(503, 'CV file is too large.')
     if (bytes.byteLength < 5 || String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-')
-      return errorResponse(502, 'CV source is not a PDF.', rateLimit)
+      return fail(503, 'CV source is not a PDF.')
 
     const headers = new Headers({
       'Content-Type': 'application/pdf',
@@ -72,7 +76,7 @@ export const GET: APIRoute = async ({ request, clientAddress }) => {
     applyRateLimitHeaders(headers, rateLimit)
     return new Response(bytes, { headers })
   } catch {
-    return errorResponse(502, 'CV proxy unavailable.', rateLimit)
+    return fail(503, 'CV proxy unavailable.')
   } finally {
     clearTimeout(timeout)
   }

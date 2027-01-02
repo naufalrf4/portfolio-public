@@ -1,4 +1,5 @@
 import { buildProxyHeaders } from '@naufalrf/http';
+import { getClientIp } from './rate-limit';
 
 function normalizeValue(value: string | null | undefined, maxLength: number): string | null {
   if (!value) return null;
@@ -26,5 +27,5 @@ export function buildSubmissionProxyHeaders({ request, sourcePath, timezone, cli
   const path = sourcePath === '/#guestbook' || sourcePath === '/contact#booking'
     ? sourcePath
     : sourcePath.split(/[?#]/, 1)[0] || '/';
-  return buildProxyHeaders('public-astro', path, incoming, timezone, clientAddress);
+  return buildProxyHeaders('public-astro', path, incoming, timezone, clientAddress && getClientIp(request, clientAddress));
 }

@@ -69,18 +69,24 @@ export function reviewPanel(panel: HTMLElement, form: HTMLFormElement, signal: A
     receipt.removeAttribute('aria-busy')
   }
 
-  function reject(status: number, body: ApiEnvelope | null) {
+  function fail(message: string) {
     end()
-    const issue = body?.success === false ? body.error : null
     playSound('alert')
+    error.textContent = message
+    error.hidden = false
+    if (!panel.hidden && !receipt.hidden) void challenge.start()
+  }
+
+  function reject(status: number, body: ApiEnvelope | null) {
+    const issue = body?.success === false ? body.error : null
     if (issue?.code === 'VALIDATION_ERROR' && Array.isArray(issue.details) && issue.details.length) {
+      end()
+      playSound('alert')
       change.click()
       validate(issue.details)
       return
     }
-    error.textContent = failureMessage(status, issue?.code)
-    error.hidden = false
-    if (!panel.hidden && !receipt.hidden) void challenge.start()
+    fail(failureMessage(status, issue?.code))
   }
 
   function complete(heading: string, text: string, when?: string) {
@@ -102,5 +108,5 @@ export function reviewPanel(panel: HTMLElement, form: HTMLFormElement, signal: A
     else if (!receipt.hidden && !actions.hidden && !change.disabled) void challenge.start()
   }
 
-  return { show, hide, begin, end, reject, complete, activate, validate, confirm, change, reset }
+  return { show, hide, begin, end, fail, reject, complete, activate, validate, confirm, change, reset }
 }

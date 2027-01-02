@@ -27,10 +27,6 @@ const { entries, unavailable } = Astro.props
       </div>
       <div class="ledger-controls" hidden>
         <span class="mono" data-visitor-range></span>
-        <button type="button" class="icon-btn" aria-controls="posts" data-visitor-auto aria-label="Pause automatic note changes">
-          <span data-pause><Icon name="pause" size={16}/></span>
-          <span data-play hidden><Icon name="play" size={16}/></span>
-        </button>
         <button type="button" class="icon-btn" aria-controls="posts" aria-label="Previous visitor note" data-visitor-prev><Icon name="arrow-left"/></button>
         <button type="button" class="icon-btn" aria-controls="posts" aria-label="Next visitor note" data-visitor-next><Icon name="arrow-right"/></button>
       </div>

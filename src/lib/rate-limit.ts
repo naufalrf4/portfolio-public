@@ -15,19 +15,21 @@ export interface RateLimitResult {
   limit: number;
 }
 
+// This is only a soft limit. The counters live in memory, so every Cloudflare
+// isolate or Node process keeps its own. Admin enforces the limits on writes.
 const rateLimitStore = new Map<string, RateLimitState>();
+const MAX_TRACKED_KEYS = 5000;
 
-export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0]?.trim();
-    if (firstIp) {
-      return firstIp;
-    }
-  }
-
-  const realIp = request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip');
-  return realIp?.trim() || 'unknown';
+/**
+ * Pass Astro's `clientAddress`. On Cloudflare that is CF-Connecting-IP, which
+ * visitors cannot forge. Astro's Node adapter copies it from the first
+ * X-Forwarded-For hop, which visitors can write, so that value is replaced by
+ * the last hop: the one added by our own reverse proxy.
+ */
+export function getClientIp(request: Request, clientAddress?: string | null): string {
+  const hops = (request.headers.get('x-forwarded-for') ?? '').split(',').map((hop) => hop.trim()).filter(Boolean);
+  if (clientAddress && clientAddress !== hops[0]) return clientAddress;
+  return hops.at(-1) || clientAddress || 'unknown';
 }
 
 export function getRateLimitState(key: string, config: RateLimitConfig): RateLimitResult {
@@ -35,6 +37,9 @@ export function getRateLimitState(key: string, config: RateLimitConfig): RateLim
   const current = rateLimitStore.get(key);
 
   if (!current || current.resetAt <= now) {
+    if (rateLimitStore.size >= MAX_TRACKED_KEYS) {
+      for (const [stored, state] of rateLimitStore) if (state.resetAt <= now) rateLimitStore.delete(stored);
+    }
     rateLimitStore.set(key, {
       count: 1,
       resetAt: now + config.windowMs,

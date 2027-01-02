@@ -13,6 +13,9 @@ interface Turnstile {
     'expired-callback': () => void
     'error-callback': () => void
     'timeout-callback': () => void
+    'unsupported-callback': () => void
+    'before-interactive-callback': () => void
+    'after-interactive-callback': () => void
   }): string
   remove(widget: string): void
 }
@@ -20,6 +23,9 @@ interface Turnstile {
 declare global {
   interface Window { turnstile?: Turnstile }
 }
+
+// Covers a check that never answers. Waiting for the visitor's own click does not count.
+const checkLimit = 30_000
 
 let loading: Promise<Turnstile> | undefined
 
@@ -54,13 +60,19 @@ export function verification(panel: HTMLElement, submit: HTMLButtonElement, sign
   let widget: string | undefined
   let token = ''
   let revision = 0
+  let timer: number | undefined
+
+  function removeWidget() {
+    clearTimeout(timer)
+    if (widget) window.turnstile?.remove(widget)
+    widget = undefined
+  }
 
   function clear() {
     revision++
     token = ''
     submit.disabled = true
-    if (widget) window.turnstile?.remove(widget)
-    widget = undefined
+    removeWidget()
     host.hidden = true
     retry.hidden = true
     status.textContent = ''
@@ -76,14 +88,25 @@ export function verification(panel: HTMLElement, submit: HTMLButtonElement, sign
       status.textContent = 'Verification isn’t available right now. Please try again later.'
       return
     }
-    status.textContent = 'Checking your browser…'
-    function failed(expired = false) {
-      if (owner !== revision) return
+    let unsupported = false
+    function failed(message = 'Verification couldn’t finish.') {
+      if (owner !== revision || unsupported) return
+      clearTimeout(timer)
       token = ''
       submit.disabled = true
       retry.hidden = false
-      status.textContent = expired ? 'Verification expired.' : 'Verification couldn’t finish.'
+      status.textContent = message
     }
+    function wait() {
+      if (owner !== revision || token) return
+      clearTimeout(timer)
+      status.textContent = 'Checking your browser…'
+      timer = window.setTimeout(() => {
+        removeWidget()
+        failed('Verification is taking too long.')
+      }, checkLimit)
+    }
+    wait()
     try {
       const api = await loadTurnstile()
       if (owner !== revision) return
@@ -92,13 +115,25 @@ export function verification(panel: HTMLElement, submit: HTMLButtonElement, sign
         retry: 'never', 'refresh-expired': 'manual', 'response-field': false,
         callback(value) {
           if (owner !== revision || !retry.hidden) return
+          clearTimeout(timer)
           token = value
           submit.disabled = !token
           status.textContent = ''
         },
         'error-callback': () => failed(),
-        'expired-callback': () => failed(true),
-        'timeout-callback': () => failed(true),
+        'expired-callback': () => failed('Verification expired.'),
+        'timeout-callback': () => failed('Verification expired.'),
+        'unsupported-callback': () => {
+          failed('This browser can’t run the security check. Please try another browser.')
+          unsupported = true
+          retry.hidden = true
+        },
+        'before-interactive-callback': () => {
+          if (owner !== revision) return
+          clearTimeout(timer)
+          status.textContent = 'Please complete the check above.'
+        },
+        'after-interactive-callback': wait,
       })
     } catch {
       failed()

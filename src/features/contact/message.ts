@@ -1,5 +1,5 @@
 import { required } from '@/lib/dom'
-import { acknowledge, draft, send } from '@/lib/forms'
+import { acknowledge, draft, keepDraft, send } from '@/lib/forms'
 import { reviewPanel } from './review'
 
 export function mountMessage(panel: HTMLElement, signal: AbortSignal, indicate: (text: string) => void) {
@@ -7,6 +7,7 @@ export function mountMessage(panel: HTMLElement, signal: AbortSignal, indicate: 
   const body = required<HTMLTextAreaElement>(form, '[name=message]')
   const meter = required(form, '#length span')
   const review = reviewPanel(panel, form, signal)
+  keepDraft(form, 'nau:draft:message', signal)
 
   function update() {
     meter.textContent = body.value.length + ' / 5000'
@@ -19,6 +20,7 @@ export function mountMessage(panel: HTMLElement, signal: AbortSignal, indicate: 
     required(form, '[name=name]').focus()
   }
   form.addEventListener('input', update, { signal })
+  update()
   form.addEventListener('submit', event => {
     event.preventDefault()
     if (form.hidden || !review.validate()) return
