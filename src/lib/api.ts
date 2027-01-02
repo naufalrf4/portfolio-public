@@ -1,70 +1,23 @@
 import { createAbortSignal, createLogger, createLogShipper, HttpError, isAbortError, isSuccessEnvelope } from '@naufalrf/http';
-import type {
-  ProjectsResponse,
-  Project,
-  BlogsResponse,
-  AboutData,
-  AchievementsResponse,
-  GuestbookResponse,
-  ContactSubmissionInput,
-  BookingAvailability,
-  BookingSubmissionInput,
-} from '../types';
+import type { ProjectsResponse, Project, BlogsResponse, AboutData, AchievementsResponse, GuestbookResponse } from '../types';
 import type { LogEntryInput } from '@naufalrf/contracts';
+import { adminApiUrl, adminToken, mockData } from '../services/server/config';
 import { MOCK_ABOUT, MOCK_ACHIEVEMENTS, MOCK_BLOGS, MOCK_GUESTBOOK, MOCK_PROJECTS } from './mock-data';
-import { resolveMediaUrl } from './media';
+import { parseAbout, parseAchievements, parseBlogs, parseGuestbook, parseProject, parseProjects } from './payload';
 
-const API_BASE =
-  (typeof process !== 'undefined' ? process.env.ADMIN_API_URL?.trim() : undefined) ||
-  import.meta.env.ADMIN_API_URL?.trim() ||
-  'http://localhost:3001';
 const API_TIMEOUT_MS = 5000;
-
-const USE_MOCK =
-  (typeof process !== 'undefined' ? process.env.PUBLIC_MOCK_DATA?.trim() : undefined) === 'true' ||
-  import.meta.env.PUBLIC_MOCK_DATA?.trim() === 'true';
-
-const ADMIN_INTERNAL_API_TOKEN =
-  (typeof process !== 'undefined' ? process.env.ADMIN_INTERNAL_API_TOKEN?.trim() : undefined) ||
-  import.meta.env.ADMIN_INTERNAL_API_TOKEN?.trim() ||
-  (typeof process !== 'undefined' ? process.env.ADMIN_SERVICE_TOKEN?.trim() : undefined) ||
-  import.meta.env.ADMIN_SERVICE_TOKEN?.trim() ||
-  '';
-
-const RETIRED_PUBLIC_IMAGE_HOSTS = new Set(['repository.ipb.ac.id']);
-
-function normalizeBlogs(response: BlogsResponse): BlogsResponse {
-  return {
-    ...response,
-    blogs: response.blogs.map((blog) => {
-      if (!blog.imageUrl) return blog;
-      try {
-        if (RETIRED_PUBLIC_IMAGE_HOSTS.has(new URL(blog.imageUrl).hostname)) return { ...blog, imageUrl: null };
-      } catch {
-        return { ...blog, imageUrl: null };
-      }
-      return { ...blog, imageUrl: resolveMediaUrl(blog.imageUrl) };
-    }),
-  };
-}
-
-function normalizeProject(project: Project): Project {
-  return {
-    ...project,
-    imageUrl: resolveMediaUrl(project.imageUrl),
-    images: project.images?.map((image) => ({ ...image, url: resolveMediaUrl(image.url, image.url) || image.url })),
-  };
-}
-
-function normalizeProjects(response: ProjectsResponse): ProjectsResponse {
-  return { ...response, projects: response.projects.map(normalizeProject) };
-}
+/** Time limit for a feed the page can do without, so a slow one does not hold the page. */
+export const OPTIONAL_TIMEOUT_MS = 2000;
+/** The shared header and footer have a complete fallback, so they wait the least. */
+const LAYOUT_TIMEOUT_MS = 1500;
+/** Admin returns six publications unless a limit is sent, and never more than 50. */
+const MAX_PUBLICATIONS = 50;
 
 function createPublicApiSink(): ((entry: LogEntryInput) => void) | undefined {
-  if (!ADMIN_INTERNAL_API_TOKEN) return undefined;
+  if (!adminToken) return undefined;
   const shipper = createLogShipper({
-    endpoint: `${API_BASE}/api/v1/internal/logs`,
-    token: ADMIN_INTERNAL_API_TOKEN,
+    endpoint: `${adminApiUrl}/api/v1/internal/logs`,
+    token: adminToken,
   });
   return (entry) => shipper.enqueue(entry);
 }
@@ -74,47 +27,52 @@ export const logger = createLogger({
   sink: createPublicApiSink(),
 });
 
-// Real profile URLs referenced elsewhere in this codebase (see
-// src/lib/mock-data.ts). Used so `about.socialLinks` is never completely
-// empty even when the CMS is unreachable and the hard fallback kicks in.
-const FALLBACK_SAME_AS: string[] = [
-  'https://github.com/naufalrf',
-  'https://linkedin.com/in/naufalrf',
-  'https://twitter.com/naufalrf',
-];
-
-const FALLBACK_ABOUT: AboutData = {
+// Shown when Admin cannot answer, so contact details survive an outage. Keep the
+// email and links identical to the published profile (GET /api/v1/public/about).
+export const FALLBACK_ABOUT: AboutData = {
   fullName: 'Naufal Rizqullah Firdaus',
   tagline: null,
   roles: [],
   shortBio: null,
   bio: '',
-  email: '',
+  email: 'contact@naufalrf.net',
   location: null,
   avatarUrl: null,
   resumeUrl: null,
   availabilityStatus: null,
   skills: [],
   experience: [],
-  socialLinks: FALLBACK_SAME_AS.map((url) => ({
-    platform: new URL(url).hostname.replace(/^www\./, '').split('.')[0],
-    url,
-  })),
+  socialLinks: [
+    { platform: 'github', url: 'https://github.com/naufalrf4' },
+    { platform: 'linkedin', url: 'https://linkedin.com/in/naufalrf' },
+    { platform: 'instagram', url: 'https://instagram.com/naufalrzqf' },
+    { platform: 'email', url: 'mailto:contact@naufalrf.net' },
+    { platform: 'website', url: 'https://naufalrf.net' },
+    { platform: 'website', url: 'https://ngl.naufalrf.net' },
+    { platform: 'website', url: 'https://photobon.id' },
+  ],
   updatedAt: '',
 };
 
 /**
- * Thrown by fetch functions below when the upstream Admin API is unreachable
- * or errors out, as opposed to genuinely returning an empty result. Callers
- * (Astro pages) can catch this specifically to distinguish "nothing to show"
- * from "we couldn't ask", and respond with a 503 instead of silently
- * rendering an empty shell as a 200.
+ * Thrown by fetch functions below when the upstream Admin API is unreachable,
+ * errors out or answers with an unusable payload, as opposed to genuinely
+ * returning an empty result. Callers can catch this specifically to distinguish
+ * "nothing to show" from "we couldn't ask".
  */
 export class ApiFetchFailedError extends Error {
   constructor(message: string, cause?: unknown) {
     super(message, { cause });
     this.name = 'ApiFetchFailedError';
   }
+}
+
+/** Turns a failed feed into `null` so the rest of the page can still render. */
+export function orNull<T>(feed: Promise<T>): Promise<T | null> {
+  return feed.catch((error: unknown) => {
+    if (error instanceof ApiFetchFailedError) return null;
+    throw error;
+  });
 }
 
 class ApiClientError extends HttpError {
@@ -131,10 +89,10 @@ class ApiNotFoundError extends Error {
   }
 }
 
-async function apiFetch<T>(endpoint: string): Promise<T> {
-  const url = `${API_BASE}${endpoint}`;
+async function apiFetch(endpoint: string, timeoutMs: number): Promise<unknown> {
+  const url = `${adminApiUrl}${endpoint}`;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const { signal, cleanup } = createAbortSignal(API_TIMEOUT_MS);
+  const { signal, cleanup } = createAbortSignal(timeoutMs);
 
   try {
     const response = await fetch(url, { headers, signal });
@@ -147,8 +105,8 @@ async function apiFetch<T>(endpoint: string): Promise<T> {
     }
 
     const json: unknown = await response.json();
-    if (isSuccessEnvelope<T>(json)) return json.data;
-    return json as T;
+    if (!isSuccessEnvelope<unknown>(json)) throw new ApiClientError(`Admin API did not report success for ${endpoint}`);
+    return json.data;
   } catch (error) {
     if (isAbortError(error)) {
       throw new ApiClientError(`Admin API request timed out for ${endpoint}`, error);
@@ -162,60 +120,27 @@ async function apiFetch<T>(endpoint: string): Promise<T> {
   }
 }
 
-type FetchRequestInit = Parameters<typeof fetch>[1];
-
-async function localApiFetch<T>(endpoint: string, init?: FetchRequestInit): Promise<T> {
-  const response = await fetch(endpoint, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  const json = (await response.json().catch(() => null)) as {
-    success?: boolean;
-    data?: T;
-    error?: { message?: string };
-  } | null;
-
-  if (!response.ok) {
-    throw new Error(json?.error?.message || `Request failed: ${response.status} ${response.statusText}`);
-  }
-
-  if (isSuccessEnvelope<T>(json)) return json.data;
-  return json as T;
-}
-
-async function requestProjects(params?: {
-  featured?: boolean;
-  category?: string;
-  limit?: number;
-}): Promise<ProjectsResponse> {
-  const searchParams = new URLSearchParams();
-  if (params?.featured !== undefined) searchParams.set('featured', params.featured.toString());
-  if (params?.category) searchParams.set('category', params.category);
-  if (params?.limit) searchParams.set('limit', params.limit.toString());
-
-  const query = searchParams.toString();
-  const endpoint = query ? `/api/v1/public/projects?${query}` : '/api/v1/public/projects';
-  return apiFetch<ProjectsResponse>(endpoint);
-}
-
 export async function getProjects(params?: {
   featured?: boolean;
   category?: string;
   limit?: number;
-}): Promise<ProjectsResponse> {
-  if (USE_MOCK) {
+}, timeoutMs = API_TIMEOUT_MS): Promise<ProjectsResponse> {
+  const summarize = (projects: Project[]): ProjectsResponse =>
+    ({ projects, meta: { total: projects.length, featured: projects.filter((p) => p.featured).length } });
+  if (mockData) {
     let projects = MOCK_PROJECTS;
     if (params?.featured !== undefined) projects = projects.filter((p) => p.featured === params.featured);
     if (params?.category) projects = projects.filter((p) => p.category === params.category);
     if (params?.limit) projects = projects.slice(0, params.limit);
-    return { projects, meta: { total: projects.length, featured: projects.filter((p) => p.featured).length } };
+    return summarize(projects);
   }
+  const searchParams = new URLSearchParams();
+  if (params?.featured !== undefined) searchParams.set('featured', params.featured.toString());
+  if (params?.category) searchParams.set('category', params.category);
+  if (params?.limit) searchParams.set('limit', params.limit.toString());
+  const query = searchParams.toString();
   try {
-    return normalizeProjects(await requestProjects(params));
+    return summarize(parseProjects(await apiFetch(`/api/v1/public/projects${query && `?${query}`}`, timeoutMs)));
   } catch (error) {
     logger.error('Failed to fetch projects from Admin API', error, { params });
     throw new ApiFetchFailedError('Failed to fetch projects from Admin API', error);
@@ -223,9 +148,9 @@ export async function getProjects(params?: {
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  if (USE_MOCK) return MOCK_PROJECTS.find((project) => project.slug === slug) ?? null;
+  if (mockData) return MOCK_PROJECTS.find((project) => project.slug === slug) ?? null;
   try {
-    return normalizeProject(await apiFetch<Project>(`/api/v1/public/projects/${encodeURIComponent(slug)}`));
+    return parseProject(await apiFetch(`/api/v1/public/projects/${encodeURIComponent(slug)}`, API_TIMEOUT_MS));
   } catch (error) {
     if (error instanceof ApiNotFoundError) return null;
     logger.error('Failed to fetch project by slug from Admin API', error, { slug });
@@ -233,14 +158,16 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   }
 }
 
-export async function getBlogs(limit?: number): Promise<BlogsResponse> {
-  if (USE_MOCK) {
-    const blogs = limit ? MOCK_BLOGS.slice(0, limit) : MOCK_BLOGS;
+/** Newest publications first. Without a limit this asks for as many as Admin returns. */
+export async function getBlogs(limit = MAX_PUBLICATIONS, timeoutMs = API_TIMEOUT_MS): Promise<BlogsResponse> {
+  if (mockData) {
+    const blogs = MOCK_BLOGS.slice(0, limit);
     return { blogs, meta: { total: blogs.length } };
   }
-  const query = limit ? `?limit=${limit}` : '';
   try {
-    return normalizeBlogs(await apiFetch<BlogsResponse>(`/api/v1/public/blogs${query}`));
+    const blogs = parseBlogs(await apiFetch(`/api/v1/public/blogs?limit=${limit}`, timeoutMs));
+    if (blogs.length >= MAX_PUBLICATIONS) logger.warn('Publications reached the Admin limit; older ones are not listed');
+    return { blogs, meta: { total: blogs.length } };
   } catch (error) {
     logger.error('Failed to fetch blogs from Admin API', error, { limit });
     throw new ApiFetchFailedError('Failed to fetch blogs from Admin API', error);
@@ -248,83 +175,65 @@ export async function getBlogs(limit?: number): Promise<BlogsResponse> {
 }
 
 /**
- * Fetches the About/profile data. On failure this throws `ApiFetchFailedError`
- * rather than silently returning `FALLBACK_ABOUT` - callers that render a
- * full page around this data (e.g. index.astro) should catch and return a
- * 503. `FALLBACK_ABOUT` is exported for callers (e.g. BaseLayout, which
- * cannot fail the whole response for every page) that need a best-effort
- * default instead.
+ * Fetches the About/profile data and throws `ApiFetchFailedError` on failure.
+ * Pages should use `getPageAbout` or `getAboutSafe`, which share one request.
  */
-export async function getAbout(): Promise<AboutData> {
-  if (USE_MOCK) return MOCK_ABOUT;
+export async function getAbout(timeoutMs = API_TIMEOUT_MS): Promise<AboutData> {
+  if (mockData) return MOCK_ABOUT;
   try {
-    return await apiFetch<AboutData>('/api/v1/public/about');
+    return parseAbout(await apiFetch('/api/v1/public/about', timeoutMs));
   } catch (error) {
     logger.error('Failed to fetch about data from Admin API', error);
     throw new ApiFetchFailedError('Failed to fetch about data from Admin API', error);
   }
 }
 
-/** Best-effort About data for layout-level callers that must never throw. */
-export async function getAboutSafe(): Promise<AboutData> {
-  try {
-    return await getAbout();
-  } catch {
-    return FALLBACK_ABOUT;
+// The page and its layout both need the profile. Keyed by the incoming request, so
+// an entry is never shared between visitors and disappears with its request.
+const pageAbout = new WeakMap<Request, Promise<AboutData>>();
+
+/** One About request per page render. The first caller sets the time limit. */
+export function getPageAbout(request: Request, timeoutMs = API_TIMEOUT_MS): Promise<AboutData> {
+  let about = pageAbout.get(request);
+  if (!about) {
+    about = getAbout(timeoutMs);
+    pageAbout.set(request, about);
   }
+  return about;
 }
 
-export async function getAchievements(limit?: number): Promise<AchievementsResponse> {
-  if (USE_MOCK) {
+/** Makes the layout use the built-in profile, for pages that must not wait for Admin. */
+export function skipAbout(request: Request): void {
+  pageAbout.set(request, Promise.resolve(FALLBACK_ABOUT));
+}
+
+/** Best-effort About data for callers that must never throw. Never waits for long. */
+export function getAboutSafe(request?: Request): Promise<AboutData> {
+  const about = request ? getPageAbout(request, LAYOUT_TIMEOUT_MS) : getAbout(LAYOUT_TIMEOUT_MS);
+  return about.catch(() => FALLBACK_ABOUT);
+}
+
+export async function getAchievements(limit?: number, timeoutMs = API_TIMEOUT_MS): Promise<AchievementsResponse> {
+  if (mockData) {
     const achievements = limit ? MOCK_ACHIEVEMENTS.slice(0, limit) : MOCK_ACHIEVEMENTS;
     return { achievements, meta: { total: achievements.length } };
   }
   const query = limit ? `?limit=${limit}` : '';
   try {
-    const response = await apiFetch<AchievementsResponse>(`/api/v1/public/achievements${query}`);
-    return { ...response, achievements: response.achievements.map((achievement) => ({ ...achievement, photos: achievement.photos?.map((photo) => resolveMediaUrl(photo, photo) || photo) })) };
+    const achievements = parseAchievements(await apiFetch(`/api/v1/public/achievements${query}`, timeoutMs));
+    return { achievements, meta: { total: achievements.length } };
   } catch (error) {
     logger.error('Failed to fetch achievements from Admin API', error, { limit });
     throw new ApiFetchFailedError('Failed to fetch achievements from Admin API', error);
   }
 }
 
-export async function getGuestbookEntries(): Promise<GuestbookResponse> {
-  if (USE_MOCK) return { entries: MOCK_GUESTBOOK };
+export async function getGuestbookEntries(timeoutMs = API_TIMEOUT_MS): Promise<GuestbookResponse> {
+  if (mockData) return { entries: MOCK_GUESTBOOK };
   try {
-    return await apiFetch<GuestbookResponse>('/api/v1/public/guestbook');
+    return { entries: parseGuestbook(await apiFetch('/api/v1/public/guestbook', timeoutMs)) };
   } catch (error) {
     logger.error('Failed to fetch guestbook entries from Admin API', error);
     throw new ApiFetchFailedError('Failed to fetch guestbook entries from Admin API', error);
   }
-}
-
-export async function submitContactForm(input: ContactSubmissionInput) {
-  return localApiFetch<{ id: string; createdAt: string }>('/api/contact', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
-}
-
-export async function getBookingAvailability(days = 14) {
-  const searchParams = new URLSearchParams({ days: String(days) });
-  return localApiFetch<BookingAvailability>(`/api/bookings/available?${searchParams.toString()}`);
-}
-
-export async function submitBooking(input: BookingSubmissionInput) {
-  return localApiFetch<{
-    id: string;
-    name: string;
-    email: string;
-    phone: string | null;
-    notes: string | null;
-    status: string;
-    date: string;
-    time: string;
-    duration: number;
-    createdAt: string;
-  }>('/api/bookings', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
 }
