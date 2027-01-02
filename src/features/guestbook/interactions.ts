@@ -1,6 +1,8 @@
-import { acknowledge, failureMessage } from '@/lib/forms'
-import { getBrowserTimezone } from '@/lib/submission-context'
+import { acknowledge, failureMessage, isUnconfirmed, keepDraft, recall, send } from '@/lib/forms'
+import { reducedMotion } from '@/lib/motion'
 import { verification } from '@/lib/turnstile'
+
+const draftKey = 'nau:draft:note'
 
 export function mountGuestbookInteractions() {
   const compose = document.querySelector<HTMLElement>('#compose')
@@ -11,41 +13,54 @@ export function mountGuestbookInteractions() {
   const visitor = noteForm?.querySelector<HTMLElement>('[data-visitor]')
   const signOut = noteForm?.querySelector<HTMLButtonElement>('[data-exit]')
   const submit = noteForm?.querySelector<HTMLButtonElement>('[type="submit"]')
-  if (compose && signedOut && noteForm && noteBody && noteStatus && visitor && submit && !compose.dataset.sessionBound) {
+  const sessionRetry = compose?.querySelector<HTMLButtonElement>('[data-session-retry]')
+  if (compose && signedOut && noteForm && noteBody && noteStatus && visitor && signOut && submit && sessionRetry && !compose.dataset.sessionBound) {
     compose.dataset.sessionBound = 'true'
     const controller = new AbortController()
+    keepDraft(noteForm, draftKey, controller.signal)
     const challenge = verification(compose, submit, controller.signal)
     let signedIn = false
 
-    const showSignedOut = (message = '') => {
-      signedIn = false
-      signedOut.hidden = false
-      noteForm.hidden = true
-      challenge.clear()
+    const show = (state: 'out' | 'in' | 'unknown', message = '') => {
+      signedIn = state === 'in'
+      signedOut.hidden = state !== 'out'
+      noteForm.hidden = !signedIn
+      sessionRetry.hidden = state !== 'unknown'
       noteStatus.textContent = message
-      submit.disabled = true
-    }
-    const showSignedIn = (name: string) => {
-      signedIn = true
-      signedOut.hidden = true
-      noteForm.hidden = false
-      visitor.textContent = `Signed in as ${name || 'your Google account'}.`
-      noteStatus.textContent = ''
-      void challenge.start()
+      if (signedIn) void challenge.start()
+      else challenge.clear()
     }
     const loadSession = async () => {
+      let status = 0
+      let result
       try {
         const response = await fetch('/api/auth/guestbook-session', {
-          credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+          credentials: 'same-origin', cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
         })
-        const result = await response.json().catch(() => null)
-        if (controller.signal.aborted) return
-        if (response.ok && result?.success === true && result.data) showSignedIn(typeof result.data.name === 'string' ? result.data.name : '')
-        else showSignedOut()
+        status = response.status
+        result = await response.json()
       } catch {
-        if (!controller.signal.aborted) showSignedOut('Sign in to leave a note.')
+        // No usable answer. That says nothing about whether the visitor is signed in.
       }
+      if (controller.signal.aborted) return
+      if (status === 200 && result?.success === true) {
+        const user = result.data
+        if (user) visitor.textContent = `Signed in as ${(typeof user.name === 'string' && user.name) || 'your Google account'}.`
+        show(user ? 'in' : 'out')
+      } else show('unknown', status === 429
+        ? 'Too many sign-in checks. Wait a few minutes, then try again.'
+        : 'I couldn’t check whether you’re signed in. Please try again.')
     }
+    sessionRetry.addEventListener('click', async () => {
+      sessionRetry.disabled = true
+      noteStatus.textContent = 'Checking your sign-in…'
+      await loadSession()
+      sessionRetry.disabled = false
+      if (signedIn) noteBody.focus()
+      else if (sessionRetry.hidden) noteStatus.focus()
+      else sessionRetry.focus()
+    }, { signal: controller.signal })
     noteForm.addEventListener('submit', async (event) => {
       event.preventDefault()
       if (!signedIn || !noteBody.value.trim()) {
@@ -58,48 +73,51 @@ export function mountGuestbookInteractions() {
         void challenge.start()
         return
       }
-      submit.disabled = true
+      submit.disabled = signOut.disabled = true
       noteBody.readOnly = true
       noteStatus.textContent = 'Posting your note…'
-      try {
-        const response = await fetch('/api/guestbook', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({ message: noteBody.value.trim(), turnstileToken, timezone: getBrowserTimezone() }),
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25_000)]),
-        })
-        const result = await response.json().catch(() => null)
-        if (!response.ok || result?.success !== true) {
-          if (response.status === 401) showSignedOut('Your sign-in expired. Sign in again to leave a note.')
-          else {
-            noteStatus.textContent = failureMessage(response.status, result?.error?.code)
-            void challenge.start()
-          }
-          return
-        }
+      const { status, body } = await send('guestbook', { message: noteBody.value.trim() }, turnstileToken, controller.signal)
+      if (controller.signal.aborted) return
+      noteBody.readOnly = signOut.disabled = false
+      if (status === 200 && body?.success) {
         noteForm.reset()
-        noteStatus.textContent = 'Your note was sent for moderation.'
+        noteStatus.textContent = 'Your note is posted. Refresh the page to see it.'
         acknowledge('guestbook')
-        void challenge.start()
-      } catch {
-        noteStatus.textContent = 'The note could not be confirmed. Check the guestbook before trying again.'
-        void challenge.start()
-      } finally {
-        noteBody.readOnly = false
-        if (signedIn) submit.disabled = true
+      } else if (status === 401) {
+        show('out', recall(draftKey)
+          ? 'Your sign-in expired. Your note is saved in this tab, so sign in again to post it.'
+          : 'Your sign-in expired. Copy your note before you sign in again.')
+        return
+      } else {
+        const code = body?.success === false ? body.error.code : undefined
+        noteStatus.textContent = isUnconfirmed(status, code)
+          ? 'I couldn’t confirm that your note was posted. Check the guestbook before trying again.'
+          : failureMessage(status, code)
       }
+      void challenge.start()
     }, { signal: controller.signal })
-    signOut?.addEventListener('click', async () => {
+    signOut.addEventListener('click', async () => {
+      signOut.disabled = true
+      let done = false
       try {
-        await fetch('/api/auth/guestbook-logout', {
+        const response = await fetch('/api/auth/guestbook-logout', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin', signal: controller.signal,
+          credentials: 'same-origin',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
         })
-      } finally {
-        noteForm.reset()
-        showSignedOut('Signed out.')
+        done = response.ok && (await response.json())?.success === true
+      } catch {
+        // The cookie may still be there, so the visitor is told to try again.
       }
+      if (controller.signal.aborted) return
+      signOut.disabled = false
+      if (!done) {
+        noteStatus.textContent = 'Sign-out failed. You may still be signed in on this device, so please try again.'
+        return
+      }
+      noteForm.reset()
+      show('out', 'Signed out.')
+      noteStatus.focus()
     }, { signal: controller.signal })
     document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
     void loadSession()
@@ -161,21 +179,32 @@ export function mountGuestbookInteractions() {
     const previous = controls.querySelector<HTMLButtonElement>('[data-visitor-prev]')
     const next = controls.querySelector<HTMLButtonElement>('[data-visitor-next]')
     const range = controls.querySelector<HTMLElement>('[data-visitor-range]')
+    const cards = [...track.children] as HTMLElement[]
+    // Cards per view differs by width, so positions come from the layout itself.
+    const layout = () => {
+      const step = Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft)
+      const end = track.scrollWidth - track.clientWidth
+      const visible = Math.min(cards.length, Math.max(1, Math.round(track.clientWidth / step)))
+      const first = Math.min(cards.length - visible, Math.round(track.scrollLeft / step))
+      return { end, visible, first }
+    }
     const update = () => {
-      if (!range) return
-      const first = Math.round(track.scrollLeft / Math.max(1, track.children[0].getBoundingClientRect().width + 14)) + 1
-      range.textContent = `${first} of ${track.children.length}`
+      const { end, visible, first } = layout()
+      if (range) range.textContent = `${visible > 1 ? `${first + 1}–${first + visible}` : first + 1} of ${cards.length}`
+      previous?.toggleAttribute('hidden', end <= 2)
+      next?.toggleAttribute('hidden', end <= 2)
     }
     const move = (delta: number) => {
-      const cards = [...track.children] as HTMLElement[]
-      const current = Math.round(track.scrollLeft / Math.max(1, cards[0].offsetWidth + 14))
-      const target = cards[(current + delta + cards.length) % cards.length]
-      track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' })
+      const { end, first } = layout()
+      const wrap = delta > 0 ? track.scrollLeft >= end - 2 : track.scrollLeft <= 2
+      const left = wrap ? (delta > 0 ? 0 : end) : cards[Math.max(0, Math.min(cards.length - 1, first + delta))].offsetLeft
+      track.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' })
     }
     controls.hidden = false
     previous?.addEventListener('click', () => move(-1))
     next?.addEventListener('click', () => move(1))
     track.addEventListener('scroll', update, { passive: true })
+    new ResizeObserver(update).observe(track)
     update()
   })
 }

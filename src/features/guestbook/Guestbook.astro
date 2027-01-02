@@ -23,7 +23,7 @@ const { entries, unavailable } = Astro.props
         <div class="slip-label mono"><span>Visitor’s copy</span><span>~/nau</span></div>
         <h2>Leave a note</h2>
         <div data-signed-out>
-          <p>Sign in with Google to write a public message. Guestbook entries are moderated.</p>
+          <p>Sign in with Google to write a public message. It appears in the guestbook as soon as you post it.</p>
           <GoogleLink start />
           <p class="demo-note"><Icon name="info" size={16}/><span>Your name and profile picture will appear with your note.</span></p>
         </div>
@@ -37,6 +37,7 @@ const { entries, unavailable } = Astro.props
           </div>
         </form>
         <p data-note-status role="status" tabindex="-1"></p>
+        <button type="button" class="btn outline" data-session-retry hidden>Check again</button>
       </section>
     </div>
   </div>
