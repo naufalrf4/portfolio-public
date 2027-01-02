@@ -21,6 +21,7 @@ import '../styles/motion.css'
 import '../styles/site-overrides.css'
 import { getAboutSafe } from '@/lib/api'
 import { getSiteUrl } from '@/lib/site'
+import { mockData } from '@/services/server/config'
 import Navbar from '../components/layout/Navbar.astro'
 import Footer from '../components/layout/Footer.astro'
 import Assistant from '../components/Assistant.astro'
@@ -84,12 +85,13 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
     <meta name="twitter:image" content={new URL(ogImage, siteUrl).href} />
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', '@id': `${siteUrl}/#person`, name: about.fullName, description: about.shortBio || about.bio, url: siteUrl, sameAs })} />
     <slot name="head" />
+    <noscript><style>.initial-read { display: none !important } [data-reveal] { opacity: 1 !important; translate: none !important }</style></noscript>
   </head>
-  <body data-page={Astro.url.pathname === '/' ? 'home' : 'inner'}>
+  <body data-page={Astro.url.pathname === '/' ? 'home' : 'inner'} data-telemetry={mockData ? undefined : new URL(siteUrl).hostname}>
     <a class="skip" href="#main">Skip to content</a>
     <div id="scroll-progress" aria-hidden="true"></div>
     <div id="route-transition" aria-hidden="true" hidden transition:persist="route-transition"><div class="route-transition-inner"><strong data-transition-title>Hi, I’m N.A.U.</strong></div></div>
-    <div class="initial-read" aria-hidden="true" transition:persist="initial-read"><div class="opening-guide"><Guide state={openingCue.state}/></div><span class="opening-name">Hi, I’m N.A.U.</span><strong class="opening-title">{openingCue.title}</strong><span class="sr" role="status">Loading {openingCue.title}…</span></div>
+    <div class="initial-read" aria-hidden="true"><div class="opening-guide"><Guide state={openingCue.state}/></div><span class="opening-name">Hi, I’m N.A.U.</span><strong class="opening-title">{openingCue.title}</strong><span class="sr" role="status">Loading {openingCue.title}…</span></div>
     <Navbar />
     <main id="main" tabindex="-1" data-view={Astro.url.pathname}><slot /></main>
     {!hideFooter && <Footer profile={about} />}
@@ -98,8 +100,10 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
     <script is:inline>
       (() => {
         const root = document.documentElement
-        try { if (localStorage.getItem('archive:motion') === 'quiet') root.dataset.motion = 'quiet' } catch {}
+        const applyMotion = () => { try { if (localStorage.getItem('archive:motion') === 'quiet') root.dataset.motion = 'quiet' } catch {} }
+        applyMotion()
         const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+        const syncClock = () => { const node = document.querySelector('[data-jakarta-time]'); if (node) node.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' WIB' }
         // Shared by the route handoff below and the section reveals in setup().
         let transitionPhase = 'idle'
         if (!window.__naufalRouteMotionInstalled) {
@@ -111,8 +115,14 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           let transitionWatchdogTimer = 0
           let transitionToken = 0
           let transitionStartedAt = 0
+          let transitionHoldTimer = 0
+          let transitionSwapped = true
+          let transitionHeld = false
+          let coverAnimations = []
           let launcherFlight = null
           const transitionDuration = 1250
+          // The cover is opaque, its title readable and the guide centred here.
+          const transitionHold = 750
           const motionOff = () => reduced.matches || root.dataset.motion === 'quiet'
           const handoffLauncher = (moving, pose = 'greeting') => {
             const launcher = document.querySelector('#ask')
@@ -177,12 +187,48 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           const clearTransitionTimers = () => {
             window.clearTimeout(transitionCleanupTimer)
             window.clearTimeout(transitionWatchdogTimer)
+            window.clearTimeout(transitionHoldTimer)
+          }
+          // Says that a route is still loading without covering the page.
+          const showWaiting = (waiting) => {
+            const transition = getTransition()
+            if (!transition) return
+            const title = transition.querySelector('[data-transition-title]')
+            if (waiting) {
+              if (title) title.textContent = 'Still loading the page…'
+              transition.setAttribute('data-phase', 'waiting')
+            } else if (transition.getAttribute('data-phase') === 'waiting') {
+              transition.removeAttribute('data-phase')
+            } else return
+            transition.hidden = !waiting
+            transition.setAttribute('aria-hidden', String(!waiting))
+          }
+          const animateCover = (transition, title) => {
+            coverAnimations.forEach((animation) => animation.cancel())
+            // Script animations survive the swap, which moves this element.
+            // A CSS animation would start again at that point.
+            coverAnimations = [
+              transition.animate([
+                { opacity: 1, clipPath: 'inset(0)' },
+                { opacity: 1, clipPath: 'inset(0)', offset: .78, easing: 'cubic-bezier(.22,.7,.3,1)' },
+                { opacity: 0, clipPath: 'inset(0 0 100%)' },
+              ], { duration: transitionDuration, fill: 'both' }),
+              title?.animate([
+                { opacity: 0, translate: '0 12px' },
+                { opacity: 0, translate: '0 12px', offset: .2, easing: 'ease' },
+                { opacity: 1, translate: '0 0', offset: .38 },
+                { opacity: 1, translate: '0 0', offset: .76, easing: 'ease' },
+                { opacity: 0, translate: '0 -8px' },
+              ], { duration: transitionDuration, fill: 'both' }),
+            ].filter(Boolean)
           }
           const finishTransition = (token) => {
             if (token !== transitionToken) return
             const transition = getTransition()
             transitionPhase = 'idle'
-            window.clearTimeout(transitionWatchdogTimer)
+            clearTransitionTimers()
+            coverAnimations.forEach((animation) => animation.cancel())
+            coverAnimations = []
             root.removeAttribute('data-route-transition')
             if (transition) {
               transition.removeAttribute('data-active')
@@ -194,82 +240,88 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             syncCompanionVisibility()
             setup()
           }
-          const scheduleTransitionFinish = () => {
-            const transition = getTransition()
-            if (!transition || transitionPhase === 'idle') {
-              handoffLauncher(false)
-              return
-            }
-            const token = transitionToken
-            const remaining = Math.max(0, transitionDuration - (performance.now() - transitionStartedAt))
-            window.clearTimeout(transitionCleanupTimer)
-            transitionCleanupTimer = window.setTimeout(() => finishTransition(token), remaining)
-          }
-          const removeOpeningAfterReveal = () => {
-            if (openingDone) document.querySelector('.initial-read')?.remove()
-          }
           const beginTransition = (event) => {
-            if (motionOff()) return
-            if (transitionPhase === 'traveling') return
+            if (transitionPhase === 'traveling' && !transitionSwapped) return
             const transition = getTransition()
             if (!transition) return
-            if (opening && !openingDone) finishOpening(opening, true)
             clearTransitionTimers()
+            showWaiting(false)
+            const token = ++transitionToken
+            transitionSwapped = false
+            // A newer navigation or a same-page link replaced this one.
+            event?.signal?.addEventListener('abort', () => {
+              if (token !== transitionToken || transitionSwapped) return
+              transitionSwapped = true
+              window.clearTimeout(transitionHoldTimer)
+              showWaiting(false)
+              if (transitionPhase === 'traveling') finishTransition(token)
+            }, { once: true })
+            if (motionOff()) {
+              transitionHoldTimer = window.setTimeout(() => {
+                if (token === transitionToken && !transitionSwapped) showWaiting(true)
+              }, transitionHold)
+              return
+            }
+            if (opening && !openingDone) finishOpening(opening, true)
             const path = event?.to?.pathname || event?.to?.url?.pathname || new URL(event?.to?.url || location.href).pathname
             const [label, pose] = cue(path)
-            const token = ++transitionToken
             transitionStartedAt = performance.now()
             transitionPhase = 'traveling'
+            transitionHeld = false
             const title = transition.querySelector('[data-transition-title]')
             if (title) title.textContent = 'Hi, I’m N.A.U.'
             handoffLauncher(true, pose)
             root.setAttribute('data-route-transition', '')
-            transition.removeAttribute('data-active')
-            transition.removeAttribute('data-phase')
-            void transition.offsetWidth
             transition.hidden = false
             transition.setAttribute('aria-hidden', 'false')
             transition.setAttribute('data-active', '')
             transition.setAttribute('data-phase', 'travel')
+            animateCover(transition, title)
+            // Lifting the cover before the new page is in place would show the
+            // old one again, as if the link had done nothing.
+            transitionHoldTimer = window.setTimeout(() => {
+              if (token !== transitionToken || transitionSwapped) return
+              transitionHeld = true
+              for (const animation of [...coverAnimations, launcherFlight]) {
+                if (animation) { animation.pause(); animation.currentTime = transitionHold }
+              }
+            }, transitionHold)
             // A stalled preparation has no page-load event to clean up the
             // persisted handoff. Fail open so navigation never stays covered.
             transitionWatchdogTimer = window.setTimeout(() => {
-              if (token === transitionToken && transitionPhase === 'traveling') finishTransition(token)
+              if (token !== transitionToken || transitionSwapped) return
+              finishTransition(token)
+              showWaiting(true)
             }, 5000)
             window.setTimeout(() => {
               if (token === transitionToken && transitionPhase !== 'idle' && transition.isConnected && title) title.textContent = label
             }, 300)
           }
-          const restoreTransitionAfterSwap = () => {
-            if (transitionPhase !== 'traveling') return
-            const transition = getTransition()
-            if (!transition) return
-            if (openingDone) {
-              const nextOpening = document.querySelector('.initial-read')
-              if (nextOpening && nextOpening !== opening) nextOpening.remove()
-            }
-            transition.hidden = false
-            transition.setAttribute('aria-hidden', 'false')
-            if (!transition.hasAttribute('data-active')) transition.setAttribute('data-active', '')
-            if (!transition.hasAttribute('data-phase')) transition.setAttribute('data-phase', 'travel')
-            // Persisted nodes are reconciled just after this event. Remove a
-            // completed opening on the next task so it cannot flash over the
-            // destination between swap and page-load.
-            window.setTimeout(removeOpeningAfterReveal, 0)
+          const arrive = () => {
+            transitionSwapped = true
+            window.clearTimeout(transitionHoldTimer)
+            window.clearTimeout(transitionWatchdogTimer)
+            showWaiting(false)
+            applyMotion()
+            syncClock()
+            if (transitionPhase === 'idle') { syncCompanionVisibility(); return }
+            if (transitionHeld) for (const animation of [...coverAnimations, launcherFlight]) animation?.play()
+            const token = transitionToken
+            const remaining = transitionHeld ? transitionDuration - transitionHold
+              : Math.max(0, transitionDuration - (performance.now() - transitionStartedAt))
+            window.clearTimeout(transitionCleanupTimer)
+            transitionCleanupTimer = window.setTimeout(() => finishTransition(token), remaining)
           }
           document.addEventListener('astro:before-preparation', beginTransition)
-          document.addEventListener('astro:after-swap', restoreTransitionAfterSwap)
+          // The opening belongs to the first page of a visit only.
+          document.addEventListener('astro:before-swap', (event) => event.newDocument?.querySelector('.initial-read')?.remove())
+          document.addEventListener('astro:after-swap', arrive)
           document.addEventListener('astro:page-load', () => {
-            // Astro may reconcile persisted attributes after after-swap. Restore
-            // once more at page-load so the handoff cannot disappear mid-route.
-            restoreTransitionAfterSwap()
             // The opening page gets its own arrival reveal. Route navigation
             // uses only the Miss Minutes handoff and section reveals, so a
             // second page-arrive animation cannot replay after the overlay.
             if (transitionToken === 0) markArrival()
             if (transitionPhase === 'idle') syncCompanionVisibility()
-            scheduleTransitionFinish()
-            removeOpeningAfterReveal()
             setup()
           })
         }
@@ -316,28 +368,27 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
         setup()
         if (!window.__naufalShellListenersInstalled) {
           window.__naufalShellListenersInstalled = true
-          document.addEventListener('click', (event) => { if (!(event.target instanceof Element)) return; const menu = document.querySelector('#destinations'); const more = document.querySelector('#more'); if (menu && more && !menu.contains(event.target) && !more.contains(event.target)) { menu.hidden = true; more.setAttribute('aria-expanded','false') } })
-          const clock = () => { const node = document.querySelector('[data-jakarta-time]'); if (node) node.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' WIB' }
-          clock()
-          window.setInterval(clock, 30_000)
+          const closeMenu = (event) => {
+            const menu = document.querySelector('#destinations'); const more = document.querySelector('#more')
+            if (!menu || !more || menu.hidden || !(event.target instanceof Element)) return
+            const inside = menu.contains(event.target) || more.contains(event.target)
+            if (event.type === 'keydown' ? event.key !== 'Escape' : inside) return
+            menu.hidden = true; more.setAttribute('aria-expanded', 'false')
+            if (event.type === 'keydown' && inside) more.focus()
+          }
+          for (const type of ['click', 'focusin', 'keydown']) document.addEventListener(type, closeMenu)
+          syncClock()
+          window.setInterval(syncClock, 30_000)
         }
       })()
     </script>
     <script>
-      import { listenForSounds, soundSettings } from '../features/sound'
-      const sound = document.querySelector<HTMLButtonElement>('#sound')
-      if (sound) soundSettings(sound)
-      listenForSounds()
+      import { mountSound } from '../features/sound'
+      mountSound()
     </script>
     <script>
-      import { trackClick, trackPageView } from '../lib/analytics'
-      const analyticsHost = window as typeof window & { __naufalAnalyticsInstalled?: boolean }
-      if (!analyticsHost.__naufalAnalyticsInstalled) {
-        analyticsHost.__naufalAnalyticsInstalled = true
-        document.addEventListener('click', trackClick, { passive: true })
-        document.addEventListener('astro:page-load', trackPageView)
-        trackPageView()
-      }
+      import { mountTelemetry } from '../features/telemetry'
+      mountTelemetry()
     </script>
     <script>
       import { mountPageInteractions } from '../lib/page-interactions'

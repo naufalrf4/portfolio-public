@@ -1,11 +1,10 @@
-import { analyticsEvent, linkTarget, pageName } from '@/features/telemetry/policy';
+import { analyticsEvent, linkTarget, pageName, telemetryAllowed } from '@/features/telemetry/policy';
 import { getBrowserTimezone } from './submission-context';
 
 let session: string | undefined;
 
 function send(eventType: 'pageview' | 'click', entityType: string, entityId?: string) {
-  const { telemetry } = document.body.dataset;
-  if (telemetry == null || telemetry === 'false') return;
+  if (!telemetryAllowed(document.body.dataset.telemetry, location.hostname, navigator as Navigator & { globalPrivacyControl?: boolean })) return;
   if (!session && typeof crypto.randomUUID === 'function') session = 'public-' + crypto.randomUUID();
   const payload = analyticsEvent({
     page: pageName(location.pathname),
