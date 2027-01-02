@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro'
+import Guide from './Guide.astro'
+interface Props { label: string; title: string; retry: string }
+const { label, title, retry } = Astro.props
+---
+<section class="region" aria-labelledby="service-notice-title">
+  <div class="wrap small-page">
+    <div class="recovery">
+      <div class="night"><Guide state="error"/></div>
+      <div>
+        <span class="section-signal">{label}</span>
+        <h1 id="service-notice-title">{title}<span class="period">.</span></h1>
+        <p class="lead"><slot /></p>
+        <div class="actions">
+          <a class="btn" href={retry} data-astro-reload>Try again <Icon name="refresh-cw" size={18}/></a>
+          <a class="line-link" href="/contact">Contact Naufal <Icon name="arrow-up-right" size={17}/></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

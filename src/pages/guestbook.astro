@@ -1,9 +1,10 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro'
 import Guestbook from '../features/guestbook/Guestbook.astro'
-import { getGuestbookEntries, ApiFetchFailedError } from '../lib/api'
-import { serviceUnavailableResponse } from '../lib/site'
-let data
-try { data = await getGuestbookEntries() } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+import { OPTIONAL_TIMEOUT_MS, getAboutSafe, getGuestbookEntries, orNull } from '../lib/api'
+void getAboutSafe(Astro.request) // starts the footer profile alongside the entries
+// Leaving a note does not need the list, so the page stays up without it.
+const data = await orNull(getGuestbookEntries(OPTIONAL_TIMEOUT_MS))
+if (!data) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
-<PageLayout title="Guestbook" description="Notes from visitors to Naufal’s engineering archive." canonicalUrl="/guestbook"><Guestbook entries={data.entries} unavailable={false} /></PageLayout>
+<PageLayout title="Guestbook" description="Notes from visitors to Naufal’s engineering archive." canonicalUrl="/guestbook"><Guestbook entries={data?.entries ?? []} unavailable={!data} /></PageLayout>

@@ -1,0 +1,16 @@
+---
+// Pages rewrite here when Admin cannot supply the data they depend on.
+import PageLayout from '../layouts/PageLayout.astro'
+import ServiceNotice from '../components/ServiceNotice.astro'
+import { skipAbout } from '../lib/api'
+import { failureHeaders } from '../lib/site'
+skipAbout(Astro.request)
+Astro.response.status = 503
+for (const [name, value] of Object.entries(failureHeaders)) Astro.response.headers.set(name, value)
+const origin = Astro.originPathname.replace(/\/$/, '')
+const retry = origin === '/503' ? '/' : origin || '/'
+---
+<PageLayout title="Temporarily unavailable" description="This page could not be loaded right now." noindex>
+  <Fragment slot="head"><noscript><style is:inline>.initial-read { display: none !important }</style></noscript></Fragment>
+  <ServiceNotice label="503 · Archive offline" title="This page couldn’t load" retry={retry}>The archive isn’t responding right now. Try again in a minute, or get in touch with Naufal directly.</ServiceNotice>
+</PageLayout>

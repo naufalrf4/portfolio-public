@@ -1,9 +1,9 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro'
 import WorkArchive from '../../features/work/WorkArchive.astro'
-import { getProjects, ApiFetchFailedError } from '../../lib/api'
-import { serviceUnavailableResponse } from '../../lib/site'
+import { getProjects, getAboutSafe, ApiFetchFailedError } from '../../lib/api'
+void getAboutSafe(Astro.request) // starts the footer profile alongside the record
 let data
-try { data = await getProjects() } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+try { data = await getProjects() } catch (error) { if (error instanceof ApiFetchFailedError) return Astro.rewrite('/503'); throw error }
 ---
 <PageLayout title="Work archive" description="Selected software, IoT, automation and AI projects by Naufal Rizqullah Firdaus." canonicalUrl="/projects"><WorkArchive projects={data.projects} /></PageLayout>

@@ -1,13 +1,13 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro'
 import PublicationDetail from '../../features/publications/PublicationDetail.astro'
-import { getBlogs, ApiFetchFailedError } from '../../lib/api'
-import { serviceUnavailableResponse } from '../../lib/site'
+import { getBlogs, getAboutSafe, ApiFetchFailedError } from '../../lib/api'
 import MissingRecord from '../../components/MissingRecord.astro'
 
 const id = Astro.params.id || ''
+void getAboutSafe(Astro.request) // starts the footer profile alongside the record
 let data
-try { data = await getBlogs() } catch (error) { if (error instanceof ApiFetchFailedError) return serviceUnavailableResponse(); throw error }
+try { data = await getBlogs() } catch (error) { if (error instanceof ApiFetchFailedError) return Astro.rewrite('/503'); throw error }
 const blog = data.blogs.find((item) => item.id === id)
 if (!blog) Astro.response.status = 404
 const plate = ({

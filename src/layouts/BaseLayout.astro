@@ -40,7 +40,7 @@ interface Props {
 }
 const { title: rawTitle, description, ogImage = '/assets/profile/portrait.webp', ogImageAlt = 'Naufal Rizqullah Firdaus', canonicalUrl, ogType = 'website', noindex = false, hideFooter = false, hideAssistant = false } = Astro.props
 const siteUrl = getSiteUrl()
-const about = await getAboutSafe()
+const about = await getAboutSafe(Astro.request)
 const fullTitle = rawTitle === 'NaufalRF' ? rawTitle : `${rawTitle} · NaufalRF`
 const canonical = noindex && !canonicalUrl ? undefined : new URL(canonicalUrl || Astro.url.pathname || '/', siteUrl).href
 const sameAs = about.socialLinks?.map((link) => link.url).filter((url) => Boolean(url) && !url.startsWith('mailto:')) ?? []

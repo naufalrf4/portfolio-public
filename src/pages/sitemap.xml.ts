@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getBlogs, getProjects } from '../lib/api';
+import { getBlogs, getProjects, orNull } from '../lib/api';
 import { getSiteUrl } from '../lib/site';
 
 interface SitemapEntry {
@@ -47,9 +47,9 @@ export const GET: APIRoute = async () => {
   // The sitemap must stay servable even when Admin is unreachable: a sitemap
   // that 500s teaches crawlers the whole URL set is gone, while a static-only
   // sitemap merely under-reports until the next fetch succeeds.
-  const [projectsResult, blogsResult] = await Promise.allSettled([getProjects(), getBlogs()]);
-  const projects = projectsResult.status === 'fulfilled' ? projectsResult.value.projects : [];
-  const blogs = blogsResult.status === 'fulfilled' ? blogsResult.value.blogs : [];
+  const [projectsResult, blogsResult] = await Promise.all([orNull(getProjects()), orNull(getBlogs())]);
+  const projects = projectsResult?.projects ?? [];
+  const blogs = blogsResult?.blogs ?? [];
 
   const newestProjectUpdate = projects
     .map((project) => toW3cDate(project.updatedAt))
@@ -93,7 +93,7 @@ ${[...staticEntries, ...projectEntries].map(renderEntry).join('\n')}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=600, stale-while-revalidate=3600',
+      'Cache-Control': projectsResult && blogsResult ? 'public, max-age=600, stale-while-revalidate=3600' : 'no-store',
     },
   });
 };
