@@ -1,0 +1,14 @@
+---
+// Shown for unexpected errors. Uses no Admin data and never prints the error.
+import PageLayout from '../layouts/PageLayout.astro'
+import ServiceNotice from '../components/ServiceNotice.astro'
+import { skipAbout } from '../lib/api'
+skipAbout(Astro.request)
+Astro.response.status = 500
+Astro.response.headers.set('Cache-Control', 'no-store')
+const retry = ['/500', '/api/'].some((path) => Astro.url.pathname.startsWith(path)) ? '/' : Astro.url.pathname
+---
+<PageLayout title="Something went wrong" description="This page could not be shown." noindex>
+  <Fragment slot="head"><noscript><style is:inline>.initial-read { display: none !important }</style></noscript></Fragment>
+  <ServiceNotice label="500 · Unexpected error" title="Something went wrong" retry={retry}>This page hit an error and couldn’t be shown. Try again, or get in touch with Naufal if it keeps happening.</ServiceNotice>
+</PageLayout>
