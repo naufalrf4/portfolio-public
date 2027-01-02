@@ -85,6 +85,15 @@
 .assistant-head strong {
   margin-right: auto;
 }
+.assistant-head [data-clear-chat] {
+  padding-inline: 12px;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.assistant-head [data-clear-chat][hidden] {
+  display: none;
+}
 .chat-body {
   display: flex;
   flex-direction: column;
@@ -251,21 +260,28 @@
   border-block: 4px solid #302919;
 }
 .full-chat {
-  padding: clamp(36px, 5.5vw, 78px) 0;
-  display: grid;
-  grid-template-columns: 45% 55%;
-  align-items: stretch;
-  max-width: 1120px;
+  width: 100%;
 }
-.full-chat .chat-body {
-  border: 1px solid #626347;
-  border-left: 0;
-  border-radius: 0 13px 13px 0;
+.full-chat [data-close-assistant] {
+  display: none;
+}
+.full-chat #assistant {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+/* One frame for both halves, so their edges meet. */
+.guide-stage,
+.full-chat #assistant {
+  border: 5px solid #322419;
   box-shadow:
-    0 0 0 2px #ebc28a,
-    0 0 0 5px #563821,
-    0 6px 0 4px #302217,
-    0 18px 38px #25170f51;
+    0 0 0 2px #e7bd83,
+    0 0 0 5px #55371d,
+    0 6px 0 4px #302217;
 }
 .full-chat .guide-display {
   display: none;
@@ -280,11 +296,6 @@
   position: relative;
   overflow: hidden;
   border-radius: 13px 0 0 13px;
-  border: 5px solid #322419;
-  box-shadow:
-    0 0 0 2px #e7bd83,
-    0 0 0 5px #55371d,
-    0 6px 0 4px #302217;
   z-index: 1;
   background:
     linear-gradient(127deg, #fff7d208 5%, #ffe3af0c 31%, transparent 31.2%),
@@ -386,14 +397,13 @@
   .assistant-head strong {
     font-size: clamp(0.89rem, 4.3vw, 1rem);
   }
-  .full-chat {
-    display: block;
-    padding: 21px 0 26px;
-  }
   .guide-stage {
     height: 119px;
     padding: 14px 14px 14px 36%;
     border-radius: 10px 10px 0 0;
+    box-shadow:
+      0 0 0 2px #e7bd83,
+      0 0 0 5px #55371d;
     align-items: flex-start;
   }
   .guide-stage h1 {
@@ -416,11 +426,11 @@
     margin: 0;
     left: 4%;
   }
-  .full-chat .chat-body {
-    height: clamp(405px, calc(100dvh - var(--head) - var(--bottom) - 158px), 640px);
-    min-height: 0;
-    border: 1px solid #626347;
+  .full-chat #assistant {
     border-radius: 0 0 10px 10px;
+  }
+  .full-chat #assistant .chat-body {
+    height: clamp(330px, calc(100dvh - var(--head) - var(--bottom) - 230px), 610px);
   }
   .guide-display .portrait {
     width: 82px;
@@ -454,6 +464,41 @@
   }
   .compose {
     padding: 11px;
+  }
+}
+/* The opposite of the phone layout above: both halves share one row. */
+@media (min-width: 961px), (min-width: 701px) and (min-height: 501px) {
+  .full-chat {
+    display: grid;
+    grid-template-columns: 38% 62%;
+    grid-template-rows: clamp(480px, calc(100dvh - 200px), 640px);
+    width: min(calc(100% - var(--pad) * 2), 980px);
+  }
+  .guide-stage {
+    padding: 24px;
+  }
+  .guide-stage h1 {
+    font-size: clamp(2.1rem, 3.7vw, 3.45rem);
+  }
+  .guide-stage .projection {
+    width: 82%;
+    margin-block: 2% 1%;
+  }
+  .full-chat #assistant {
+    border-radius: 0 13px 13px 0;
+    /* Browsers size a dialog to its content, which ignores the row height. */
+    height: 100%;
+  }
+  .full-chat #assistant .chat-body {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+@media (min-width: 1051px) {
+  .full-chat {
+    grid-template-columns: 44% 56%;
   }
 }
 @media (max-width: 354px) {

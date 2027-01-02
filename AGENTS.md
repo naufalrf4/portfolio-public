@@ -98,7 +98,7 @@ Writes and privacy
 
 Interface
 
-- N.A.U. is one dialog, opened by the launcher on every page except `/chat`, which shows the same dialog in the page. It asks the AI through `/api/rag/chat`. When the AI cannot answer, it says so and labels its prewritten reply as fixed. It sends nothing to Naufal without an explicit Confirm.
+- N.A.U. is one dialog, opened by the launcher on every page except `/chat`, which shows the same dialog in the page. It asks the AI through `/api/rag/chat`. When the AI cannot answer, it says so and labels its prewritten reply as fixed. It sends nothing to Naufal without an explicit Confirm. **Clear chat** drops the messages and the session ID, and is disabled while a confirmed request has no result.
 - Only the launcher and the route cover persist across in-site navigation. Every other element is replaced, so bind listeners again on `astro:page-load` or look elements up when they are needed.
 - Sound is optional, off by default and stored as `archive:sound`. There is no ambient audio.
 - There is no live cursor presence on this site.

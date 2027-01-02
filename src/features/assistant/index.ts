@@ -12,6 +12,8 @@ interface View {
   transcript: HTMLElement
   form: HTMLFormElement
   input: HTMLInputElement
+  clear: HTMLButtonElement
+  status: HTMLElement
 }
 
 // Each page renders its own dialog while this module lives for the whole visit.
@@ -23,6 +25,7 @@ let slot: SlotOption | undefined
 let choices: HTMLElement | undefined
 let request: AbortController | undefined
 let busy = false
+let deciding = false
 let tracked = false
 let installed = false
 
@@ -64,6 +67,13 @@ function reveal(row: HTMLElement) {
   transcript.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
+function syncClear() {
+  if (!view) return
+  view.clear.hidden = !rows.length
+  // A sent request must still be able to show its result.
+  view.clear.disabled = deciding
+}
+
 function say(text: string, { visitor = false, links = [] as ChatLink[], extra = [] as HTMLElement[] } = {}) {
   const row = document.createElement('div')
   row.className = `message ${visitor ? 'visitor' : 'reply'}`
@@ -73,6 +83,7 @@ function say(text: string, { visitor = false, links = [] as ChatLink[], extra = 
   row.append(...extra)
   rows.push(row)
   view?.transcript.append(row)
+  syncClear()
   reveal(row)
   return row
 }
@@ -82,6 +93,7 @@ function drop(row: HTMLElement | undefined) {
   row.remove()
   const index = rows.indexOf(row)
   if (index >= 0) rows.splice(index, 1)
+  syncClear()
 }
 
 function options(buttons: HTMLElement[]) {
@@ -146,6 +158,7 @@ async function ask(message: string, label = message) {
   if (unanswered?.message === message) unanswered.rows.forEach(drop)
   else unanswered?.rows[1]?.querySelector('.confirmation')?.remove()
   unanswered = undefined
+  view.status.textContent = ''
   const question = say(label, { visitor: true })
   if (view.input.value.trim() === message) view.input.value = ''
   setBusy(true)
@@ -187,10 +200,26 @@ async function ask(message: string, label = message) {
     // Closed or left before the answer came back: keep the question as a draft.
     done()
     drop(question)
-    restore()
+    if (current.signal.reason !== cleared) restore()
   } finally {
     if (request === current) { request = undefined; setBusy(false) }
   }
+}
+
+const cleared = 'cleared'
+
+/** Forgets the conversation here. Without its session ID the next question starts a new one. */
+function clearChat() {
+  if (!view || deciding) return
+  request?.abort(cleared)
+  rows.splice(0).forEach((row) => row.remove())
+  sessionId = slot = choices = unanswered = undefined
+  view.input.value = ''
+  view.status.textContent = 'Conversation cleared.'
+  view.transcript.scrollTop = 0
+  // The button hides itself, so keep focus in the dialog.
+  view.transcript.focus({ preventScroll: true })
+  syncClear()
 }
 
 const sent: Record<string, string> = {
@@ -201,10 +230,12 @@ const sent: Record<string, string> = {
 
 async function decide(action: PendingAction, confirm: boolean) {
   if (busy) return
+  deciding = true
   setBusy(true)
   const done = pending(confirm ? 'Sending…' : 'Cancelling…', 'Still waiting for a result.')
   // Never aborted: stopping here would hide whether the request went through.
   const result = await post('chat/confirm', { sessionId: action.sessionId, actionId: action.actionId, confirm }, confirmLimit)
+  deciding = false
   done()
   setBusy(false)
   if (!result.ok && result.reason === 'limited') {
@@ -248,9 +279,13 @@ export function mountAssistant() {
   const transcript = dialog?.querySelector<HTMLElement>('.transcript')
   const form = dialog?.querySelector<HTMLFormElement>('.compose')
   const input = form?.querySelector<HTMLInputElement>('#question')
-  if (dialog && transcript && form && input && view?.dialog !== dialog) {
-    view = { dialog, transcript, form, input }
+  const clear = dialog?.querySelector<HTMLButtonElement>('[data-clear-chat]')
+  const status = dialog?.querySelector<HTMLElement>('[role="status"]')
+  if (dialog && transcript && form && input && clear && status && view?.dialog !== dialog) {
+    view = { dialog, transcript, form, input, clear, status }
     transcript.append(...rows)
+    syncClear()
+    clear.addEventListener('click', clearChat)
     setBusy(busy)
     launcher()?.setAttribute('aria-expanded', 'false')
     const close = () => { if (dialog.open) dialog.close() }

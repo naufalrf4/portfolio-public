@@ -207,6 +207,72 @@ export default {
     assert.equal(new URL(page.url()).pathname, '/chat')
     assert.equal(await page.locator('[data-close-assistant]').isVisible(), false)
   },
+  async 'chat page panels line up at every width'({ open, origin }) {
+    const page = await visit(open)
+    await openChat(page, origin)
+    const box = (selector) => page.locator(selector).evaluate((node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom } })
+    for (const [width, height] of [[1440, 900], [1139, 712], [1024, 768], [768, 1024], [701, 900]]) {
+      await page.setViewportSize({ width, height })
+      const stage = await box('.guide-stage'), chat = await box('#assistant'), send = await box('.compose button')
+      assert.ok(Math.abs(stage.top - chat.top) < 1 && Math.abs(stage.bottom - chat.bottom) < 1, `${width}: ${JSON.stringify({ stage, chat })}`)
+      assert.ok(Math.abs(stage.right - chat.left) < 1, `${width}: panels are apart`)
+      assert.ok(send.bottom <= chat.bottom && send.bottom <= height, `${width}: the send button is out of view`)
+    }
+    for (const [width, height] of [[390, 844], [320, 640], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      const stage = await box('.guide-stage'), chat = await box('#assistant')
+      assert.ok(Math.abs(stage.left - chat.left) < 1 && Math.abs(stage.right - chat.right) < 1 && Math.abs(stage.bottom - chat.top) < 1, `${width}: ${JSON.stringify({ stage, chat })}`)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: overflow`)
+      if (height === 844) assert.ok((await box('.compose button')).bottom <= (await box('#masthead .pocket')).top, 'the send button is behind the dock')
+    }
+  },
+  async 'clear chat starts a new conversation and stops a waiting answer'({ open, origin, admin }) {
+    const page = await visit(open)
+    await openChat(page, origin)
+    const clear = page.getByRole('button', { name: 'Clear chat' })
+    assert.equal(await clear.count(), 0)
+    admin.set({ '/rag/chat': answer({ pendingAction: action() }) })
+    await say(page, 'First')
+    await settled(page)
+    await page.fill('#question', 'Half a thought')
+    await clear.click()
+    assert.equal(await page.locator('.transcript .message').count(), 1)
+    assert.equal(await page.inputValue('#question'), '')
+    assert.equal(await clear.count(), 0)
+    assert.equal(await page.locator('#assistant [role="status"]').textContent(), 'Conversation cleared.')
+    assert.equal(await page.evaluate(() => document.activeElement.className), 'transcript')
+    admin.set({ '/rag/chat': { ...answer({ message: 'Too late.' }), delay: 1500 } })
+    await say(page, 'Second')
+    await page.waitForSelector('.transcript [data-pending]')
+    await clear.click()
+    await page.waitForTimeout(1800)
+    assert.equal(await page.locator('.transcript .message').count(), 1)
+    assert.equal(await page.inputValue('#question'), '')
+    admin.set({ '/rag/chat': answer() })
+    await say(page, 'Third')
+    assert.equal(await settled(page), 'He builds web and IoT systems.')
+    // No session ID: the service must not continue the cleared conversation.
+    assert.deepEqual(JSON.parse(calls(admin, '/rag/chat').at(-1).body), { message: 'Third' })
+    await follow(page, '/projects')
+    await page.waitForTimeout(1400)
+    await page.click('#ask')
+    await clear.click()
+    assert.equal(await page.locator('.transcript .message').count(), 1)
+    assert.deepEqual(page.errors, [])
+  },
+  async 'clear chat waits while a confirmed request has no result yet'({ open, origin, admin }) {
+    const page = await visit(open)
+    await openChat(page, origin)
+    admin.set({ '/rag/chat': answer({ pendingAction: action() }), '/rag/chat/confirm': { status: 200, body: { success: true, message: 'ok' }, delay: 1500 } })
+    await say(page, 'Book a call')
+    await settled(page)
+    await page.getByRole('button', { name: 'Confirm' }).click()
+    await page.waitForSelector('.transcript [data-pending]')
+    const clear = page.getByRole('button', { name: 'Clear chat' })
+    assert.equal(await clear.isDisabled(), true)
+    assert.match(await settled(page), /booking request was sent/)
+    assert.equal(await clear.isEnabled(), true)
+  },
   async 'pages are readable without JavaScript'({ open, origin }) {
     const page = await open({ javaScriptEnabled: false })
     for (const path of ['/', '/contact']) {

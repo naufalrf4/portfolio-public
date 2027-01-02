@@ -3,11 +3,12 @@ import Guide from './Guide.astro'
 import Icon from './Icon.astro'
 ---
 <dialog id="assistant" aria-labelledby="assistant-title">
-  <header class="assistant-head"><strong id="assistant-title">Ask N.A.U.</strong><span class="mono">Neural Archive Utility</span><button type="button" class="icon-btn" data-close-assistant aria-label="Close assistant"><Icon name="x"/></button></header>
+  <header class="assistant-head"><strong id="assistant-title">Ask N.A.U.</strong><button type="button" class="icon-btn" data-clear-chat hidden>Clear chat</button><button type="button" class="icon-btn" data-close-assistant aria-label="Close assistant"><Icon name="x"/></button></header>
   <div class="chat-body">
     <div class="guide-display night"><div class="portrait"><Guide state="greeting" /></div><div><b>N.A.U.</b><span>AI answers about Naufal</span></div></div>
     <p class="demo-note"><Icon name="info" size={16}/><span>Answers are written by AI and may be wrong. For anything important, <a href="/contact">ask Naufal</a>.</span></p>
     <div class="transcript" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"><div class="message reply"><p>Hi, I’m N.A.U. I can point you to projects, experience, publications or contact options.</p></div></div>
+    <p class="sr" role="status"></p>
     <div class="ask-starters"><button type="button">Show me IoT projects</button><button type="button">Where does Naufal work?</button><button type="button">Book a call</button></div>
     <form class="compose"><label class="sr" for="question">Ask about Naufal’s work</label><input id="question" required maxlength="500" autocomplete="off" placeholder="Ask about my work…" /><button type="submit" class="icon-btn" aria-label="Send question"><Icon name="send" size={19}/></button></form>
   </div>
