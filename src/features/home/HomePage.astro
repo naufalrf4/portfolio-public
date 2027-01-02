@@ -17,9 +17,10 @@ interface Props {
   blogs: BlogLink[]
   guestbook: GuestbookEntry[]
   achievements?: Achievement[]
-  unavailable?: boolean
+  /** Feeds that failed to load. Their sections show a notice instead of an empty state. */
+  unavailable?: { about?: boolean; projects?: boolean; blogs?: boolean; guestbook?: boolean }
 }
-const { about, projects, blogs, guestbook, achievements = [], unavailable = false } = Astro.props
+const { about, projects, blogs, guestbook, achievements = [], unavailable = {} } = Astro.props
 const portrait = resolveMediaUrl(about.avatarUrl, '/assets/profile/portrait.webp') || '/assets/profile/portrait.webp'
 const work = (about.experience ?? []).filter((item) => isExperienceCategory(item, 'work')).sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))
 const roles = about.roles?.length ? about.roles : ['System & Automation Engineer', 'IoT System Developer', 'AI Workflow Engineer']
@@ -70,7 +71,7 @@ const skillsFor = (group: typeof toolkitGroups[number]) => (about.skills ?? []).
 
   <section class="home-notes" id="publications" data-reveal aria-labelledby="publications-title"><div class="wrap"><div class="section-head"><div><Signal index="04" label="Latest publications"/><h2 id="publications-title">Notes from the workbench.</h2></div><Link href="/publications" label="Read all" symbol="arrow-up-right"/></div><div class="journal-grid">{blogs.slice(0,3).map((blog, index) => <a class="paper-card" href={blog.url} target="_blank" rel="noreferrer"><span class="mono">{String(index + 1).padStart(2,'0')} · {blog.category || 'Engineering'}</span><h3>{blog.title}</h3><p>{blog.description}</p><span class="line-link">Read article <Icon name="arrow-up-right" size={16}/></span></a>)}</div></div></section>
 
-  <div id="guestbook"><BoardPreview entries={guestbook} unavailable={unavailable}/></div>
+  <div id="guestbook"><BoardPreview entries={guestbook} unavailable={Boolean(unavailable.guestbook)}/></div>
 
   <section class="closing night" id="contact" data-reveal aria-labelledby="closing-title"><div class="wrap"><div><Signal index="06" label="Communication station"/><h2 id="closing-title">Have a good problem<span class="period">?</span></h2><p>Send the rough version. I’m interested in the constraints, the context and what a useful handover looks like.</p><div class="actions"><a class="btn" href="/contact">Start a conversation <Icon name="arrow-right" size={18}/></a><a class="line-link" href="/contact?tab=booking">Book a call <Icon name="calendar-days" size={17}/></a></div></div><div class="plate"><Art name="CommunicationRelay"/></div></div></section>
 </div>
