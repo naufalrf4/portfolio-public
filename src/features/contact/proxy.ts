@@ -4,6 +4,7 @@ import { buildSubmissionProxyHeaders } from '@/lib/submission-context'
 import { adminApiUrl } from '@/services/server/config'
 import { readBody } from '@/services/server/body'
 import { endTime } from './slots'
+import { fetchUpstream } from '@/services/server/upstream'
 
 type Channel = 'contact' | 'bookings'
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -74,8 +75,8 @@ export const availableTimes: APIRoute = async ({ url }) => {
   const [days = '14', duplicate] = url.searchParams.getAll('days')
   if (duplicate !== undefined || !/^(?:[1-9]|[1-8]\d|90)$/.test(days)) return failure(400, 'VALIDATION_ERROR')
   try {
-    const response = await fetch(`${adminApiUrl}/api/v1/public/bookings/available?days=${days}`, {
-      signal: AbortSignal.timeout(8000), redirect: 'error', cache: 'no-store',
+    const response = await fetchUpstream(`${adminApiUrl}/api/v1/public/bookings/available?days=${days}`, {
+      signal: AbortSignal.timeout(8000), cache: 'no-store',
     })
     if (!response.ok) return failure(response.status)
     const envelope = await response.json()
@@ -119,8 +120,8 @@ export function submission(channel: Channel): APIRoute {
         timezone: body.timezone,
         clientAddress,
       })
-      const response = await fetch(`${adminApiUrl}/api/v1/public/${channel}`, {
-        method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20_000),
+      const response = await fetchUpstream(`${adminApiUrl}/api/v1/public/${channel}`, {
+        method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000),
       })
       const result = await response.json()
       if (!response.ok) return rejection(channel, response.status, result?.error)

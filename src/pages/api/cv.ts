@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getAbout } from '../../lib/api'
 import { applyRateLimitHeaders, getClientIp, getRateLimitState } from '../../lib/rate-limit'
+import { fetchUpstream } from '@/services/server/upstream'
 
 const MAX_RESUME_BYTES = 25 * 1024 * 1024
 const RATE_LIMIT_CONFIG = { maxRequests: 12, windowMs: 60_000 }
@@ -46,7 +47,7 @@ export const GET: APIRoute = async ({ request, clientAddress }) => {
     const resumeUrl = isAllowedResumeUrl(about.resumeUrl)
     if (!resumeUrl) return errorResponse(404, 'CV unavailable.', rateLimit)
 
-    const upstream = await fetch(resumeUrl, { redirect: 'error', signal: controller.signal })
+    const upstream = await fetchUpstream(resumeUrl, { signal: controller.signal })
     if (!upstream.ok) return errorResponse(502, 'CV source unavailable.', rateLimit)
 
     const contentLength = Number(upstream.headers.get('content-length'))

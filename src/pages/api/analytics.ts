@@ -3,6 +3,7 @@ import { analyticsEvent } from '@/features/telemetry/policy';
 import { buildSubmissionProxyHeaders } from '@/lib/submission-context';
 import { adminApiUrl } from '@/services/server/config';
 import { readBody } from '@/services/server/body';
+import { fetchUpstream } from '@/services/server/upstream';
 
 function failure(status: number) {
   return Response.json({ success: false, error: { message: 'Analytics event not accepted.' } }, { status });
@@ -24,11 +25,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   headers.delete('user-agent');
   headers.delete('accept-language');
   try {
-    const response = await fetch(adminApiUrl + '/api/v1/public/analytics', {
+    const response = await fetchUpstream(adminApiUrl + '/api/v1/public/analytics', {
       method: 'POST',
       body: JSON.stringify(payload),
       headers,
-      redirect: 'error',
       signal: AbortSignal.timeout(4000),
     });
     if (!response.ok) return failure(response.status);

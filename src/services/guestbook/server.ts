@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro'
 import { buildSubmissionProxyHeaders } from '@/lib/submission-context'
 import { adminApiUrl, adminPublicUrl, allowWrites, isLocal, siteUrl, turnstileSiteKey } from '@/services/server/config'
+import { fetchUpstream } from '@/services/server/upstream'
 
 export const flowCookie = '__Host-nau-public-flow'
 export const sessionCookie = '__Host-nau-public-guest'
@@ -60,11 +61,10 @@ export function adminRequest(
   headers.delete('sec-fetch-dest')
   const form = body instanceof URLSearchParams
   if (form) headers.set('Content-Type', 'application/x-www-form-urlencoded')
-  return fetch(`${adminApiUrl}/api/v1/public/${path}`, {
+  return fetchUpstream(`${adminApiUrl}/api/v1/public/${path}`, {
     method: body ? 'POST' : 'GET',
     body: form ? body : JSON.stringify(body),
     headers,
-    redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(10_000),
   })

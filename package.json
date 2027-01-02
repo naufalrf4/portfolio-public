@@ -9,7 +9,9 @@
     "preview": "astro preview --host 0.0.0.0 --port 3000",
     "astro": "astro",
     "test": "bun test src",
-    "check": "astro check"
+    "check": "astro check",
+    "acceptance": "node tests/acceptance/run.mjs",
+    "gate": "bun run check && bun run test && bun run acceptance"
   },
   "dependencies": {
     "@astrojs/node": "9.5.5",

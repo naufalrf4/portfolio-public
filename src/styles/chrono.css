@@ -412,9 +412,11 @@
     padding: 0;
   }
   .chrono-date {
+    grid-area: 1 / 2;
     padding-top: 15px;
   }
   .chrono-label {
+    grid-area: 2 / 2;
     padding: 3px 6px 15px 0;
   }
   .chrono-trace {

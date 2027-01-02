@@ -100,6 +100,8 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
         const root = document.documentElement
         try { if (localStorage.getItem('archive:motion') === 'quiet') root.dataset.motion = 'quiet' } catch {}
         const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+        // Shared by the route handoff below and the section reveals in setup().
+        let transitionPhase = 'idle'
         if (!window.__naufalRouteMotionInstalled) {
           window.__naufalRouteMotionInstalled = true
           let opening = document.querySelector('.initial-read')
@@ -109,7 +111,6 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           let transitionWatchdogTimer = 0
           let transitionToken = 0
           let transitionStartedAt = 0
-          let transitionPhase = 'idle'
           let launcherFlight = null
           const transitionDuration = 1250
           const motionOff = () => reduced.matches || root.dataset.motion === 'quiet'
