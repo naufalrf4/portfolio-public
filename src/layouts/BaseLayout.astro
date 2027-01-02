@@ -316,6 +316,12 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           // The opening belongs to the first page of a visit only.
           document.addEventListener('astro:before-swap', (event) => event.newDocument?.querySelector('.initial-read')?.remove())
           document.addEventListener('astro:after-swap', arrive)
+          // Back can restore this page exactly as it was left, mid-handoff included.
+          window.addEventListener('pageshow', (event) => {
+            if (!event.persisted) return
+            showWaiting(false)
+            finishTransition(transitionToken)
+          })
           document.addEventListener('astro:page-load', () => {
             // The opening page gets its own arrival reveal. Route navigation
             // uses only the Miss Minutes handoff and section reveals, so a

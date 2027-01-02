@@ -44,6 +44,7 @@
   /* Flex lets a short last row fill the bench whatever the number of keys. */
   display: flex;
   flex-wrap: wrap;
+  margin-top: 18px;
   padding: 7px 8px 10px;
   gap: 8px;
   background: linear-gradient(103deg, #453829, #282821 76%);

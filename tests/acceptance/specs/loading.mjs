@@ -120,6 +120,11 @@ export default {
     assert.ok(body.includes('Something went wrong') && !/\bat .+:\d+:\d+/.test(body))
     assert.equal(admin.requests.length, 0)
   },
+  async 'an evenly slow Admin still gets a home page with the profile'({ get, admin }) {
+    admin.set({ '*': { delay: 2600 } })
+    const { body } = await html(get, '/', 200)
+    assert.ok(body.includes('couldn’t load') && body.trimEnd().endsWith('</html>'))
+  },
   async 'each page asks for the profile once and never waits twice'({ get, admin }) {
     for (const path of ['/', '/about', '/contact', '/projects', '/publications', '/guestbook', '/chat']) {
       admin.set()

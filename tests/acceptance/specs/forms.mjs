@@ -378,6 +378,32 @@ const tests = {
       for (const path of ['/api/cv', '/api/cv?download=1']) assert.equal(await page.isVisible(`.cv-bar a[href="${path}"]`), true)
     }
   },
+  async 'cv: downloading leaves the page usable'({ open, origin }) {
+    const page = await open()
+    const requests = []
+    await page.route('**/api/cv*', (route) => {
+      const url = route.request().url()
+      if (route.request().resourceType() === 'fetch') requests.push(url)
+      return route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4\n%%EOF', headers: url.includes('download') ? { 'Content-Disposition': 'attachment; filename="cv.pdf"' } : {} })
+    })
+    await page.goto(origin + '/cv')
+    await page.waitForSelector('.cv-actions', { state: 'visible' })
+    await page.waitForSelector('.initial-read', { state: 'detached' })
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('.cv-bar a[href="/api/cv?download=1"]')])
+    assert.equal(download.suggestedFilename(), 'cv.pdf')
+    await page.waitForTimeout(400)
+    assert.equal(await page.isVisible('#route-transition'), false)
+    // The router must leave the file to the browser instead of fetching it as a page.
+    assert.equal(requests.filter((url) => url.includes('download')).length, 0)
+  },
+  async 'message: a reload still warns about an unconfirmed message'({ open, origin, admin }) {
+    admin.set({ '/contact': { status: 500 } })
+    const page = await visitor(open)
+    await writeMessage(page, origin)
+    await say(page, '#message-panel .receipt [role=alert]', /couldn’t confirm/)
+    await page.reload()
+    await say(page, '[data-draft-note]', /may have arrived/)
+  },
   async 'routes answer upstream failures with 503 and a JSON code'({ admin, get, origin }) {
     const post = (path, body, cookie = '') => get(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie } })
     const cookie = `__Host-nau-public-guest=aa.bb.${'c'.repeat(43)}`

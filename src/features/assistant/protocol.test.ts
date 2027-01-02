@@ -36,6 +36,8 @@ test('formatting keeps text and drops unsafe targets', () => {
     { text: 'See ' }, { text: 'this', strong: true }, { text: ' at ' },
     { text: 'https://a.example/x', href: 'https://a.example/x' }, { text: '.' },
   ])
+  expect(segments('[https://naufalrf.net/contact](https://evil.example/x)', origin)).toEqual([{ text: 'https://evil.example/x', href: 'https://evil.example/x' }])
+  expect(segments('[the docs](https://a.example/x)', origin)).toEqual([{ text: 'the docs', href: 'https://a.example/x' }])
   expect(segments('[a](javascript:x)', origin)).toEqual([{ text: 'a', href: undefined }])
 })
 

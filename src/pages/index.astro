@@ -5,7 +5,8 @@ import { FALLBACK_ABOUT, OPTIONAL_TIMEOUT_MS, getAchievements, getBlogs, getGues
 import { SITE_DESCRIPTION } from '../lib/seo'
 // Every feed here is optional: one that fails leaves a notice in its own section.
 const feeds = await Promise.all([
-  orNull(getPageAbout(Astro.request, OPTIONAL_TIMEOUT_MS)),
+  // The profile waits a little longer: an evenly slow Admin should cost sections, not the page.
+  orNull(getPageAbout(Astro.request, 3000)),
   orNull(getProjects({ featured: true, limit: 3 }, OPTIONAL_TIMEOUT_MS)),
   orNull(getBlogs(3, OPTIONAL_TIMEOUT_MS)),
   orNull(getGuestbookEntries(OPTIONAL_TIMEOUT_MS)),

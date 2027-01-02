@@ -100,7 +100,12 @@ export function segments(message: string, origin: string): Segment[] {
   for (const match of source.matchAll(/\*\*([^*\n]+)\*\*|\[([^\]\n]+)\]\(([^()\s]+)\)|https?:\/\/[^\s<>()[\]"']*[^\s<>()[\]"'.,;:!?]/g)) {
     if (match.index > end) found.push({ text: source.slice(end, match.index) })
     if (match[1]) found.push({ text: match[1], strong: true })
-    else found.push({ text: match[2] ?? match[0], href: safeLink(match[3] ?? match[0], origin) })
+    else {
+      const href = safeLink(match[3] ?? match[0], origin)
+      // A label that looks like an address must not hide a different destination.
+      const posing = match[2] && href && /^\s*(?:https?:|www\.|[\w-]+(?:\.[\w-]+)+(?:[/:]|\s*$))/i.test(match[2])
+      found.push({ text: posing ? href : match[2] ?? match[0], href })
+    }
     end = match.index + match[0].length
   }
   if (end < source.length) found.push({ text: source.slice(end) })
