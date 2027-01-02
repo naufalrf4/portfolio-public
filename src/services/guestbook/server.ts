@@ -37,6 +37,7 @@ export function validToken(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 3500 && /^[\w-]+\.[\w-]+\.[\w-]{43}$/.test(value)
 }
 
+// Use 503 for upstream failures: Cloudflare replaces 502 and 504 bodies, which drops the code.
 export function errorResponse(status: number, code: string, message: string) {
   return Response.json({ success: false, error: { code, message } }, { status, headers: privateHeaders })
 }

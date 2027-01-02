@@ -68,7 +68,9 @@ function reply(data: unknown, status = 200) {
 }
 
 function failure(status: number, code = 'UNAVAILABLE', details?: unknown) {
-  return reply({ success: false, error: { code, message: 'The request could not be completed.', details } }, status)
+  // Cloudflare replaces 502 and 504 bodies with its own text, which drops the error code.
+  return reply({ success: false, error: { code, message: 'The request could not be completed.', details } },
+    status >= 500 ? 503 : status)
 }
 
 export const availableTimes: APIRoute = async ({ url }) => {
@@ -81,9 +83,9 @@ export const availableTimes: APIRoute = async ({ url }) => {
     if (!response.ok) return failure(response.status)
     const envelope = await response.json()
     const data = envelope?.success === true ? readSchedule(envelope.data) : null
-    return data ? reply({ success: true, data }) : failure(502)
+    return data ? reply({ success: true, data }) : failure(503)
   } catch {
-    return failure(502)
+    return failure(503)
   }
 }
 
@@ -126,14 +128,14 @@ export function submission(channel: Channel): APIRoute {
       const result = await response.json()
       if (!response.ok) return rejection(channel, response.status, result?.error)
       const data = result?.data
-      if (result?.success !== true || !isRecord(data) || typeof data.id !== 'string' || !data.id) return failure(502)
+      if (result?.success !== true || !isRecord(data) || typeof data.id !== 'string' || !data.id) return failure(503)
       const { id, status, date, time, duration } = data
       if (channel === 'contact') return reply({ success: true, data: { id } })
       if ((status !== 'PENDING' && status !== 'CONFIRMED') || !validDate(date) ||
-          !validTime(time) || !validDuration(duration)) return failure(502)
+          !validTime(time) || !validDuration(duration)) return failure(503)
       return reply({ success: true, data: { id, status, date, time, duration } })
     } catch {
-      return failure(502)
+      return failure(503)
     }
   }
 }
