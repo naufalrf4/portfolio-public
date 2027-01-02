@@ -29,3 +29,9 @@ pnpm-debug.log*
 # acceptance gate build output
 .acceptance/
 .wrangler/
+
+# review evidence and retired game files that exist only on the owner's machine
+/prototype/
+/docs/archive-evidence/
+/docs/p1/
+/docs/p1-*.js
