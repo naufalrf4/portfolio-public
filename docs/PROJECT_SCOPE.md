@@ -1,5 +1,7 @@
 # nauatdev · Engineering archive
 
+> **Historical record.** The scope of the rebuild of December 2026. [Sitemap](SITEMAP.md) and [architecture](ARCHITECTURE.md) describe what shipped. “Current authorization” below is no longer current. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 30 December 2026. This scope supersedes the historical game proposal. [History](archive-evidence/legacy-ledger/PROJECT_SCOPE.md) remains available. The playable site and its Git pin are out of scope.
 
 Naufal Rizqullah Firdaus makes software, connected devices, infrastructure and AI workflows. A visitor should be able to inspect a real build, read about the decisions, find the CV, book a meeting or ask a question without using sound or a canvas. The public site is naufalrf.net. Its compact mark is `~/nau`.

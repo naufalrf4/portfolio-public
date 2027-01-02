@@ -1,5 +1,7 @@
 # Public archive compatibility matrix
 
+> **Historical record.** The checks planned for the prototype and the release. The [acceptance gate](QUALITY_GATES.md) and the [API contracts](API_CONTRACTS.md) replace it. Presence no longer exists on this site. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 AR-08 defines the current review scope. Compare the integrated site with the [deployed Public audit](P0_VERIFICATION.md) at `9abcb74`. The parent pin `eb9e9c6` has different Guestbook failure handling and analytics behavior. Preserve the main site and the separate 3D deployment throughout review.
 
 **Security work remains deferred by the owner until visual approval.** The [privacy findings](archive-evidence/p0/privacy.md) remain open release blockers. P1 permits isolated interaction previews and allowlisted public reads. It does not authorize real sign-in, a submission, an Astro reset or a deployment.

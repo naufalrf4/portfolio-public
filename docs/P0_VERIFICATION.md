@@ -1,5 +1,7 @@
 # P0 · Public archive audit · 30 December 2026
 
+> **Historical record.** The audit of the old site on 30 December 2026. The rebuilt site is live and its checks are in [quality gates](QUALITY_GATES.md). Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 ## Release provenance
 
 The Public checkout on rebuild/astro-from-scratch, remote main and both parent trees point to eb9e9c6. The latest Cloudflare production deployment observed for naufalrf-public was 4720e436 from [9abcb74 in Public PR 1](https://github.com/naufalrf4/portfolio-public/pull/1). It contains twelve additional commits, including the 30-second profile, selected-work order, mobile chat and client analytics cleanup. A PR was not merged as part of this audit. Use the latter source for comparison, preserve local work, and establish the new branch from the reviewed deployed tree after approval. The older [P0 report](archive-evidence/legacy-ledger/P0_VERIFICATION.md) describes the older pin.

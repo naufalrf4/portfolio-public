@@ -1,4 +1,14 @@
-# Change control and freeze report
+# Change control
+
+The log of scope and release decisions, newest first, followed by the [procedure](#procedure). Entries before 31 December 2026 describe the design prototype and the site before the rebuild. Their “pending” and “not approved” statements are out of date. Links to `archive-evidence/` open only on the owner’s machine, because that folder is not in Git.
+
+## Cleanup · 2 January 2027
+
+Audit fixes and cleanup. Unused code, styles and assets were removed without a visual change. The tests of the retired game prototype left the repository, and its source lives in `portfolio-3d`. The [acceptance gate](QUALITY_GATES.md) replaced the earlier manual gates. The documents now describe the shipped site.
+
+## Release · 31 December 2026
+
+The Astro rebuild of the archive was merged into `main` and published by Cloudflare Pages. Guestbook sign-in changed from credentials in the URL to the [PKCE exchange](API_CONTRACTS.md#guestbook-sign-in) planned under AR-02.
 
 ## AR-01 · 30 December 2026
 

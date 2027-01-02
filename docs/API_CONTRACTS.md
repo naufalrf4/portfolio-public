@@ -1,75 +1,121 @@
-# Public data and action contracts
+# Data and action contracts
 
-The [deployed Public revision 9abcb74](https://github.com/naufalrf4/portfolio-public/tree/9abcb743f66f526d8b1bbc472c23627f742cf7d0) is the P0 reference. The parent pin `eb9e9c6` differs in Guestbook failure handling, analytics and several interfaces. The [Admin handlers at b9a50c4](https://github.com/naufalrf4/portfolio-admin/tree/b9a50c4/src/app/api/v1/public) and [shared types](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/packages/contracts/src/index.ts) define the production boundary. Public does not access PostgreSQL or the private RAG service.
+The public site talks only to the Admin public API at `ADMIN_API_URL/api/v1/public/`. Types come from `packages/contracts`. The code is the authority: `src/lib/api.ts` for reads and the route files in `src/pages/api` for actions.
 
-**AR-08 is a read-only development preview.** Live public GETs were sampled on 30 December 2026. The counts below are observations, never UI constants. Visual approval, the [P0 security gate](P0_VERIFICATION.md) and production release remain pending.
+## Reads
 
-## Read contracts and AR-08 projections
+Every read expects `{ success: true, data }`. `src/lib/payload.ts` checks `data` before a page sees it.
 
-Paths in the first column are relative to `ADMIN_API_URL/api/v1/public/`. The Preview column gives the corresponding browser path on the [loopback server](../prototype/archive/serve.mjs). These paths belong only to the prototype.
+| Admin path | Used by | Notes |
+|---|---|---|
+| `about` | Every page | Profile, skills, history and links. Time limit 5 s on About, 2 s on Home, 1.5 s for the header and footer. |
+| `projects` | Work, feeds | All published projects. |
+| `projects?featured=true&limit=3` | Home | Keep Admin's order. |
+| `projects/{slug}` | Project page | 404 shows the missing-record page. |
+| `blogs?limit=50` | Publications, feeds | Admin returns six without a limit and never more than 50. A log warning appears when 50 are returned. Detail pages use the blog `id`. |
+| `achievements` | Home, About | Sorted by the owner's order, then newest first. `monthYear` is free text. |
+| `guestbook` | Home, Guestbook | Visible notes. Home shows up to nine. |
 
-| Admin GET and shared shape | Preview | Observed content and display rules |
-| --- | --- | --- |
-| `about` returns `AboutData` | `/_read/about` | Seven roles, 46 skills, 15 history entries, 12 first-party logos and seven social links. The reviewed catalogue has 14 entries and 11 logos after the owner-requested organization exclusion. Preserve the related festival project. Display verified GitHub, LinkedIn and Instagram accounts and profile email through the [channel adapter](../prototype/archive/features/connections.js). Generic website rows stay out of contact links and structured identity data. The More menu owns the two specified external shortcuts. |
-| `projects` returns `ProjectsResponse` with `projects` and `meta`. Supports `featured`, `category` and `limit` | `/_read/projects` | 25 projects with 62 ordered gallery images. Work shows project records, with the seven marked featured available in its lead display. Achievements belong to About. |
-| `projects?featured=true&limit=3` returns the same collection shape | `/_read/featured` | Three ordered slugs for Home, matched against the visible inventory. Keep the Admin selection order. |
-| `projects/{slug}` returns `ProjectDetail` | `/_read/projects/{slug}` | All 25 published slugs verified in the [layout sweep](archive-evidence/ar08/layout.json), following one direct detail in the [live read sample](archive-evidence/p0/production-read.md). All 25 portable cases have sections. Keep supplied summary, description, images, captions, technology, optional content, dates, live and repository links. Never infer results or architecture fields. |
-| `blogs?limit=50` returns `BlogsResponse` with `blogs` and `meta`. The limit is optional in Admin | `/_read/blogs` | Five external records. Use `id` for `/publications/{id}`, with title, source, published date, nullable description, category and image, and a link to the original URL. Home previews three. Admin provides neither article body nor slug. Omit third-party thumbnails. |
-| `achievements` returns `AchievementsResponse` with `achievements` and `meta`. Supports `limit` | `/_read/achievements` | Six achievements and ten photos. Sort newest first by supplied `monthYear` on About, in the journey and in the quick profile. Preserve date precision and the order of ties. |
-| `guestbook` returns `GuestbookResponse` with `entries` | `/_read/guestbook` | 27 public entries, 25 unique profile images in the connected check. Home uses up to nine. Guestbook searches the loaded collection and keeps every returned note visible until a search is entered. Contact has no guest records. The [portable catalogue](../prototype/archive/content/content.json) keeps four reviewed anonymous notes. |
-| `cv?page=N` reads the PDF's rendered page | `/_read/cv/N` | Two actual pages in this review. Page index, total, PNG pixels, dimensions and plain text only. Reject arbitrary query strings, nonmatching page numbers, totals over 12, oversized responses and invalid page containers. |
-| `bookings/available?days=21` returns `BookingAvailability` | `/_read/availability` | The sample returned a successful empty map. Offline mode also returns an empty map. Never invent bookable times. |
+Rules:
 
-The [production SSR client](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/lib/api.ts) aborts reads after 5,000 ms and unwraps `data` on a success envelope. `getAboutSafe` provides a fallback. A missing project returns `null`. [Deployed Home](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/pages/index.astro) requests the profile, three featured projects, three blogs, Guestbook and three achievements together. `ApiFetchFailedError` triggers a service-unavailable response. Keep empty records, 404 and upstream failures distinct. `PUBLIC_MOCK_DATA=true` enables fixtures. Production case studies must retain [Markdown, plain text and serialized Tiptap support](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/components/project-detail/ProjectArticle.tsx).
+- A failed read, an empty list and a missing record have different messages. Never replace a failure with sample content.
+- Dates may be free text. Show them as written when they cannot be parsed.
+- Image addresses known to `src/content/images.json` are served from this site. Other addresses must start with `https://assets.naufalrf.net/`, otherwise the page shows its fallback.
+- Generic `website` links in the profile are not shown as contact channels.
 
-### Local transport and assets
+Pages also answer as Markdown when a client prefers `text/markdown`, as RSS at `/rss.xml` and as a sitemap at `/sitemap.xml`. An incomplete answer is sent with `no-store`. A failed Markdown read, and a feed with nothing to list, return 503.
 
-- With `ADMIN_API_URL` set, [the reader](../prototype/archive/server/public.mjs) accepts only `https://admin.naufalrf.net` or explicit HTTP loopback. It sends credentialless GETs to fixed paths, rejects redirects, shares a five-second deadline per operation and honors cancellation. A successful response needs HTTP 200 and a valid success envelope. Unexpected payloads yield 502, missing records 404 and timeouts 504. The local HTTP server accepts GET and HEAD, rejects query strings on `/_read/` and disables caching for these reads.
-- The reader projects allowed fields inside the upstream wrappers. Only public article and slot IDs survive. [The catalogue adapter](../prototype/archive/server/catalog.mjs) then flattens collections, orders galleries, extracts case sections, filters the excluded organization and maps known images to local WebP files. [Client loading](../prototype/archive/content/data.js) tracks failures per collection. Without an origin, or in the portable HTML, the snapshot supplies the records. A failed connected read never silently substitutes the snapshot.
-- The [asset Worker](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/workers/public-assets/src/index.ts) serves approved raster images under `about/`, `projects/` and `achievements/` on `assets.naufalrf.net`. The sampled profile had no avatar. The [portrait](../prototype/archive/features/identity.js) is a separate local asset. Missing images must leave readable content.
-- The profile exposes `hasResume` and a null `resumeUrl`. The separate `/_read/cv.pdf` operation fetches a fresh profile, consumes its signed HTTPS R2 PDF URL only on the server and returns the validated original file. It checks the `resumes/` path, content type, file signature and a 5 MiB declared and streamed size limit. The sample was 52,325 bytes. The document viewer uses [Admin-rendered pages](../prototype/archive/server/cv.mjs). Keep all CV data outside portable exports and signed URLs out of the browser.
-- `/_read/avatars/<handle>` resolves a random 128-bit identifier in the current public Guestbook map. Only the approved Google avatar host and a constrained image path enter the map. Deny arbitrary upstream destinations, redirects and files beyond 128 KiB. Match the JPEG, PNG or WebP signature to its MIME type. Keep display initials when a photo fails. No external avatar URLs, visitor emails or original identifiers enter HTML or test logs.
+## Actions
 
-## Preview actions and production proxies
+Middleware refuses any write that is not a same-origin `POST` to `/api/`, except the sign-in callback. Admin paths below use the same public prefix, except the sign-in page.
 
-In both AR-08 modes, [sign-in and note entry](../prototype/archive/pages/guestbook.js), [message review](../prototype/archive/pages/station.js), [booking review](../prototype/archive/features/booking.js) and [N.A.U. replies](../prototype/archive/features/assistant.js) stay local. The guide uses catalogue records and asks before opening a form. Drafts, identity, local notes and chat stay in memory. Reload clears them. Display preferences may persist. Neither mode performs OAuth, writes, Turnstile verification, RAG execution, analytics or presence connections.
-
-The handlers in `src/pages/api` return JSON. Upstream 4xx statuses pass through. Upstream 5xx, timeouts, dropped connections and unreadable answers become 503, because Cloudflare replaces 502 and 504 bodies with its own text and the error code would be lost. Preserve client address, source labels and visitor timezone through the [submission context](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/lib/submission-context.ts) and `@naufalrf/http`. Admin paths below use the same public prefix except the sign-in page.
-
-| Browser operation | Admin destination | Deployed contract |
-| --- | --- | --- |
-| `POST /api/analytics` | `analytics` | `page`, `eventType`, `entityType`, `entityId`, `userSession`, `timezone` and optional `data`. Only the event types, pages and values in `src/features/telemetry/policy.ts` are accepted. |
+| Browser request | Admin destination | Contract |
+|---|---|---|
+| `POST /api/contact` | `contact` | Requires name, email, subject and a message of 20 to 5,000 characters after trimming, plus a fresh `turnstileToken`. Returns `{ id }`. A receipt does not prove that an email was delivered. |
+| `GET /api/bookings/available` | `bookings/available` | Accepts only `days` from 1 to 90, default 14. The page requests 21. Other values return 400. Upstream failures and malformed calendars return 503. |
+| `POST /api/bookings` | `bookings` | Requires `slotId`, name, email and `turnstileToken`. Phone, notes and timezone are optional. Returns `id`, `status`, `date`, `time` and `duration`. The slot is taken at once, but the request stays `PENDING` until Naufal confirms it. 409 means the time was taken or has passed. |
+| `GET /api/guestbook` | `guestbook` | Visible entries. Any upstream failure returns 503. |
+| `POST /api/guestbook` | `guestbook` | `message` of 1 to 500 characters, `turnstileToken` and optional timezone. The server adds the guest token from the cookie. Admin publishes the note at once (`visible: true`); the owner can hide or delete it later. 401 clears the cookie. 503 `POST_UNCONFIRMED` means the note may exist, so never repeat it automatically. |
 | `GET /api/auth/guestbook-start` | `ADMIN_PUBLIC_URL/public-auth/signin` | 303 with `callbackUrl=/api/v1/public/auth/portfolio` plus `state` and an S256 PKCE challenge. State and verifier stay in a ten-minute `__Host-` cookie. Every refusal is a 303 to `/auth/error`. |
 | `POST /api/auth/guestbook-callback` | `auth/portfolio` | Exchanges the one-time code for a guest token, kept for at most one hour in the HttpOnly `__Host-nau-public-guest` cookie. 303 to `/guestbook#compose` or `/auth/error`. |
 | `GET /api/auth/guestbook-session` | `auth/sync` | `data` is the visitor, or `null` when signed out. 429 and 503 mean the check failed, not that the visitor is signed out. Admin allows ten checks per IP hash per five minutes. |
 | `POST /api/auth/guestbook-logout` | none | Clears both cookies. Only a 200 with `success: true` counts as signed out. |
-| `GET /api/guestbook` | `guestbook` | Visible entries. Any upstream failure returns 503. |
-| `POST /api/guestbook` | `guestbook` | `message` of 1 to 500 characters, `turnstileToken` and optional timezone. The server adds the guest token from the cookie. Admin publishes the note at once (`visible: true`); the owner can hide or delete it later. 401 clears the cookie. 503 `POST_UNCONFIRMED` means the note may exist, so never repeat it automatically. |
-| `POST /api/contact` | `contact` | `ContactSubmissionInput` requires name, email and message. Admin accepts optional subject. Public requires subject and 20 to 5,000 trimmed message characters. A receipt does not establish email delivery. |
-| `GET /api/bookings/available` | `bookings/available` | Accepts only `days` from 1 to 90, default 14. The page requests 21. Other values return 400. Upstream failures and malformed calendars return 503. |
 | `GET /api/cv` | `about`, then the signed file URL | The PDF, checked for host, path, size and signature. `?download=1` sends it as an attachment. Errors are JSON with 404, 429 or 503, except when a visitor opens the address directly: that returns 303 to `/cv`, which explains the problem. |
-| `POST /api/bookings` | `bookings` | `BookingSubmissionInput` requires `slotId`, name and email. Phone, notes and timezone are optional. Use `BookingResult.status`, date, `time` and duration. A slot becomes `BOOKED` while the request remains `PENDING` until confirmed. |
-| `POST /api/rag/chat` | `rag/chat` | `message` and optional `sessionId` return a plain `ChatResponse` with session ID, message, sources and optional metadata, suggested actions and pending action. Limit 12 requests per minute. |
-| `POST /api/rag/chat/confirm` | `rag/chat/confirm` | Send `actionId`, boolean `confirm` and `sessionId` only on explicit acceptance or rejection. Response contains `success` and `message`. Limit six requests per minute. |
+| `POST /api/rag/chat` | `rag/chat` | `message` and optional `sessionId`. See [Assistant](#assistant). |
+| `POST /api/rag/chat/confirm` | `rag/chat/confirm` | `sessionId`, `actionId` and boolean `confirm`. See [Assistant](#assistant). |
+| `POST /api/analytics` | `analytics` | `page`, `eventType`, `entityType`, `entityId`, `userSession` and `timezone`. See [Analytics](#analytics). |
 
-Keep [chat shapes](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/components/chatbot/types.ts), validate destinations and never post Guestbook entries from chat. Chat proxy counters run per process or isolate. The counters for chat and CV in `src/lib/rate-limit.ts` are therefore a soft limit only. They use CF-Connecting-IP on Cloudflare. On Node they use the last `X-Forwarded-For` hop, which our reverse proxy writes, so the Node port must never be exposed directly. Keep Admin limits and distinct error payloads for malformed JSON, transport failure and local throttling (429 with headers).
+## Status codes
 
-### Communication Station and Turnstile
+- Admin 4xx answers keep their status. The body is replaced with a short error code from this site.
+- Every upstream 5xx, timeout, dropped connection, redirect and unreadable answer becomes **503**. Cloudflare replaces the bodies of 502 and 504, so the error code would be lost.
+- Content pages answer 503 with `Retry-After: 30` when their main data is missing. An unexpected error shows the 500 page without details.
+- Never repeat a write automatically. A lost answer to a booking or note means the result is unknown, and the page says so.
 
-`/contact` and `/contact?tab=booking` share one page. Preserve the historical source labels `/#guestbook`, `/contact#booking` and `/chat` independently of navigation. Keep drafts, challenge values and slot IDs out of URLs. The older simulated calendar in the [communication audit](archive-evidence/p0/communication-contract.md) was retired in AR-05. Use that audit for production field limits and error mapping.
+Server requests go through `fetchUpstream` in `src/services/server/upstream.ts`, because Cloudflare Workers reject `redirect: 'error'`.
 
-- The [availability handler](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/app/api/v1/public/bookings/available/route.ts) accepts 1 to 90 days, default 14. It includes Jakarta today through today plus the requested count. A request for 21 can span 22 dates. Each date maps to future `AVAILABLE` slots with `id`, `date`, `startTime`, `endTime` and `duration`. Use WIB, allow midnight rollover and preserve integer durations from 15 through 120 minutes. Record the visitor’s timezone separately.
-- Refresh on entering the booking channel, cancel stale reads and revalidate before finishing a review. If a slot disappears or changes, keep entered details and return to selection. Distinguish no times from a read failure. In production, reload on past or claimed slots, surface validation and throttling errors, and avoid automatically replaying a POST after an ambiguous failure.
-- Drafts of the message, booking details and guestbook note stay in `sessionStorage` (`nau:draft:*`) until they are sent or the visitor signs out. Turnstile tokens are never stored. A booking is recorded in `nau:booking:unconfirmed` before it is sent and removed once the outcome is known. While it remains, the page warns that the request may already have been received before it offers other times.
-- Real browser writes require a fresh [Turnstile widget](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/components/shared/TurnstileWidget.tsx) response for the matching `guestbook`, `contact` or `booking` action. Reset on expiry, action change and completion. [Admin verification](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/lib/services/turnstile.ts) checks action and hostname and fails closed in production. Keep server-only RAG credentials out of browser requests. Admin limits Guestbook to five attempts and each communication form to three per IP hash per five-minute window.
+## Limits
 
-## Open security and compatibility work
+| Route | Limit here | Time limit |
+|---|---|---|
+| `rag/chat` | 12 per minute, 16 KiB body, 2,000 characters per message | 60 s |
+| `rag/chat/confirm` | 6 per minute, 16 KiB body | 30 s |
+| `cv` | 12 per minute, file up to 25 MiB | 15 s |
+| `contact`, `bookings` | 40 KiB body | 20 s |
+| `bookings/available` | none | 8 s |
+| `guestbook`, sign-in | 8 KiB body for a note | 10 s |
+| `analytics` | 2 KiB body | 4 s |
 
-The [controlled P0 evidence](archive-evidence/p0/privacy.md) documents synthetic callback and telemetry risks. It establishes neither a production disclosure nor a fix. Under [AR-02](CHANGE_CONTROL.md), local Public and Admin remediation must wait for owner visual approval. Deployment requires a separate owner decision.
+The per-minute counters live in memory, so each Cloudflare isolate or Node process has its own. They are a soft limit. Admin enforces the real limits: five guestbook posts and three messages or bookings per visitor in five minutes. Throttled requests return 429. The chat and CV routes add `Retry-After`.
 
-1. Trace the [Public start handler](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/pages/api/auth/guestbook-start.ts), [Admin return allowlist](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/lib/guestbook-callback.ts), [completion handler](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/app/api/v1/public/auth/complete/route.ts) and [Guestbook hydration](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/components/home/Guestbook.tsx). The legacy redirect includes `guestbook_sync`, `guestbook_email`, `guestbook_token` and optional `guestbook_name` and `guestbook_image`. Hydration stores the credential locally and cleans history only when required fields match. The `/#guestbook` fragment cannot protect a query sent before hydration. A stored profile alone must never authorize a post.
-2. The proposed Public handoff needs a fixed destination, short-lived single-use proof by POST, server exchange and host-only Secure HttpOnly session. Discard legacy credentials before rendering. Preserve the [Admin Guestbook subject check](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/app/api/v1/public/guestbook/route.ts). The existing [3D handoff](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/app/api/v1/public/auth/3d/route.ts) belongs exclusively to the separate game. No Public replacement endpoint exists here.
-3. The [analytics helper](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/lib/analytics.ts) cleans URLs and suppresses referrers. The [proxy](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/pages/api/analytics.ts) still relays arbitrary JSON. [Shared headers](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/packages/http/src/index.ts) can forward a supplied referrer to [Admin metadata](https://github.com/naufalrf4/portfolio-admin/blob/b9a50c4/src/lib/api/submission-context.ts). Allowlist event fields at every boundary and strip sensitive URLs from referrers, [Markdown canonical headers](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/middleware.ts) and logs.
-4. Isolate optional `/api/v1/internal/logs` shipping and `ADMIN_INTERNAL_API_TOKEN` in the server client. Verify browser bundles, redirects, early resource requests, replay, storage, telemetry and log sinks on Node and Pages using [synthetic probes](archive-evidence/p0/probe.mjs). Workerd log delivery remains unverified.
+The visitor's address comes from Cloudflare there, and on Node from the last `X-Forwarded-For` hop, which our reverse proxy writes. Never expose the Node port directly.
 
-Preserve [Live Presence](https://github.com/naufalrf4/portfolio-public/blob/9abcb74/src/components/home/useLiveCursorPresence.ts) at `https://admin.naufalrf.net/presence/health` and `wss://admin.naufalrf.net/presence/ws`. Keep exact origin checks, join, normalized move, welcome, state, overview, pong and rejoin, 50 ms coalescing and 30 inbound messages per second per socket.
+## Assistant
+
+Admin passes on the AI service's answer without a `success` envelope, and this site does the same.
+
+| Field of the chat reply | Meaning |
+|---|---|
+| `sessionId` | UUID. Sent back with the next question. |
+| `message` | The answer. The page renders bold text, links and line breaks only. |
+| `citations` | Sources with `title` or `routeLabel`, and `route`. |
+| `suggestedActions` | Only entries with `type: "open_page"`, `label` and `target` are used. |
+| `pendingAction` | `actionId`, `tool`, `description`, `missingFields` and `slotOptions`. Tools are `create_booking`, `send_message` and `submit_guestbook`. |
+| `sources`, `metadata` | Not shown. |
+
+A reply without a valid `sessionId` and `message` counts as a failure. At most five links are shown, and only to known pages on this site or ordinary web addresses. The confirm reply is `{ success, message }`.
+
+Errors use `{ success: false, error: { code, message } }` with `INVALID_CONTENT_TYPE`, `INVALID_BODY`, `REQUEST_TOO_LARGE`, `RATE_LIMITED`, `REJECTED`, `CHAT_TIMEOUT` or `CHAT_UNAVAILABLE`.
+
+- The input accepts 500 characters. One question is sent at a time. Closing the dialog or leaving the page cancels it and keeps the text as a draft.
+- When the AI fails, the page says so and shows a prewritten reply labelled as fixed, with a retry.
+- Nothing is sent to Naufal until the visitor presses Confirm. If the result of a confirmation is unknown, the page says it may have gone through.
+- The conversation stays in memory and is gone after a reload.
+
+## Guestbook sign-in
+
+1. The form opens `/api/auth/guestbook-start`, which stores a state and a PKCE verifier in a ten-minute HttpOnly cookie and redirects to Google sign-in on Admin.
+2. Admin returns a one-time code by form `POST` to `/api/auth/guestbook-callback`.
+3. The server exchanges the code and keeps the guest token in an HttpOnly cookie for at most one hour. No identity or token appears in a URL or in script-readable storage.
+4. A posted note is public at once. The owner can hide or delete it in Admin.
+
+Sign-in works only when the address in the browser equals `SITE_URL`, a Turnstile key is set, and the site is either production or a local pair of Public and Admin.
+
+## Forms
+
+- Each submission needs a new Turnstile token for its own action: `contact`, `booking` or `guestbook`. Admin checks the action and the hostname.
+- Drafts stay in `sessionStorage` (`nau:draft:*`) until they are sent or the visitor signs out of the guestbook. Turnstile tokens are never stored.
+- A booking is recorded in `nau:booking:unconfirmed` before it is sent and removed once the outcome is known. While it remains, the page warns that the request may already have been received before it offers other times.
+- Times are in Jakarta time. A slot lasts 15 to 120 minutes and may cross midnight. The visitor's own timezone is sent separately.
+- An empty calendar and a failed calendar read are different. Never invent times.
+- Admin stores where a request came from. Keep the labels `/#guestbook`, `/contact`, `/contact#booking` and `/chat` as they are.
+
+## Analytics
+
+The browser sends page views, known clicks and completed actions to `/api/analytics`. It sends nothing when the hostname in the address bar differs from the host of `SITE_URL`, in mock mode, or when the visitor uses Do Not Track or Global Privacy Control. Local copies, Previews and tests therefore add nothing to the real figures.
+
+`src/features/telemetry/policy.ts` holds the closed list of pages, links and controls. The browser and the server both apply it, so free text, titles, queries and full URLs never leave the page. The session ID is random and lives until the page is reloaded.
+
+## Server logs
+
+When `ADMIN_INTERNAL_API_TOKEN` is set, server log entries go to Admin at `/api/v1/internal/logs`. Never log request bodies, names, email addresses or tokens.

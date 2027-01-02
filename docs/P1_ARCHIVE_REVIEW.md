@@ -1,5 +1,7 @@
 # nauatdev · AR-05 review
 
+> **Historical record.** The AR-05 review of the design prototype. [DESIGN.md](../DESIGN.md) describes the design that shipped. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 **30 December 2026 · P1 visual candidate · Open for review**
 
 [Open the standalone portfolio](archive-evidence/p1/nauatdev.html) in a browser. The file is the review reference. Its SHA-256 is `3183d8f6f57e38da9668c2e0871bf1467e72046242e2b05392f67160d1fb298e`. The [connected review](../prototype/archive/README.md) reads the current public catalogue. Visitors, schedules and content can change between reads.
