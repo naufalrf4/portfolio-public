@@ -161,6 +161,12 @@
 .message p {
   color: var(--ink);
   line-height: 1.42;
+  white-space: pre-line;
+}
+:is(.message p, .demo-note) a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .visitor {
   background: var(--teal);
@@ -328,11 +334,6 @@
 .guide-stage .nau-guide {
   filter: drop-shadow(1px 2px 10px #ffb52746);
 }
-@media (max-width: 354px) {
-  .launcher-text span {
-    display: none;
-  }
-}
 @media (max-width: 1050px) {
   #companion {
     top: calc(env(safe-area-inset-top) + var(--head) / 2);
@@ -456,6 +457,11 @@
   }
   .compose {
     padding: 11px;
+  }
+}
+@media (max-width: 354px) {
+  .launcher-text {
+    display: none;
   }
 }
 @media (max-height: 540px) {

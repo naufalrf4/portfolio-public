@@ -3,7 +3,8 @@ import { getPref, setPref } from '@/lib/preferences'
 const volume = { select: .29, projector: .22, paper: .42, terminal: .24, confirm: .31, alert: .2 }
 type Sound = keyof typeof volume
 const clips = new Map<Sound, HTMLAudioElement>()
-let enabled = false
+let enabled = getPref('sound') === 'on'
+let listening = false
 let current: HTMLAudioElement | undefined
 let last = -Infinity
 
@@ -36,9 +37,11 @@ function sync(button: HTMLButtonElement) {
   button.title = enabled ? 'Mute sound effects' : 'Enable sound effects'
 }
 
-export function soundSettings(button: HTMLButtonElement) {
+function bindButton() {
+  const button = document.querySelector<HTMLButtonElement>('#sound')
+  if (!button || button.dataset.bound) return
+  button.dataset.bound = 'true'
   button.hidden = false
-  enabled = getPref('sound') === 'on'
   sync(button)
   button.addEventListener('click', () => {
     enabled = !enabled
@@ -49,7 +52,12 @@ export function soundSettings(button: HTMLButtonElement) {
   })
 }
 
-export function listenForSounds() {
+export function mountSound() {
+  bindButton()
+  if (listening) return
+  listening = true
+  // Every route swap renders a new masthead, and sounds may already be on.
+  document.addEventListener('astro:after-swap', bindButton)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSound()
   })

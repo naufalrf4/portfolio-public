@@ -2,7 +2,7 @@ import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import type { APIContext } from 'astro';
 import { buildSubmissionProxyHeaders } from '@/lib/submission-context';
 import { POST } from '@/pages/api/analytics';
-import { analyticsEvent, linkTarget, pageName } from './policy';
+import { analyticsEvent, linkTarget, pageName, telemetryAllowed } from './policy';
 
 const origin = 'https://portfolio.example';
 const marker = 'private-marker';
@@ -22,6 +22,15 @@ test('tracking uses stable route names and known destinations only', () => {
   expect(linkTarget(new URL('https://github.com/' + marker + '?signature=abc'), origin)).toBe('github.com');
   expect(linkTarget(new URL('https://' + marker + '.example/file'), origin)).toBe('external');
   expect(linkTarget(new URL('data:text/plain,' + marker), origin)).toBeUndefined();
+});
+
+test('events leave the configured site only, and not for visitors who opted out', () => {
+  expect(telemetryAllowed('portfolio.example', 'portfolio.example', { doNotTrack: null })).toBe(true);
+  expect(telemetryAllowed('portfolio.example', 'preview.pages.dev', {})).toBe(false);
+  expect(telemetryAllowed('portfolio.example', 'localhost', {})).toBe(false);
+  expect(telemetryAllowed(undefined, 'portfolio.example', {})).toBe(false);
+  expect(telemetryAllowed('portfolio.example', 'portfolio.example', { doNotTrack: '1' })).toBe(false);
+  expect(telemetryAllowed('portfolio.example', 'portfolio.example', { globalPrivacyControl: true })).toBe(false);
 });
 
 test('only explicit dimensions, canonical timezones and random session IDs survive', () => {
