@@ -1,5 +1,7 @@
 # AR-08 visual review
 
+> **Historical record.** The last review of the design prototype. The site built from it is live since 31 December 2026. [DESIGN.md](../DESIGN.md) describes the design that shipped. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 31 December 2026 · P1.1 · Awaiting owner approval
 
 [Connected preview](http://127.0.0.1:4197/) · [Offline candidate](archive-evidence/ar08/nauatdev.html) · [Review steps](../prototype/archive/README.md)

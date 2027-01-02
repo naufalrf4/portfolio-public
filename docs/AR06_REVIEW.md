@@ -1,5 +1,7 @@
 # AR-06 | Archive design review
 
+> **Historical record.** The AR-06 review of the design prototype. [DESIGN.md](../DESIGN.md) describes the design that shipped. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 **30 December 2026. P1.1 is ready for the owner's visual review. The design remains open.** The [AR-05 baseline](P1_ARCHIVE_REVIEW.md) provided the foundation. The original game at `3d.naufalrf.net` remains independent. This work leaves the Public production source, Admin, app dependencies, release configuration and submodule pins untouched.
 
 The [connected review](../prototype/archive/README.md) reads the current public catalogue, Guestbook and CV. The [portable review](archive-evidence/ar06/nauatdev.html) is self-contained. Its 5,293,884 bytes have SHA-256 `45f4ae07dd572cd44a7c38929c4b0abca037a244076c91b796375e006e16b1e4`. Open it in a browser after saving the file locally. The four anonymous excerpts, offline document notice and empty calendar are deliberate limits. The connected review is authoritative for those screens.

@@ -1,32 +1,44 @@
-# Cloudflare Pages deployment
+# Deployment
 
-This repository is deployed as a standalone Cloudflare Pages project for `naufalrf.net`.
+Cloudflare Pages builds this repository from GitHub and serves `naufalrf.net`. **A push to `main` deploys production.** Other branches can get a Preview deployment.
 
 ## Build settings
 
 - Build command: `bun install --frozen-lockfile && bun run build`
-- Build output: `dist`
-- Bun version: `BUN_VERSION=1.4.3` is pinned in `wrangler.toml`; `packageManager` is also pinned in `package.json`.
-- Wrangler project: `naufalrf-public` (`wrangler.toml`)
+- Output directory: `dist`
+- Pages project: `naufalrf-public`, configured in `wrangler.toml`
+- Bun: `1.4.3`, pinned in `wrangler.toml`, `package.json` and `Dockerfile`
 
-`CF_PAGES=1` selects the Cloudflare adapter. Without that Pages build variable, the app selects Astro's Node standalone adapter for the parent repository's VPS rollback Compose service. The included `Dockerfile` builds this repository independently for the VPS fallback runtime.
+Pages sets `CF_PAGES=1`, which selects the Cloudflare adapter. Any other build uses the Node standalone adapter. The `Dockerfile` makes that Node build for the parent repository's VPS fallback service. `SITE_URL` must also be set while building for Node, because it defines the host the server accepts. Without a match, every form post is refused with 403.
 
-Non-secret values in `wrangler.toml` are the source of truth for both Preview and Production. Set `ADMIN_INTERNAL_API_TOKEN` as a Pages secret and set `PUBLIC_TURNSTILE_SITE_KEY` to the public widget key; never commit either value.
+## Variables
 
-Set the same required variables for Preview and Production, with environment-specific URLs where appropriate:
+`wrangler.toml` holds the public values for Production and Preview. Pages does not inherit them between environments, so both blocks list them in full. Set the token as a secret and the Turnstile key as a variable in Pages, and commit neither.
 
 | Variable | Kind | Purpose |
 |---|---|---|
-| `ADMIN_API_URL` | server variable | `https://admin.naufalrf.net`; SSR and server routes call Admin here, including RAG chat/confirm proxy routes. |
-| `ADMIN_INTERNAL_API_TOKEN` | secret | Least-privilege Admin token for server-side log shipping. Never add a `PUBLIC_` prefix. |
-| `ADMIN_PUBLIC_URL` | server variable | `https://admin.naufalrf.net`; guestbook sign-in redirects. |
-| `SITE_URL` | build/runtime variable | `https://naufalrf.net`; canonical and sitemap origin. |
-| `PUBLIC_SITE_URL` | server variable | `https://naufalrf.net`; public auth callback/origin behavior. |
-| `PUBLIC_TURNSTILE_SITE_KEY` | public value | Cloudflare Turnstile site key for forms; configure the widget for `naufalrf.net`. |
-| `PUBLIC_MOCK_DATA` | build/runtime variable | `false` in Preview and Production. |
+| `ADMIN_API_URL` | variable | Admin origin for server-side reads, writes and the AI assistant. |
+| `ADMIN_PUBLIC_URL` | variable | Admin address the visitor's browser opens for Google sign-in. |
+| `SITE_URL` | variable, build and runtime | Canonical URLs, sitemap, sign-in checks and the only host that sends analytics. |
+| `PUBLIC_SITE_URL` | variable | Read only when `SITE_URL` is missing. |
+| `PUBLIC_MOCK_DATA` | variable | `false` in production. `true` shows sample content and disables writes. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | public key, set in Pages | Turnstile widget for the forms. Without it, guestbook sign-in and every form stay disabled. |
+| `ADMIN_INTERNAL_API_TOKEN` | secret, set in Pages | Sends server logs to Admin. Optional. Never use a `PUBLIC_` prefix. |
 
-The adapter selects a `SESSION` KV driver by default, but this app does not call Astro's server session API and its local Pages SSR smoke passed without that binding. Keep it unconfigured unless a route starts using `Astro.session`; if that changes, declare the KV binding in the Wrangler config and verify Preview. Local Wrangler secrets belong in `.dev.vars`; the file is ignored by Git.
+Never configure database credentials, `RAG_SERVICE_URL` or RAG credentials here. Local Wrangler secrets belong in `.dev.vars`, which Git ignores.
 
-RAG chat and confirmation call Admin's public proxy. Do not configure `RAG_SERVICE_URL`, RAG credentials, database credentials, or any direct RAG address in this project.
+The Cloudflare adapter names a `SESSION` KV binding by default. This app does not use `Astro.session`, so no binding is needed. If that changes, declare it in `wrangler.toml` first.
 
-Before production traffic, verify the Pages preview for SSR pages and `/api` routes, auth redirects, Turnstile, media, guestbook/bookings/contact, analytics, RAG chat/confirm, and Presence websocket connection. Add the exact Preview origin to Admin's public-origin list and Live Presence's origin allowlist before testing those cross-host flows; keep the lists explicit.
+## Before a release
+
+1. `bun run gate` passes on the exact commit.
+2. The owner approves the deployment.
+3. Any Admin change this release depends on is already live.
+
+A Preview address shows real public content. It cannot complete guestbook sign-in, because that requires `https://naufalrf.net`, and it sends no analytics. Messages and bookings sent from a Preview reach the live Admin when Turnstile accepts that hostname, so do not test them there.
+
+## After a release
+
+Check by hand what the gate cannot: one page of each kind, one AI answer, Google sign-in up to the guestbook, the Turnstile check on the forms and the CV. Send a real message, booking or note only when the owner agrees.
+
+To roll back, promote the previous deployment in Cloudflare Pages, then revert the commit so the next push does not bring the fault back.

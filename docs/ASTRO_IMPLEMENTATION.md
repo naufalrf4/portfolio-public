@@ -1,90 +1,56 @@
-# Public Astro implementation
+# Implementation rules
 
-This document is the current implementation contract for the Astro rebuild. The AR review documents remain historical evidence for the prototype and its offline studies.
+How the shipped Astro site is put together. [Architecture](ARCHITECTURE.md) covers the system around it.
 
-## Runtime and data boundary
-
-- Astro server output uses the Node adapter locally and the Cloudflare adapter when `CF_PAGES=1`.
-- `src/lib/api.ts` is the only content client. It reads the Admin public API and unwraps the `{ success, data }` envelope.
-- Public never connects to Postgres, RAG, or storage directly.
-- `public/sw.js` is only a one-time compatibility shim for stale pre-Astro browser registrations. It unregisters itself and has no fetch or cache behavior.
-- Production configuration is in `wrangler.toml`. `ADMIN_API_URL` is `https://admin.naufalrf.net` and `PUBLIC_MOCK_DATA` is `false`.
-- Mock content is an explicit local fallback only. It is never selected by the production Wrangler variables.
-- `getBlogs()` drops only the retired `repository.ipb.ac.id` cover host from image markup. The article's external URL stays available and the publication card uses the local fallback artwork.
-
-The connected public reads are `/api/v1/public/about`, `/projects`, `/achievements`, `/blogs`, and `/guestbook`. Each returned HTTP 200 during the final production smoke check.
-
-## Composition and ownership
-
-`BaseLayout.astro` owns document metadata, the Astro client router, the shared masthead, footer, N.A.U. launcher, route transition, initial reveal, scroll progress, sticky masthead behavior, Jakarta clock and global lifecycle listeners.
-
-Routes stay thin and compose feature views.
+## Who owns what
 
 | Area | Owner |
 |---|---|
-| Home | `src/features/home/HomePage.astro` |
-| About | `src/features/about/AboutPage.astro` |
-| Work | `src/features/work/WorkArchive.astro` and project detail views |
-| Contact | `src/features/contact/ContactPage.astro` |
-| Chat | `src/features/chat/ChatPage.astro` |
-| Guestbook | `src/features/guestbook/GuestbookPage.astro` |
-| Publications | `src/features/publications/PublicationsPage.astro` |
-| CV and auth | `src/features/cv` and `src/features/auth` |
-| Shared shell | `src/components/layout`, `src/components/Assistant.astro`, `src/components/Guide.astro` |
-| Visual language | `src/styles/*.css`, one layer per concern |
-| Sound | `src/features/sound/index.ts` and `src/components/SoundButton.astro` |
+| Head, shell, opening screen, route cover, reveals, clock, More menu | `src/layouts/BaseLayout.astro` |
+| Header and footer | `src/components/layout/` |
+| Home, About | `src/features/home/HomePage.astro`, `src/features/about/AboutPage.astro` |
+| Work | `src/features/work/WorkArchive.astro`, `ProjectDetail.astro` |
+| Publications | `src/features/publications/Publications.astro`, `PublicationDetail.astro` |
+| Contact and booking | `src/features/contact/` |
+| Guestbook and sign-in | `src/features/guestbook/`, `src/services/guestbook/`, `src/pages/auth/` |
+| Assistant | `src/features/assistant/`, `src/components/Assistant.astro`, `Companion.astro`, `Guide.astro` |
+| CV | `src/pages/cv.astro`, `src/pages/api/cv.ts` |
+| Tabs, galleries, filters, dialogs on Home, About and Work | `src/lib/page-interactions.ts` |
+| Sound | `src/features/sound/index.ts`, `src/components/SoundButton.astro` |
+| Analytics | `src/features/telemetry/`, `src/lib/analytics.ts` |
 
-Keep server data mapping in the feature that renders it. Shared components should receive already-normalized values and should not fetch Admin themselves.
+Pages stay thin: load data, set metadata, render one feature view. Shared components receive finished values and never fetch.
 
-## Prototype parity rules
+## Client scripts
 
-- Desktop navigation is `Home → About → Work → Contact → More`.
-- Compact navigation is `Home → Work → About → Contact → More`, rendered as the fixed five-slot dock.
-- Home order is reception, toolkit, full oldest-first Journey, selected Work, notes, guestbook and closing.
-- Home shows every production work record. The short profile is the only place that limits jobs.
-- Work media uses `imageUrl` and falls back to `images[0].url` for the production API shape.
-- About keeps the personnel pass, background, grouped capabilities, complete timeline, recognition strip and collaboration process.
-- N.A.U. is a single launcher. `/chat` renders one full assistant and hides the global launcher.
+Astro's `ClientRouter` swaps the page without a reload. Only the N.A.U. launcher and the route cover persist. Everything else is a new element after each navigation.
 
-## Motion and lifecycle
+- Mount on `astro:page-load`, and mark an element so it is bound once.
+- Keep a listener on `document` only if it looks up its elements when it runs.
+- Remove observers, timers and pending requests when the page is swapped.
+- The page must be readable without JavaScript. Forms, tabs and the assistant need it.
 
-The shared route transition is a solid green layer with a centered N.A.U. destination title. It runs for client route changes and settles on `astro:page-load`. Reduced motion skips the layer and all nonessential animation.
+## Content rules
 
-`BaseLayout` calls `setup()` after the initial load and every Astro page load. That function owns the scroll listener, read progress, reveal observers and More disclosure listener. This prevents detached controls after client navigation. The masthead hides after downward scrolling past the threshold and returns on upward scroll or focus.
+- Home order: introduction, toolkit, journey, selected work, publications, guestbook, contact.
+- Home shows every work record, oldest first. The quick profile shows current roles first and is the only short list.
+- Project images use `imageUrl`, then the first gallery image. Known CMS images map to local files in `src/content/images.json`.
+- A publication on a retired host links to its own summary page instead of a dead address.
+- Text from the CMS is escaped. Links are checked with `safeHref` before they reach an `href`.
 
-Feature scripts own only their local interaction. They must clean observers and timers when a route is replaced. Native scrolling remains the source of truth. No scripted wheel correction or render loop is required by the public site.
+## Sound
 
-## Sound design
+Six short MP3 files in `public/assets/sound/` play on clicks and form results after the visitor turns sound on. A new cue replaces the current one. Sound stops when the tab is hidden.
 
-Sound is an optional interface layer. The single masthead Sound effects button is the enable/disable control. It is off by default and persists only in `localStorage` under `archive:sound`.
-
-The local cues are short MP3 one-shots in `public/assets/sound/`.
-
-| Cue | Interaction family |
+| Cue | Used for |
 |---|---|
-| `select` | tabs, More and other archive choices |
-| `projector` | portrait and identity transitions |
-| `paper` | records, slips and disclosure controls |
-| `terminal` | N.A.U. launcher and terminal actions |
-| `confirm` | completed local state |
-| `alert` | blocked or failed local state |
+| `select` | Tabs, filters with a tab role, the More menu |
+| `projector` | Portrait, photo thumbnails, next role |
+| `paper` | Quick profile, journey records, full notes, disclosures |
+| `terminal` | Opening N.A.U. |
+| `confirm` | A completed form |
+| `alert` | A refused or failed form |
 
-There is no ambient loop. Playback stops when the document is hidden, a new cue replaces the previous cue, or the user disables sound. Browser autoplay policy is respected.
+## Service worker
 
-## Verification
-
-From `apps/public-astro` run:
-
-```sh
-bun run check
-bun test src
-bun run build
-```
-
-The final run completed with 0 check errors, 12 passing tests and a successful Astro build. The checker still reports three existing hints in `src/services/server/body.test.ts` because `await` has no effect on the synchronous type. They are unrelated to the Astro rebuild and do not fail the command.
-
-The final browser smoke covered 1280 × 800 and 390 × 844. It checked Home, About, Work, Contact and Chat with production data, no horizontal overflow, no broken images, no console entries and no failed network entries. It also verified that More opens after Home → About client navigation.
-
-## Change discipline
-
-Keep the production deployment and Git pin unchanged until visual approval. Do not add credentials, signed media URLs, direct database calls, ambient audio or unused compatibility components.
+`public/sw.js` only removes the service worker of the site before the rebuild. It caches nothing. Keep it until old registrations are unlikely.

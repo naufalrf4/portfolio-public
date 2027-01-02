@@ -1,50 +1,54 @@
-# Public archive sitemap
+# Sitemap
 
-AR-08 governs the main portfolio at `naufalrf.net`. The [route resolver](../prototype/archive/routes.js) and [review snapshot](../prototype/archive/content/content.json) define **42 review destinations** on 30 December 2026. They include 11 fixed paths, a second Contact view, 25 projects and five publications. The connected edition follows the current public catalogue, so the counts can change.
+Routes of `naufalrf.net`. `src/pages` and `src/lib/routes.ts` are the authority. [Navigation](NAVIGATION.md) describes the menu.
 
-The [portable review](archive-evidence/ar08/nauatdev.html) uses hash paths such as `#/contact?tab=booking`. The local server uses ordinary URLs. Both previews request `noindex,nofollow`. The [navigation contract](NAVIGATION.md) defines menu order, focus and history.
-
-## Destinations
+## Pages
 
 | Path | What visitors find |
 |---|---|
-| `/` | Introduction with portrait, 30-second profile and visitor shortcut, Engineering toolkit, Selected work, My journey, Latest publications, Guestbook preview, then Communication Station. |
-| `/about` | Reversible personnel card, biography, technical expertise, five journey views, an interactive award gallery and a collaboration selector. Service offerings, process and collaboration terms live here. |
-| `/projects` | Featured work, then a searchable image gallery with categories from the CMS. `#archive` jumps to the gallery. |
-| `/projects/[slug]` | An engineering case study with available images, project links, technology, sections, selected diagrams and related work. The key is the exact Admin project slug. |
-| `/contact` | Send Message, Book a Call, direct connections and eight common questions. The guestbook is available from global navigation. |
-| `/contact?tab=booking` | Book a Call on the same Contact page. The connected preview reads the public calendar. The portable edition shows no slots and offers a message instead. |
-| `/publications` | A featured publication, then illustrated book covers in Admin feed order. |
-| `/publications/[id]` | A record keyed by the Admin blog ID. Show the title, publisher, publication date, optional image and available summary. Link to the publisher for the full work. |
-| `/guestbook` | One searchable collection with matching count, a full-message reader and sign-in. The portable edition keeps reviewed anonymous excerpts. Preview notes stay in memory. |
-| `/chat` | The full N.A.U. conversation shares the guide’s in-memory history. |
-| `/cv` | Read the latest PDF one page at a time. Zoom, fit, fullscreen and original download in connected mode. Offline links to About. |
-| `/auth/sign-in` and `/auth/error` | Guestbook sign-in preview and recovery. Neither page authenticates a visitor in P1. |
-| `/404` | A missing-page explanation and a link home. Direct misses use HTTP 404. |
+| `/` | Introduction with portrait and quick profile, engineering toolkit, journey, three featured projects, three publications, a guestbook preview and ways to get in touch. |
+| `/about` | Identity card, background, technical skills, journey in four categories, achievements and how to work together. Anchors: `#skills`, `#experience`, `#achievements`, `#services`, and one per skill group. |
+| `/projects` | The first project as the featured record, then every project with a category filter and search. |
+| `/projects/[slug]` | One project: summary, links, photo gallery, text and a record of category, stack and date. |
+| `/publications` | The newest publication, then the earlier ones. |
+| `/publications/[id]` | Title, source, date and summary of one publication, with a link to the original when it is still online. |
+| `/contact` | Message form, direct links and common questions. `/contact?tab=booking` opens the booking calendar on the same page. |
+| `/guestbook` | Sign-in, the note form, and every visible note with search. |
+| `/chat` | N.A.U. as a full page. |
+| `/cv` | The current CV as a PDF, with Open and Download. |
+| `/auth/sign-in`, `/auth/error` | Guestbook sign-in and help. Not indexed. |
+| 404, 500, 503 | Missing record, unexpected error, and content that cannot be loaded right now. Not indexed. |
 
-More also opens [Anonymous Message](https://ngl.naufalrf.net/), [Link in Bio](https://links.naufalrf.net/) and the independent [3D portfolio](https://3d.naufalrf.net/) in new tabs. CV remains available from About and the quick profile.
+The More menu also opens [Anonymous message](https://ngl.naufalrf.net), [Link in bio](https://links.naufalrf.net) and the [3D portfolio](https://3d.naufalrf.net).
 
-## Compatibility
+## Old addresses
 
-| Incoming link | Destination |
+Each of these answers with a 302 from the middleware.
+
+| Incoming | Destination |
 |---|---|
 | `/services` | `/about#services` |
 | `/ai-chatbot` | `/chat` |
 | `/auth/signin` | `/auth/sign-in` |
-| `/#guestbook` | `/guestbook` |
-| `/contact/meeting`, `/booking`, `/book-a-call` or `/contact#booking` | `/contact?tab=booking` |
-| `/playground`, `/playground/[slug]` or `/projects/experiments/[slug]` | `/projects` |
-| `/projects?category=experiments` | `/projects` through ordinary query cleanup |
-| `/publications/drawing-with-two-signals` or `/publications/two-points-one-sensor` | `/publications` |
+| `/contact/meeting`, `/booking`, `/book-a-call` | `/contact?tab=booking` |
+| `/playground`, `/playground/[slug]`, `/projects/experiments/[slug]` | `/projects` |
+| `/publications/drawing-with-two-signals`, `/publications/two-points-one-sensor` | `/publications` |
+| Any page with a `guestbook_*` query key | `/guestbook` |
+| A page with a trailing slash or any other query | The same page without it |
 
-The deployed site has standalone Services, Chatbot and sign-in pages at the older paths. The other entries preserve earlier links and proposals. The [communication audit](archive-evidence/p0/communication-contract.md) explains the historic booking label. No query value from a callback establishes identity.
+`/#guestbook` stays on Home and scrolls to the guestbook preview.
 
-The [preview server](../prototype/archive/serve.mjs) redirects path aliases with HTTP 302 for GET and HEAD. The client handles fragments because browsers omit them from HTTP requests. Keep the home slash, remove trailing slashes on inner paths and keep only a single exact `tab=booking` on Contact. Duplicate tab keys select Send Message. Preserve valid section anchors separately.
+Project slugs and publication IDs match exactly. An unknown record returns 404, and a failed read returns 503.
 
-Project slugs and publication IDs match case exactly. A missing record in a successful collection returns 404. A failed collection lookup on direct entry returns 503 with a retry path. If a project detail read fails after the list loads, retain the summary and show a retry or an unpublished notice. See the [route tests](../prototype/archive/tests/routes.test.js) and [HTTP checks](../prototype/archive/tests/loopback.mjs).
+## Discovery
 
-## Production discovery
+| Path | Content |
+|---|---|
+| `/sitemap.xml` | The eight main pages and every project. It lists the main pages alone when Admin is down. |
+| `/sitemap-index.xml` | 301 to `/sitemap.xml` |
+| `/rss.xml` | Projects and publications. 503 when neither can be read. |
+| `/robots.txt` | Allows every crawler, except under `/api/` and `/auth/` |
+| `/llms.txt` | A static introduction for AI tools. Update it by hand when facts change. |
+| `Accept: text/markdown` | A Markdown version of the main pages and projects |
 
-The [deployed baseline](P0_VERIFICATION.md) publishes static pages and project details in its sitemap. For the integrated archive, replace moved destinations with their canonical URLs. Use one canonical `/contact` for both views. Keep authentication, private conversations, temporary download links, errors, redirects, filters and fragments out of feeds. Preserve public page discovery during partial CMS outages.
-
-Before release, check metadata, structured data, Open Graph, canonical links, HTML and Markdown negotiation, `/sitemap.xml`, `/sitemap-index.xml`, `/robots.txt`, `/rss.xml` and `/llms.txt` on both Astro adapters. The [compatibility matrix](COMPATIBILITY_MATRIX.md) tracks those checks.
+Pages carry a canonical link, Open Graph tags and JSON-LD that match their content. The sitemap leaves out publication pages.

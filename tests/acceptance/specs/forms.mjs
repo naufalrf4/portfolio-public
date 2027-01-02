@@ -389,6 +389,7 @@ const tests = {
         await post('/api/contact', { name: 'Lab', email: letter.email, subject: 'Lab', message: letter.body, turnstileToken: 't' }),
         await post('/api/bookings', { name: 'Lab', email: letter.email, slotId: 'slot-1', turnstileToken: 't' }),
         await post('/api/guestbook', { message: note, turnstileToken: 't' }, cookie),
+        await post('/api/analytics', { page: '/', eventType: 'pageview', entityType: 'page' }),
       ]) {
         assert.equal(response.status, 503, response.url)
         assert.equal((await response.json()).success, false, response.url)

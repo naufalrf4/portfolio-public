@@ -12,3 +12,8 @@ coverage
 *.log
 .env
 .env.*
+.wrangler
+.acceptance
+docs
+prototype
+tests

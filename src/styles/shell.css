@@ -58,14 +58,7 @@
 #sound:is(:hover,:focus-visible) { background-color: #ffcb7f18 }
 #sound[aria-pressed=true] { color: #ffb855 }
 #sound[aria-pressed=true] .mute, #sound[aria-pressed=false] .waves { display: none }
-.route-cue {
-  color: #ffcf87;
-  font: 620 .82rem/1.25 var(--mono);
-  pointer-events: none;
-}
-.route-cue:not([hidden]) + .local-time { display: none }
 @media(max-width:1050px) {
-  .route-cue { display:none }
   .mast-tools { margin-right:66px }
 }
 @media(max-width:700px), (max-width:960px) and (max-height:500px) {
@@ -173,9 +166,6 @@
   border-top: var(--line);
   margin-top: 6px;
 }
-#destinations a[target] .ico:nth-of-type(2) {
-  margin-left: auto;
-}
 #destinations a .ico {
   color: var(--teal);
 }
@@ -225,8 +215,7 @@
   font-weight: 490;
   text-align: left;
 }
-.footer-grid .nav-link:is(:hover, [aria-current]),
-.footer-grid button:hover {
+.footer-grid .nav-link:is(:hover, [aria-current]) {
   color: var(--amber);
 }
 .footnote {

@@ -573,22 +573,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .note-reader[open] {
-    animation: unseal 0.32s var(--snap);
-  }
-  .visitor-carousel.arrive .ledger-table header > img {
-    transform-origin: 28% 80%;
-    animation: open-volume 0.66s var(--snap);
-  }
-  .ledger-roll.arrive .post {
-    animation: slip-in 0.65s var(--snap) backwards;
-  }
-  .ledger-roll.arrive .post:nth-child(3n + 2) {
-    animation-delay: 0.085s;
-  }
-  .ledger-roll.arrive .post:nth-child(3n) {
-    animation-delay: 0.17s;
-  }
   @supports (animation-timeline: view()) {
     .note-wall .post {
       animation: slip-in linear both;

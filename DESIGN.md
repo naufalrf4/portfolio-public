@@ -1,40 +1,61 @@
-# DESIGN.md — NaufalRF public-astro
+# Design
 
-Dark-first personal portfolio. Engineering / "integrated systems" voice. Anti-generic-template: every page and every homepage section has a DISTINCT macro-silhouette. No repeated centered-container + left-H2 monotony.
+The public portfolio looks like a mid-century engineering archive: warm paper, dark green equipment, brass edges and an amber projector. It is one light theme. There is no dark mode and no WebGL. The playable 3D portfolio has its own design in its own repository.
 
-## 0. Palette (from `@naufalrf/design-tokens`, dark default)
-- `--bg #0b0d10` page bg · `--bg-elevated #14171b` · `--bg-card #171b1f`
-- `--border #262b31` · `--border-hover #3a434d`
-- `--text-primary #e8eaed` · `--text-secondary #8b93a1` · `--text-tertiary #565e68`
-- `--teal #3ed9c4` (primary accent) · `--amber #f2a64c` (secondary accent, status/pulse only)
-- glows: `--teal-glow`, `--teal-soft`, `--amber-soft`
-- radii: `--radius-card 12px`, `--radius-container 16px`
-- Tailwind aliases already wired in globals.css `@theme`: `bg`, `bg-elevated`, `bg-card`, `line`, `line-hover`, `text-primary/secondary/tertiary`, `teal`, `amber`, plus legacy `primary`/`accent` → teal.
+The values below come from `src/styles/foundation.css`. That file wins if this page disagrees.
 
-## 1. Typography
-- Display/headings: **Space Grotesk** (`font-display`), tight `tracking-[-0.02em..-0.04em]`, bold.
-- Body: **Inter** (`font-sans`).
-- Meta/labels/telemetry: **JetBrains Mono** (`font-mono`), uppercase, wide `tracking-[0.2em+]`, small (`text-[10px]..text-xs`).
-- Hierarchy contrast: big display H1/H2 (clamp 2.75rem–7vw) vs tiny mono overlines. Number chapters `01 —`, `02 —` in mono teal.
+## Colour
 
-## 2. Layout principles (THE point of this redesign)
-- Asymmetric 12-col thinking. Vary per section: right-aligned headers, staggered columns, overlapping/bleed cards, sticky rails, full-bleed vs contained alternation.
-- **Container gutter:** content sits in a max-width container with clear L/R gutters. Background decorative layers (dot-grid, glows) are CONSTRAINED to the container / masked — never a hard full-bleed edge-to-edge wash that reads as "no side spacing."
-- Kill repetitive horizontal `border-t` banding between every section. Use negative space + one strong divider max where needed.
-- Images: never oversized. Avatars/photos deliberate focal points, properly sized, responsive.
+| Token | Value | Use |
+|---|---|---|
+| `--paper` | `#f5eddc` | Page background and text on dark areas |
+| `--cream` | `#fff9ed` | Text on dark buttons, raised paper |
+| `--tan` | `#e9e1ce` | Hover on light controls |
+| `--ink` | `#202821` | Headings, default buttons, dark sections (`.night`) |
+| `--type` | `#394039` | Body text |
+| `--dim` | `#595d50` | Captions and metadata |
+| `--rule` | `#b8b3a1` | Lines between regions |
+| `--slate` | `#162b28` | Deep green equipment surfaces |
+| `--teal` | `#275c54` | Focus ring, status, button hover |
+| `--brass`, `--gilt` | `#ae743f`, `#efba75` | Metal edges, labels on dark areas |
+| `--amber` | `#ffd578` | Focus ring and hover on dark areas |
+| `--orange`, `--rust` | `#d64a1a`, `#ae350e` | The full stop after a heading, link hover, section labels |
+| `--transition-green` | `#122b25` | Opening screen and route cover |
 
-## 3. Motion
-- framer-motion v12. GPU only: `transform`, `opacity`. Ease `[0.22,1,0.36,1]`, durations 0.6–0.9s.
-- Respect `useReducedMotion()` — disable parallax/tilt/entrance when true.
-- Entrance: fade + y/x translate on `whileInView`, staggered children.
+Keep orange for emphasis. Text needs a contrast of 4.5 to 1, or 3 to 1 for large text.
 
-## 4. Components
-- **3D ID card (hero):** lightweight perspective card — CSS `transform-style: preserve-3d` + pointer-driven `rotateX/rotateY` (framer-motion `useMotionValue`/`useSpring` or rAF), glare/sheen layer, teal accent edge, monochrome-til-hover photo. NO extra WebGL. Disable tilt on touch / reduced-motion.
-- Cards: `card-base`, hover lift via `card-glow-hover`. Mono `.mono-tag` for tech/date/status chips.
+## Type
 
-## 5. Accessibility
-- Color contrast: text-secondary on bg is borderline — body copy prefers text-primary/secondary; never text-tertiary for long body.
-- Focus visible, aria-labels on icon links, `prefers-reduced-motion` honored.
+All fonts are local files in `public/assets/fonts/`.
 
-## 6. Accepted debt
-- GlobalScene WebGL backdrop persists across sections (circuit/flow/signal/terrain states) — kept; decorative layers constrained per §2.
+| Token | Font | Use |
+|---|---|---|
+| `--serif` | Fraunces | Names, page titles and section headings |
+| `--display` | Archivo | Body text, buttons and small headings |
+| `--mono` | JetBrains Mono | Labels, dates, counts and metadata |
+
+Headings use tight tracking (`--headline-spacing`, -0.039em). Mono labels are small and uppercase.
+
+## Layout
+
+- `.wrap` is the content column: at most `--max` (1280px) wide, with `--pad` on each side.
+- `.region` is a page section with `--section` above and below and a thin rule on top.
+- `.night` turns a section or panel dark. `Signal.astro` prints the numbered label above a section heading.
+- Each page has its own main shape: a projector on Home, an identity card on About, a slide rail on Work, a switchboard on Contact, a ledger on Guestbook, shelves on Publications, a document tray on CV.
+- At 700px and below, and on short screens up to 960px wide and 500px tall, the navigation becomes a fixed bottom dock with five items and N.A.U. moves into the top bar.
+
+## Components
+
+- `.btn` is the main action. `.btn.highlight` is the orange call to action, `.btn.outline` the quiet one and `.line-link` a text action with an icon. Every control is at least 44 by 44 pixels.
+- `.switch` holds filter and tab buttons.
+- Illustrations are original SVG files placed with `Art.astro`. Icons come from `src/assets/icons.ts` through `Icon.astro`. See the [asset registry](docs/ASSET_REGISTRY.md).
+- N.A.U. is a pixel-drawn clock character (`Guide.astro`) whose pose follows `data-state`.
+- `Unavailable.astro` marks a section that is empty or failed to load. `ServiceNotice.astro` is the full-page version for 500 and 503.
+
+## Motion
+
+Motion is CSS with the curve `--snap`, plus script animations for the route cover. Sections settle once when they scroll into view. Nothing waits for an animation, and `prefers-reduced-motion` removes them all. See the [motion registry](docs/MOTION_REGISTRY.md).
+
+## Writing
+
+Use short, plain English in Naufal's voice. A failure message says what happened and what to do next. Never print a result the site cannot prove.

@@ -1,5 +1,7 @@
 # Archive review ownership
 
+> **Historical record.** How the prototype work was divided. [AGENTS.md](../AGENTS.md) holds the current rules. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 The [phase tracker](MASTER_IMPLEMENTATION_PLAN.md) records decisions. The [gate report](AR08_REVIEW.md) names the candidate, evidence, open risks and rollback. One lead owns shared files, applies findings and verifies the integrated result. Give each worker specific files, acceptance checks and a handoff boundary. Use the deployed revision for parity and preserve unrelated changes and the separate game.
 
 ## AR-08 work split

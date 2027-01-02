@@ -16,8 +16,7 @@
 html[data-route-transition] #ask { pointer-events: none; }
 html[data-initial-reveal] #ask { opacity: 0; pointer-events: none; }
 html:has(#route-transition[data-active]) #ask { pointer-events: none; }
-html[data-route-transition] main[data-arrival] > :first-child:not(.initial-read),
-html[data-route-transition] main[data-arrival] > .initial-read + :first-child { animation: none !important; }
+html[data-route-transition] main[data-arrival] > :first-child:not(.initial-read) { animation: none !important; }
 .initial-read { transition: opacity .58s ease, visibility .58s ease; }
 .initial-read[data-closing] { opacity: 0; visibility: hidden; pointer-events: none; }
 .initial-read[data-closing] .opening-guide { animation: miss-minutes-dock .78s cubic-bezier(.18,.72,.23,1) both; }
@@ -48,8 +47,7 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  main[data-arrival] > :first-child:not(.initial-read),
-  main[data-arrival] > .initial-read + :first-child {
+  main[data-arrival] > :first-child:not(.initial-read) {
     animation: page-arrive .72s cubic-bezier(.18,.72,.23,1) both;
   }
 }
@@ -57,8 +55,9 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
   from { opacity: 0; translate: 0 18px; clip-path: inset(2% 0 0); }
   to { opacity: 1; translate: 0; clip-path: inset(0); }
 }
+/* All role labels share one grid cell, so the line never changes size. The amber edge travels with the mask. */
 .role-tape { display: flex; align-items: center; gap: 8px; color: #ffbe69; margin-top: 12px; }
-.role-tape .role-line { display: grid; min-width: 0; position: relative; isolation: isolate; overflow: hidden; color: #ffbe69; font-size: clamp(1.22rem, 2.02vw, 1.97rem); font-weight: 610; line-height: 1.24; letter-spacing: -.018em; padding-block: 7px; overflow-wrap: anywhere; }
+.role-tape .role-line { display: grid; min-width: 0; position: relative; isolation: isolate; overflow: hidden; color: #ffbe69; font-size: clamp(1.22rem, 2.02vw, 1.97rem); font-weight: 610; line-height: 1.24; letter-spacing: -.018em; padding-block: 7px; max-width: 100%; overflow-wrap: anywhere; }
 .role-line > :is(.role-text, .role-size, .role-echo) { grid-area: 1 / 1; align-self: center; }
 .role-line .role-size { visibility: hidden; }
 .role-line .role-echo { display: none; color: #ffdc8e; }
@@ -80,16 +79,6 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
 .paper-card h3 { font: 560 clamp(1.25rem, 1.9vw, 1.8rem)/1.08 var(--serif); }
 .paper-card p { font-size: .95rem; }
 .paper-card .line-link { margin-top: auto; justify-self: start; }
-.project-detail-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .8fr); gap: 6%; align-items: center; padding-block: 28px 50px; }
-.project-detail .work-hero {
-  padding-bottom: clamp(42px, 6vw, 86px);
-  border-bottom: 3px solid #63351f;
-  background:
-    url('/assets/grain.svg'),
-    radial-gradient(ellipse at 30% 0%, #ffd08d48, transparent 64%),
-    repeating-linear-gradient(90deg, #65200830 0 1px, #ffd29b36 2px 3px, transparent 5px 113px, #56200b2e 120px 122px),
-    linear-gradient(118deg, #e88746, #bd562b);
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-topic-panel]:not([hidden]),
   [data-phase-panel]:not([hidden]),
@@ -100,30 +89,22 @@ html[data-route-transition] main[data-arrival] > .initial-read + :first-child { 
   from { opacity: 0; translate: 0 12px; clip-path: inset(4% 0 0); }
   to { opacity: 1; translate: 0; clip-path: inset(0); }
 }
-.project-detail-head h1 { margin: 12px 0 18px; color: #fff0ca; }
-.detail-hero-image { padding: 9px; background: #30291e; border: 1px solid #d6a16b; box-shadow: 0 7px 0 #65341c; }
-.detail-hero-image img { aspect-ratio: 16 / 10; width: 100%; object-fit: cover; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 8%; }
 .detail-specs { align-self: start; padding: 20px; background: #e7dec6; border: 1px solid #b5a27c; }
 .detail-specs dl { display: grid; gap: 14px; margin-top: 16px; }
 .detail-specs dt { color: var(--teal); font: 650 .73rem var(--mono); text-transform: uppercase; }
 .detail-specs dd { margin-top: 4px; }
-.detail-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
-.detail-gallery figure { padding: 8px; background: #f2e5c7; }
-.detail-gallery img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
-.detail-gallery figcaption { padding: 8px 3px 2px; color: var(--ink); font-size: .85rem; }
 .small-page { padding-block: clamp(48px, 8vw, 110px); }
 .small-page h1 { margin: 10px 0 20px; }
 .full-chat { display: block; width: min(100%, 920px); max-width: 920px; margin-top: 28px; }
-.full-chat #companion, .full-chat [data-close-assistant] { display: none; }
+.full-chat [data-close-assistant] { display: none; }
 .full-chat #assistant { position: relative; display: block; inset: auto; width: 100%; max-width: none; max-height: none; margin: 0; }
 .full-chat #assistant::backdrop { display: none; }
 .optical-desk figcaption { z-index: 2; translate: 0 -8px; }
 @media (max-width: 800px) {
   .journal-grid { grid-template-columns: 1fr; }
-  .project-detail-head, .detail-grid { grid-template-columns: 1fr; gap: 26px; }
+  .detail-grid { grid-template-columns: 1fr; gap: 26px; }
 }
-@media (max-width: 520px) { .detail-gallery { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 
 /* Prototype-aligned case-study and assistant sizing. The detail route owns its

@@ -1,5 +1,7 @@
 # nauatdev · Archive reception
 
+> **Historical record.** The design proposal for the prototype. [DESIGN.md](../DESIGN.md) describes the design that shipped. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 AR-08 is a proposal for the main portfolio, awaiting owner review. Start with the [interactive candidate](archive-evidence/ar08/nauatdev.html), [illustration atlas](archive-evidence/ar08/illustrations.html) and [character study](archive-evidence/ar08/guide.html).
 
 ## What the visitor should see

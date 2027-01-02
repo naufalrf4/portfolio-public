@@ -1,5 +1,7 @@
 # Public archive delivery plan
 
+> **Historical record.** The rebuild plan of December 2026. The rebuild is live since 31 December 2026, and [architecture](ARCHITECTURE.md) and [quality gates](QUALITY_GATES.md) replace it. “Not released” statements below are out of date. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 The live baseline is [portfolio-public 9abcb74](https://github.com/naufalrf4/portfolio-public/commit/9abcb743f66f526d8b1bbc472c23627f742cf7d0). Preserve its changes before starting a production branch. The parent and Public main still point to eb9e9c6. Directly deploying either would remove work already visible to visitors. [Previous plan](archive-evidence/legacy-ledger/MASTER_IMPLEMENTATION_PLAN.md).
 
 | Phase | Deliverable | Evidence needed to advance |

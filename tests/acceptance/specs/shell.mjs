@@ -281,17 +281,14 @@ export default {
       assert.deepEqual(page.errors, [])
     }
   },
-  async 'clock and quiet motion survive a navigation'({ open, origin }) {
+  async 'clock survives a navigation'({ open, origin }) {
     const page = await open()
-    await page.addInitScript(() => localStorage.setItem('archive:motion', 'quiet'))
     await page.goto(origin); await ready(page)
     await page.evaluate(() => document.addEventListener('astro:after-swap', () => queueMicrotask(() => {
-      window.after = [document.querySelector('[data-jakarta-time]').textContent, document.documentElement.dataset.motion]
+      window.after = document.querySelector('[data-jakarta-time]').textContent
     })))
     await follow(page, '/about')
-    const [time, motion] = await page.evaluate(() => window.after)
-    assert.match(time, /^\d\d:\d\d WIB$/)
-    assert.equal(motion, 'quiet')
+    assert.match(await page.evaluate(() => window.after), /^\d\d:\d\d WIB$/)
   },
   async 'more menu closes on Escape and when focus leaves'({ open, origin }) {
     const page = await open()

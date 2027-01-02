@@ -12,10 +12,6 @@
 .address:hover {
   text-decoration: underline;
 }
-
-.spread .line-link {
-  margin-top: 15px;
-}
 .form-panel {
   border: 1.5px solid var(--ink);
   border-radius: 9px;
@@ -26,12 +22,8 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.form-panel h2,
-.form-panel h3 {
+.form-panel h2 {
   font-size: clamp(1.65rem, 2.45vw, 2.35rem);
-}
-.form-panel h2 + .fields {
-  margin-top: 26px;
 }
 .fields,
 .receipt {
@@ -81,9 +73,6 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.post p {
-  white-space: pre-line;
-}
 .google {
   background: white;
   margin-top: 20px;
@@ -93,7 +82,6 @@
 .google-start {
   margin: 0;
 }
-.google + .demo-note,
 .small-page .actions {
   margin-top: 22px;
 }

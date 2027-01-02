@@ -1,9 +1,9 @@
 ---
-interface Props { state?: string; class?: string }
-const { state = 'idle', class: className = '' } = Astro.props
+interface Props { state?: string }
+const { state = 'idle' } = Astro.props
 const safeState = ['idle', 'welcome', 'greeting', 'listening', 'thinking', 'speaking', 'success', 'confused', 'error', 'minimized', 'goodbye'].includes(state) ? state : 'idle'
 ---
-<svg class={`nau-guide ${className}`} data-state={safeState} viewBox="0 0 480 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<svg class="nau-guide" data-state={safeState} viewBox="0 0 480 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <g class="ng-projection" fill="none" stroke="currentColor" stroke-width="1.2">
     <g transform="scale(4)">
       <path fill="currentColor" stroke="none" d="M49 70h5v4h1v3h1v2h2v2h1v3h-5v-2h-1v-2h-1v-2h-1v-3h-1v-2h-1zm10 0h5v3h1v3h1v2h1v2h2v2h1v3h-5v-2h-1v-2h-1v-2h-1v-3h-1v-2h-1z"/>

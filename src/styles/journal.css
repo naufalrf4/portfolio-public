@@ -167,8 +167,7 @@
     ),
     var(--ground);
 }
-.note-item .journal-cover,
-.home-notes .note-item {
+.note-item .journal-cover {
   border-radius: 3px 0 0 3px;
   box-shadow:
     1px 1px #533d29,
@@ -179,8 +178,7 @@
     6px 10px 12px #44210733;
   transition: transform 0.3s var(--snap);
 }
-.note-item .journal-cover::before,
-.home-notes .note-item::before {
+.note-item .journal-cover::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
@@ -201,18 +199,6 @@
   letter-spacing: -0.027em;
   text-wrap: pretty;
   margin-top: 10px;
-}
-.home-notes .note-item {
-  position: relative;
-  gap: 0;
-  background: url('/assets/grain.svg'), #ffefd1;
-}
-.home-notes .journal-cover {
-  border-radius: 0;
-  box-shadow: none;
-}
-.home-notes .journal-cover::before {
-  display: none;
 }
 .paper {
   max-width: 1120px;
@@ -248,42 +234,6 @@
   max-width: 100%;
   margin-top: 1.4rem;
   text-decoration: none;
-}
-@media (min-width: 740px) {
-  .home-notes .note-index {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    position: relative;
-    gap: 3.8%;
-    padding: 0 2%;
-  }
-  .home-notes .note-index::after {
-    content: '';
-    position: absolute;
-    inset: calc(100% + 5px) 0 auto;
-    height: 15px;
-    background:
-      radial-gradient(circle at 1% 50%, #463323 2px, #ecbb76 2.5px, transparent 3.5px),
-      radial-gradient(circle at 99% 50%, #463323 2px, #ecbb76 2.5px, transparent 3.5px),
-      linear-gradient(#75482c 0 12%, #dbad71 12% 26%, #9f643a 28% 75%, #784c2a 77% 86%, #402b1a 88%);
-    box-shadow: 0 10px 11px -5px #36240a70;
-  }
-  .home-notes .note-item {
-    display: block;
-    border-bottom: 4px solid #503c29;
-  }
-  .home-notes .journal-cover {
-    aspect-ratio: 3 / 2;
-    background: var(--ground);
-  }
-  .home-notes .journal-copy {
-    padding: 5% 6% 7% 9%;
-  }
-  .home-notes .publication-meta {
-    justify-content: space-between;
-    border-bottom: 1px solid #b6a07c;
-    padding-bottom: 9px;
-    column-gap: 8px;
-  }
 }
 @media (max-width: 1050px) {
   .note-index {
@@ -329,19 +279,6 @@
     font-size: clamp(1.05rem, 4.4vw, 1.25rem);
     margin-top: 8px;
   }
-  .home-notes .note-item {
-    grid-template-columns: 31% minmax(0, 1fr);
-  }
-  .home-notes .note-item::before {
-    width: 3%;
-  }
-  .home-notes .journal-copy {
-    padding: 14px;
-  }
-  .home-notes .journal-cover {
-    aspect-ratio: auto;
-    align-self: stretch;
-  }
   .paper {
     padding-top: 13px;
   }
@@ -363,17 +300,11 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion='quiet']) .lead-paper:is(:hover, :focus-within) .journal-cover {
+  .lead-paper:is(:hover, :focus-within) .journal-cover {
     rotate: 0deg;
   }
-  html:not([data-motion='quiet']) .note-item:is(:hover, :focus-visible) .journal-cover {
+  .note-item:is(:hover, :focus-visible) .journal-cover {
     transform: translateY(-4px) rotate(-1deg);
-  }
-  html:not([data-motion='quiet']) .home-notes .note-item:is(:hover, :focus-visible) {
-    transform: translateY(-6px);
-  }
-  html:not([data-motion='quiet']) .home-notes .note-item:is(:hover, :focus-visible) .journal-cover {
-    transform: none;
   }
 }
 :is(.lead-paper, .note-item):is(:hover, :focus-within) :is(h2, h3) {

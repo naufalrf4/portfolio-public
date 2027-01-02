@@ -1,37 +1,29 @@
-# AR-08 motion registry
+# Motion registry
 
-> Current runtime ownership and the route-transition implementation are documented in [ASTRO_IMPLEMENTATION.md](ASTRO_IMPLEMENTATION.md). This registry retains the detailed motion acceptance cases.
+Motion is CSS in `src/styles/`, mostly `motion.css` and `site-overrides.css`. The route cover uses script animations in `BaseLayout.astro`. The standard curve is `--snap`, `cubic-bezier(0.22, 0.7, 0.3, 1)`. Scrolling is always native.
 
-[Shared CSS](../prototype/archive/styles/motion.css), [intersection observer](../prototype/archive/features/motion.js), [route lifecycle](../prototype/archive/app.js), [identity controller](../prototype/archive/features/identity.js) and [guide rig](../prototype/archive/assets/guide/proof/README.md) own distinct effects. The default curve is cubic-bezier(.22,.7,.3,1). User-initiated scrolling remains native.
+| Trigger | What moves | Timing |
+|---|---|---|
+| First page of a visit | A green opening screen with N.A.U. and the page name, then the page settles | Closes after 0.92 s, gone by 1.74 s |
+| Link to another page | A green cover with N.A.U. and the destination name. The launcher flies to the centre and back. | 1.25 s. Waits at 0.75 s until the new page is in place, and gives up after 5 s. |
+| Section enters the screen | Rises 18px and fades in, once | 0.6 s |
+| Home on arrival | Portrait scan, then text and buttons | 0.82 s and 0.54 s |
+| Professional role | An amber edge wipes to the next role | Every 3.65 s, 0.56 s wipe. Stops when off screen, hidden, or while its button has keyboard focus. |
+| Portrait | Amber to natural on hover, tap or key | 0.38 s |
+| Identity card | Turns over | 0.76 s |
+| Journey | Category change retunes the records | About 0.25 to 0.5 s |
+| Tabs and panels | The new panel settles | 0.42 s |
+| Dialogs | Rise and fade. On phones they slide up from the bottom. | 0.26 to 0.37 s |
+| N.A.U. | Hovers, blinks and changes pose | Continuous, slow |
+| Header | Hides on scrolling down, returns on scrolling up | 0.24 s |
+| Reading line | Follows the scroll position | None |
 
-| Trigger and owner | Initial to final state | Duration and easing | Interruption and cleanup |
-|---|---|---|---|
-| Direct load or route link | The working page stays reachable. A personal introduction names the destination while the catalog loads. After navigation, the masthead shows the destination instead of the clock. | No minimum load. The label rises 4 px then leaves over 1.85 s. | History restoration, fragment jumps and same-page filters skip the cue. User input, motion preference, visibility, new route or resize settles it. Programmatic scroll reset does not. |
-| Reading | Headings rise 10 px and the underline extends. Each project, book, instrument or note rail has its own observed target near the lower visible edge. A line under the sticky navigation follows the document where supported. | 360 ms heading, 550 ms rule, 720 ms diagram. The line follows scroll progress. | Release each one-shot target. A guide can return to view. Route abort disconnects the observer. Without observers the content is visible. No JavaScript wheel correction. |
-| Home intro | A vertical amber scan builds the projected portrait above the desk. The bio and actions settle with short offsets. A small specular highlight crosses the projector as the section leaves view. | 820 ms scan, 540 ms text, 90 and 160 ms offsets. Highlight follows the first 90% of exit. | The image, button and name stay registered. No wait or mandatory animation. Without CSS view timelines the highlight stays off. |
-| Portrait | Replace the projected treatment with a natural one in the same mask. Pointer tilt is bounded at 3° horizontally and 2.16° vertically. | 380 ms fade, 270 ms scanline fade, 320 ms tilt | Leave restores amber. Tap or keyboard toggles. Escape restores. Stop sampling on leave, abort, motion preference or visibility change. |
-| Professional role | An amber line moves left to right. The outgoing clip retreats as the next designation opens. All roles reserve a shared grid area. | 3.65 s dwell, 560 ms sweep, cubic-bezier(.32,.05,.22,1) | Restart from the requested role after a repeat. Pause when keyboard focused, behind a dialog, outside the viewport or hidden. Manual mode on missing observer or reduced motion. Only manual changes are announced. |
-| 30-second profile and record | Resolve from 98% and 13 px below center. The compact profile sheet slides up from a 22% offset. | 260 ms centered, 310 ms compact, default | Native dialog focus and dismissal. Close on route exit, Escape, close control or backdrop. No blocking exit animation. |
-| Personnel pass | Pointer follows ±9° horizontally and ±6.48° vertically with matching light. Activation turns the plates 180° around the copper edge. | 320 ms tilt, 760 ms cubic-bezier(.27,.72,.23,1) flip | A repeat reverses the transition. Escape restores the front. Touch avoids tilt. Quiet mode changes the face instantly. Release the pointer loop on leave, cancellation or route exit. |
-| My journey | A narrow reflection crosses the glass and real connectors draw along the rail. Only the highlight moves across the casing. | 1 s reflection, linear scroll progress per record. A tab change retunes the preview in 240 ms and draws in 230 ms segments. | Scroll either direction. Without timeline support or in quiet mode the trace remains complete. Records work independently of the trace. |
-| Visitor ledger | Advance by one note with native scroll and snap. The last step reaches the actual scroll limit. Read note opens the full message. | 6.5 s dwell. Browser controls native scrolling. | Stop on hover, focus, touch, pause control, open dialog, invisibility or abort. No autoplay without an observer or with reduced motion. Keyboard and native scrolling remain available. |
-| Toolkit | The visible diagram brightens and settles from 94% scale while a beam crosses the readout. The text slides 14 px. | 610 ms beam, 680 ms drawing, 530 ms copy after 80 ms. | Wait until 60% of the panel is inside the observer area, which ends 64 px above the viewport edge. The diagram stays visible throughout. Selecting a different key exposes one panel at a time. Without motion each press updates it immediately. |
-| Home project images | The amber-edged shutter moves off each photograph and the caption settles. | 680 ms cubic-bezier(.26,.7,.28,1), 500 ms caption. The second and third images have 70 and 140 ms offsets. | Animate each on its first intersection. The photo and link stay in place. Keyboard focus hides the shutter. |
-| Publications, notes and closing | Each bound cover pivots 49° on its spine. Visitor slips settle on the rail. Brass waves spread from the lower corner of the contact panel. | 700 ms cover, up to 200 ms stagger. 650 ms slips, up to 170 ms stagger. 940 ms arcs, 630 ms heading, 500 ms actions. | Release each observed target on entry. Backward scrolling does not restart a finished entrance. No action waits for the illustration. |
-| Other destinations | Work slides in a film strip. About presents the credential. Guestbook opens the book and feeds a slip. Publications lifts its masthead. CV and sign-in feed the controls into view. Contact lights its channels. | 460 ms Work, 620 ms About, 600 and 540 ms Guestbook, 510 ms Publications, 450 ms CV and sign-in. | Back and fragment entry skip route motion. Replacing a route releases the old effects. More and disclosure contents use 360 ms. |
-| Work slide or gallery | The image fills the aperture from frame one and settles from 102.5% scale and a slight left offset. Text settles independently. | 430 ms image, 320 ms text, default | A newer selection replaces the frame. Previous, Next and Escape remain active. Gallery closure returns focus. |
-| Channel selection | Knob translates, the illuminated contact moves, the device switches and the visible form settles. | 290 ms selector, 240 ms label, 350 ms channel sweep, 200 ms panel | Keep both form nodes mounted. Changing direction retargets CSS. Abort stale availability calls and ignore late responses. The socket rail draws once in 720 ms and FAQ answers open in 310 ms. |
-| Review or reply | Receipt or message settles into the existing column. | 320 or 360 ms default | Edit returns to the existing inputs. No auto-dismissal of results. |
-| Guide | N.A.U. grows into the loading view, then travels into the launcher while the solid green opening background fades over 580 ms. N.A.U. moves to the center above the destination title and returns to the launcher. | 560 ms entrance before the 720 ms opening transfer or 1250 ms route transition. Dialog 260 ms desktop or 310 ms compact. Goodbye 800 ms. | Suppress repeated greetings with the saved preference. Input, visibility or route changes cancel the flight. Full Chat suppresses the launcher. Without motion or the animation API all controls work. |
-| Assistant input and response | Listening changes to thinking, then a recorded answer, clarification or action state. | Local delay 540 ms, return to idle after 2.1 s | Closing finalizes a pending local row once and clears timers. Text and pending actions survive the switch to the full page. |
-| Pixel guide | Lift, blink, eye shift, wave and articulated mouth. | Lift 6.2 s, blink 5.5 s, wave 2 × 540 ms, speech 4 × 420 ms, glance 2 × 1.4 s. | Poses retarget in place. Remove or hide a view to release motion. [Rig timings](../prototype/archive/assets/guide/guide.css). |
-| Recognition and collaboration | Selecting an award or a service brings the new file to the foreground. | 290 ms, archive easing | Hidden panels stop immediately. Keyboard changes use the same path. The final selection is visible without motion. |
-| Note reader | Open the full note above the current context. | 320 ms, default | Closing cancels the animation and restores focus. Reduced motion removes the entrance. |
+## Rules
 
-Both system reduced motion and the footer preference disable CSS animation, transitions and smooth scrolling. The intro shows the final frame, the role becomes manual, selection changes still update text and the guide retains static expressions. The hidden-document class pauses ambient CSS. [Shared playback checks](../prototype/archive/features/motion.js) stop the role and visitor timers when any modal opens, including the global guide. Closing the dialog restarts each eligible timer with a full dwell. The Jakarta clock resumes on visibility. P1 has no render loop, mandatory WebGL or scripted scroll controller.
-
-See the [review report](AR08_REVIEW.md) for live interactions, test-only booking states and remaining device checks.
-
-## Reading revision
-
-The upper bar moves over 240 ms. The route background stays solid green for the first 68% of the transition, then fades away. The centered guide skips initial load, history traversal, anchored destinations, full chat and reduced motion. A four-pixel progress line follows the masthead to the screen edge and tracks document height changes. The active collaboration step and contact panel settle over 600 ms. Dialogs enter over 370 ms from the bottom on compact screens. Respect both quiet mode and system motion preferences.
+- Content never depends on an animation to become readable. The reveal has a scroll fallback, and a `noscript` style shows everything.
+- A reveal plays once. Scrolling back does not repeat it.
+- The cover lifts only after the swap. If the page stalls, it lifts anyway and a notice says the page is still loading.
+- `prefers-reduced-motion: reduce` removes every animation and transition and the route cover. The next role then changes only on request.
+- There is no carousel that moves by itself, no scripted scrolling and no render loop.
+- Animate `opacity`, `translate`, `transform` or `clip-path`. Put new motion inside a `prefers-reduced-motion: no-preference` block.
+- Add a `.arrive` rule only for an element that has `data-reveal`. The class is added to nothing else.

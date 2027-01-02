@@ -27,10 +27,6 @@
         "typescript": "^5.9.3",
       },
     },
-    "packages/design-tokens": {
-      "name": "@naufalrf/design-tokens",
-      "version": "0.0.0",
-    },
     "packages/http": {
       "name": "@naufalrf/http",
       "version": "0.0.0",
@@ -239,8 +235,6 @@
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
     "@naufalrf/contracts": ["@naufalrf/contracts@workspace:packages/contracts"],
-
-    "@naufalrf/design-tokens": ["@naufalrf/design-tokens@workspace:packages/design-tokens"],
 
     "@naufalrf/http": ["@naufalrf/http@workspace:packages/http"],
 

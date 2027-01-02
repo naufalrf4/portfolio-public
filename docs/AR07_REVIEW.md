@@ -1,5 +1,7 @@
 # AR-07 · Archive review
 
+> **Historical record.** The AR-07 review of the design prototype. [DESIGN.md](../DESIGN.md) describes the design that shipped. Links to `archive-evidence/` and `prototype/archive/` open only on the owner’s machine, because those folders are not in Git.
+
 **30 December 2026 · P1.1. Ready for owner review. Visual freeze remains open.** This revision applies to the [main portfolio study](../prototype/archive/README.md). The [previous review](AR06_REVIEW.md), production Astro application, Admin and the independent 3D app remain in place.
 
 ## Review the result

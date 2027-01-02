@@ -37,10 +37,9 @@ interface Props {
   canonicalUrl?: string
   ogType?: 'website' | 'article' | 'profile'
   noindex?: boolean
-  hideFooter?: boolean
   hideAssistant?: boolean
 }
-const { title: rawTitle, description, ogImage, ogImageAlt = 'Naufal Rizqullah Firdaus', canonicalUrl, ogType = 'website', noindex = false, hideFooter = false, hideAssistant = false } = Astro.props
+const { title: rawTitle, description, ogImage, ogImageAlt = 'Naufal Rizqullah Firdaus', canonicalUrl, ogType = 'website', noindex = false, hideAssistant = false } = Astro.props
 const siteUrl = getSiteUrl()
 const about = await getAboutSafe(Astro.request)
 const fullTitle = rawTitle === 'NaufalRF' ? rawTitle : `${rawTitle} · NaufalRF`
@@ -60,7 +59,7 @@ const openingCues: Record<string, { title: string; state: string }> = {
 const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record', state: 'greeting' }
 ---
 <!doctype html>
-<html lang="en" data-motion="full">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -99,14 +98,12 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
     <div class="initial-read" aria-hidden="true"><div class="opening-guide"><Guide state={openingCue.state}/></div><span class="opening-name">Hi, I’m N.A.U.</span><strong class="opening-title">{openingCue.title}</strong><span class="sr" role="status">Loading {openingCue.title}…</span></div>
     <Navbar />
     <main id="main" tabindex="-1" data-view={Astro.url.pathname}><slot /></main>
-    {!hideFooter && <Footer profile={about} />}
+    <Footer profile={about} />
     <Companion hidden={hideAssistant} />
-    {!hideAssistant && <Assistant includeCompanion={false} />}
+    {!hideAssistant && <Assistant />}
     <script is:inline>
       (() => {
         const root = document.documentElement
-        const applyMotion = () => { try { if (localStorage.getItem('archive:motion') === 'quiet') root.dataset.motion = 'quiet' } catch {} }
-        applyMotion()
         const reduced = matchMedia('(prefers-reduced-motion: reduce)')
         const syncClock = () => { const node = document.querySelector('[data-jakarta-time]'); if (node) node.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' WIB' }
         // Shared by the route handoff below and the section reveals in setup().
@@ -128,14 +125,13 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           const transitionDuration = 1250
           // The cover is opaque, its title readable and the guide centred here.
           const transitionHold = 750
-          const motionOff = () => reduced.matches || root.dataset.motion === 'quiet'
           const handoffLauncher = (moving, pose = 'greeting') => {
             const launcher = document.querySelector('#ask')
             const companion = document.querySelector('#companion')
             const face = launcher?.querySelector('.miniature')
             if (!launcher || !face) return
             window.clearTimeout(launcherHandoffTimer)
-            if (!moving || motionOff()) {
+            if (!moving || reduced.matches) {
               launcherFlight?.cancel()
               launcherFlight = null
               launcher.removeAttribute('data-flying')
@@ -165,7 +161,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             openingDone = true
             opening = node
             root.removeAttribute('data-initial-reveal')
-            if (immediate || motionOff()) {
+            if (immediate || reduced.matches) {
               handoffLauncher(false)
               node.remove()
               return
@@ -175,7 +171,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
           }
           if (opening) {
             root.setAttribute('data-initial-reveal', '')
-            window.setTimeout(() => finishOpening(opening), motionOff() ? 70 : 920)
+            window.setTimeout(() => finishOpening(opening), reduced.matches ? 70 : 920)
           }
           const getTransition = () => document.querySelector('#route-transition')
           const cue = (path) => ({ '/': ['Meet Naufal', 'welcome'], '/about': ['About Naufal', 'greeting'], '/projects': ['Work archive', 'speaking'], '/contact': ['Communication station', 'listening'], '/guestbook': ['Guestbook', 'greeting'], '/publications': ['Publications', 'thinking'], '/chat': ['Ask N.A.U.', 'listening'], '/cv': ['CV', 'speaking'] }[path] || ['Archive record', 'confused'])
@@ -261,7 +257,7 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
               showWaiting(false)
               if (transitionPhase === 'traveling') finishTransition(token)
             }, { once: true })
-            if (motionOff()) {
+            if (reduced.matches) {
               transitionHoldTimer = window.setTimeout(() => {
                 if (token === transitionToken && !transitionSwapped) showWaiting(true)
               }, transitionHold)
@@ -307,7 +303,6 @@ const openingCue = openingCues[Astro.url.pathname] || { title: 'Archive record',
             window.clearTimeout(transitionHoldTimer)
             window.clearTimeout(transitionWatchdogTimer)
             showWaiting(false)
-            applyMotion()
             syncClock()
             if (transitionPhase === 'idle') { syncCompanionVisibility(); return }
             if (transitionHeld) for (const animation of [...coverAnimations, launcherFlight]) animation?.play()

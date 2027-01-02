@@ -1,53 +1,56 @@
-# Public architecture
+# Architecture
 
-> Current Astro runtime contract: [ASTRO_IMPLEMENTATION.md](ASTRO_IMPLEMENTATION.md). The AR sections below preserve historical prototype evidence and review context.
+The public site is an Astro 5 server application. It renders pages from the Admin public API and proxies visitor actions back to it.
 
-## Baseline
+```
+browser -> Cloudflare Pages (workerd) -> Admin public API -> database, storage, AI service
+```
 
-Public is an independent Bun repository inside the integration shell. Read the [deployed revision](https://github.com/naufalrf4/portfolio-public/tree/9abcb743f66f526d8b1bbc472c23627f742cf7d0) for behavior. Its Astro 5.18.2 server output uses Cloudflare 12.6.13 when CF_PAGES=1, otherwise Node 9.5.5 standalone. Keep the existing Docker entry, Pages variables and Astro middleware. The app owns snapshots of the HTTP, contracts and token packages. Production Bun is pinned to 1.4.3. The old [baseline inventory](archive-evidence/legacy-ledger/ARCHITECTURE.md) describes the parent pin.
+It has no database access and never calls the RAG service directly. Production runs on Cloudflare Pages. A Node build of the same source is the fallback for the VPS.
 
-React 19.3.1 islands currently hydrate the hero on load, lower sections on visibility and the global scene at desktop sizes. ClientRouter persists the scene. Public main is missing the updated hero, mobile AI launcher, modal focus fixes and client analytics redaction. Use the deployed source for regression comparison.
+## Source layout
 
-## Ownership after approval
-
-| Boundary | Responsibility |
+| Path | Responsibility |
 |---|---|
-| `src/pages`, `src/layouts` | SSR routes, fallbacks, SEO and accessible shell. Page code composes data and views. |
-| `src/components`, `src/styles`, `src/assets/illustrations` | Accessible primitives, typography, Public-only semantic variables and editable diagrams. Retain Tailwind 4.3.3 and shared semantics. |
-| `src/features` | Stateful React islands for chat, booking and account forms. Navigation and the guide each have one owner across Astro transitions. Static prose stays in Astro. |
-| `src/services` | Server-only Admin client, typed adapters, request-scoped profile promise and separate browser client for local proxies. No database, private RAG calls or log credentials in browser imports. |
-| `src/content` | Typed adapters for Admin publications and project sections. Original writing can use a local collection when approved articles exist. Keep current profile, project media and experience in Admin. |
-| `src/engine`, `public/models` | Lazy native Three 0.185.1, camera, disposal, visibility guards, fallback and asset manifest. No scene fetches CMS data. |
-| `src/motion` | CSS and SVG own simple state changes. Add GSAP only where a measured sequence needs interruption or scrubbing, retire overlapping Framer Motion 12.43.0 consumers first. |
+| `src/pages` | Routes. A page loads its data, sets metadata and hands both to a feature view. |
+| `src/pages/api` | Same-origin routes for the browser: contact, bookings, guestbook, sign-in, chat, CV and analytics. |
+| `src/middleware.ts` | Origin check for writes, security headers, redirects for old addresses and Markdown for clients that ask for it. |
+| `src/layouts` | `BaseLayout.astro` owns the document head, shell, route cover and reveal effects. |
+| `src/features` | One folder per area: view, client script, server proxy and tests together. |
+| `src/components` | Shared pieces without their own data access. |
+| `src/lib` | Admin read client, payload checks, SEO, dates, forms and preferences. |
+| `src/services/server` | Server-only configuration, bounded body reader and `fetchUpstream`. |
+| `src/services/guestbook` | Server side of guestbook sign-in and posting. |
+| `src/content` | Service copy and the map from known CMS images to local files. |
+| `src/styles` | One CSS file per concern, in the order imported by `BaseLayout.astro`. |
+| `packages` | Snapshots of the shared contracts, HTTP helpers and TypeScript config. |
+| `tests/acceptance` | The release gate. See [quality gates](QUALITY_GATES.md). |
 
-Read About once per server request instead of once each for page, layout and footer. Isolate noncritical feed failures so unavailable Guestbook cannot suppress the entire landing page. An empty response, 404 and unavailable upstream have different user-facing states. Keep signed media out of HTML metadata, telemetry and long-lived caches. Preserve Jakarta date authority and the visitor's local timezone for submissions.
+## Reading content
 
-## Route ownership
+- `src/lib/api.ts` reads Admin with a five-second limit. Data a page can do without gets two seconds, and the shared profile 1.5 seconds.
+- `src/lib/payload.ts` checks each answer. Bad rows are dropped. A payload that cannot be used counts as a failure.
+- A page asks for the profile once per request. The layout falls back to a built-in profile so contact links survive an outage.
+- Home renders if at least one feed answers and marks the sections that failed. About, Work and Publications answer 503 when their main data is missing.
+- Partial pages are sent with `Cache-Control: no-store`.
 
-Use one Communication Station document. The server selects the initial panel from the validated public URL. One client controller updates history and toggles both mounted forms. It must never move a draft, slot identifier, challenge, account detail or visitor input into navigation state. Production data helpers remain separate from the selector. A booking fetch is scoped to that channel. Reconcile the selected ID after refresh without replacing the form or implying confirmation. Cancel stale reads. Each real POST still needs a fresh, action-specific Turnstile proof.
+## Writing
 
-Work uses CMS slugs only. Preserve the ordered three selections for Home and the featured flags for the longer Work showcase. Map obsolete folder paths to the archive. Publications uses stable public article identifiers and names the publisher beside each external link. The [navigation specification](NAVIGATION.md) and [compatibility cases](COMPATIBILITY_MATRIX.md) govern both delivery targets.
+The browser posts JSON to `/api/`. Middleware accepts only `POST` from the same origin, with one exception for the sign-in callback from Admin. Each route limits and validates the body, sends a fixed set of fields to Admin and returns a small answer. Upstream failures become 503. The [API contracts](API_CONTRACTS.md) list every route.
 
-## Local review boundary
+A copy opened on `localhost` can only write to an Admin on the same machine. Mock mode disables all writes.
 
-The standalone visual candidate is a separate static entry and local-only server. It shares no service worker, import path, production cookie or runtime dependency with Astro. Its controlled form responses and profile-based answers are clearly identified. A future production implementation must replace these with the [real interfaces](API_CONTRACTS.md).
+## State in the browser
 
-### AR-08 data path
+| Where | What |
+|---|---|
+| Memory | The assistant conversation, for one visit |
+| `sessionStorage` | Form drafts (`nau:draft:*`) and a booking whose result is unknown (`nau:booking:unconfirmed`) |
+| `localStorage` | The sound preference (`archive:sound`) |
+| HttpOnly cookies | Guestbook sign-in |
 
-`serve.mjs` reads the optional `ADMIN_API_URL` once. In connected mode, `server/public.mjs` accepts fixed public GETs on the approved origin, validates shapes, limits requests and strips private URLs. `server/catalog.mjs` adapts records and identifies exact Worker images from the reviewed manifest. `content/data.js` maintains shared collection identities, optional source failures and abortable detail reads. Both modes use the same page renderers. Only the browser's same-origin read paths appear in the connected UI. The portable export embeds the audited catalogue and assets and denies connections in its content security policy.
+No token is ever written to storage that scripts can read.
 
-### UI lifetime
+## Two runtimes
 
-The document owns navigation, the motion setting, the guide and the local clock. The router aborts the previous route before mounting another. A transition between Contact channels only changes selection and visibility. Filter state and scroll position belong to the relevant history entry. Assistant drafts, local guestbook notes and form fields stay in memory. No authorization or submission tokens exist in the prototype.
-
-The reception and personnel pass use one local portrait. `features/identity.js` owns role timing and pointer sampling. Both color treatments reuse the same face and shirt matte, which needs retesting with any replacement photo. `features/personnel.js` owns the pass. `features/quick-profile.js` owns the short résumé. `features/toolkit.js` shares skill groups between Home and About. The live and portable versions consume the same data bindings.
-
-`features/arrival.js` resolves known destinations and delivers a temporary label and pose. The guide updates its prompt only if a conversation has not started. A single page abort signal releases the journey, guide and intersection effects. Browser scrolling remains native. The document progress mark, projector depth and timeline use CSS scroll timelines when available. The page stays readable without WebGL or scroll timelines.
-
-The Chronomonitor draws a connected SVG segment per actual record with progressive enhancement via CSS view timelines. Unsupported browsers see complete paths. Home uses native overflow and snap points for its short guestbook rail. The dedicated route filters all loaded notes locally and indicates the result count. Both open a native note dialog. An observer schedules advances only when the rail is visible. The thumbnail service resolves short-lived local identifiers against current public entries and never requests client-supplied URLs.
-
-`features/metadata.js` owns the route descriptions, canonical URLs and JSON-LD. The loopback document supplies a basic head before scripts run. After successful reads, the router enriches it with visible identity, work, publication and FAQ records. Do not serialize guestbook content, form fields, arbitrary queries or signed URLs. Every preview remains noindex. Production SSR must supply its own full initial head and crawlable content after approval.
-
-The [PDF reader](../prototype/archive/pages/cv.js) requests one validated raster page and its accessible text at a time from the existing Admin renderer. The optional original file uses a separate response. Only the local preview server can resolve its signed URL. No résumé goes into the portable document.
-
-`tools/capture.mjs` is an explicit point-in-time refresh. It checks every detail slug and stops on unreviewed images. The review HTML built by `tools/pack.mjs` has no network-backed content. Rebuild and recheck its digest after any data or code change. [Runbook](../prototype/archive/README.md).
+Cloudflare and Node differ in ways that have caused outages. Server-side `fetch` must go through `fetchUpstream`, because workerd rejects `redirect: 'error'`. The Node adapter needs `security.allowedDomains` in `astro.config.mjs`, or it reports every request as `localhost` and the origin check refuses all writes. Visitor addresses come from Cloudflare there, and from the last `X-Forwarded-For` hop on Node, so the Node port must stay behind the reverse proxy.

@@ -31,7 +31,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       headers,
       signal: AbortSignal.timeout(4000),
     });
-    if (!response.ok) return failure(response.status);
+    // Cloudflare replaces 502 and 504 bodies, so every upstream fault is a 503.
+    if (!response.ok) return failure(response.status >= 500 ? 503 : response.status);
     const result = await response.json();
     if (result?.success !== true || typeof result.data?.id !== 'string') return failure(503);
     return Response.json({ success: true, data: { id: result.data.id } });
