@@ -1,9 +1,9 @@
 import type { BookingAvailability, BookingResult, BookingSlotItem } from '@naufalrf/contracts'
 import { required } from '@/lib/dom'
-import { acknowledge, send } from '@/lib/forms'
+import { acknowledge, isUnconfirmed, keepDraft, recall, remember, send } from '@/lib/forms'
 import { playSound } from '@/features/sound'
 import { reviewPanel } from './review'
-import { dateLabel, endTime, reconcileAvailability, slotLabel } from './slots'
+import { dateLabel, endTime, reconcileAvailability, slotLabel, startsAt } from './slots'
 
 const labels = {
   loading: 'Checking times',
@@ -15,13 +15,16 @@ const labels = {
   review: 'Review request',
   pending: 'Request pending',
   confirmed: 'Call confirmed',
+  unconfirmed: 'Check request',
 }
 type Step = 'date' | 'time' | 'details' | 'review' | 'pending' | 'confirmed'
 const information = {
   loading: ['Checking available times', 'Looking for upcoming calls in Jakarta time.'],
   empty: ['No open times', 'Send me a few times that suit you, along with your time zone.'],
   error: ['I couldn’t load the calendar', 'Try again or write to me instead. Any details you entered are still here.'],
+  unconfirmed: ['Your last request isn’t confirmed', ''],
 }
+const heldKey = 'nau:booking:unconfirmed'
 
 function option(text: string, detail: string, selected: boolean) {
   const button = document.createElement('button')
@@ -37,6 +40,12 @@ function when(slot: BookingSlotItem) {
   return dateLabel(slot.date) + ' · ' + slotLabel(slot)
 }
 
+// A request whose answer never arrived. It may hold this slot, so it is remembered for the tab.
+function readHeld(): BookingSlotItem | null {
+  const value = recall(heldKey)
+  return typeof value?.id === 'string' && startsAt(value) > Date.now() ? value : null
+}
+
 export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: (text: string) => void) {
   const calendar = required(panel, '#calendar')
   const info = required(calendar, '.calendar-info')
@@ -49,6 +58,7 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
   const times = required(calendar, '.times')
   const retry = required(calendar, '[data-retry]')
   const review = reviewPanel(panel, request, signal)
+  keepDraft(request, 'nau:draft:booking', signal)
   const next = required<HTMLButtonElement>(slots, '[type=submit]')
   let schedule: BookingAvailability = {}
   let day = ''
@@ -56,8 +66,27 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
   let step: Step = 'date'
   let active = false
   let sending = false
+  let lost = false
+  let held = readHeld()
+  // Show the unconfirmed request before offering times, until the visitor chooses to go on.
+  let warn = Boolean(held)
   let read: AbortController | undefined
   let timer: number | undefined
+
+  function hold(value: BookingSlotItem | null) {
+    held = value
+    remember(heldKey, value)
+  }
+
+  function announce(stage: keyof typeof labels) {
+    const notes: string[] = []
+    if (lost) notes.push('That time is no longer available. Choose another time. Your details are still here.')
+    if (held && held.id !== slot?.id)
+      notes.push(`I couldn’t confirm your request for ${when(held)}. It may already have been received, and booking again sends a second request.`)
+    const text = notes.join(' ')
+    if (conflict.textContent !== text) conflict.textContent = text
+    conflict.hidden = !text || ['loading', 'unconfirmed', 'pending', 'confirmed'].includes(stage)
+  }
 
   function draw(stage: keyof typeof labels, focus = false) {
     calendar.dataset.stage = stage
@@ -69,12 +98,13 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
     required(slots, '.time-picker').hidden = stage !== 'time'
     request.hidden = stage !== 'details'
     receipt.hidden = !['review', 'pending', 'confirmed'].includes(stage)
-    if (stage === 'loading' || stage === 'empty' || stage === 'error') {
+    announce(stage)
+    if (stage === 'loading' || stage === 'empty' || stage === 'error' || stage === 'unconfirmed') {
       const [heading, hint] = information[stage]
       required(info, 'h2').textContent = heading
-      required(info, 'p').textContent = hint
+      required(info, 'p').textContent = stage === 'unconfirmed' && held ? heldHint(held) : hint
       required(info, '.actions').hidden = stage === 'loading'
-      retry.textContent = stage === 'empty' ? 'Check again' : 'Try again'
+      retry.textContent = stage === 'unconfirmed' ? 'Choose a time anyway' : stage === 'empty' ? 'Check again' : 'Try again'
     } else {
       step = stage
       const current = ['date', 'time', 'details', 'review', 'finish'].indexOf(
@@ -95,6 +125,13 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
     else required(slots, stage === 'date' ? '.day-picker h2' : '.time-picker h2').focus()
   }
 
+  function heldHint(request: BookingSlotItem) {
+    const open = schedule[request.date]?.some(item => item.id === request.id)
+    return `I couldn’t confirm your request for ${when(request)}. ` + (open
+      ? 'That time still shows as open, so it may not have arrived. You can request it again.'
+      : 'It may already have been received. Check with me before you book another time.')
+  }
+
   function options() {
     days.replaceChildren(...Object.keys(schedule).map((key, i) => {
       const button = option(dateLabel(key, 'weekday'), dateLabel(key, 'day'), day === key)
@@ -111,9 +148,10 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
     required(slots, '.selection').textContent = slot ? when(slot) : ''
   }
 
-  function lostTime() {
-    conflict.textContent = 'That time is no longer available. Choose another time. Your details are still here.'
-    conflict.hidden = false
+  function lostTime(taken: BookingSlotItem | null) {
+    // The visitor's own unconfirmed request may be what took this slot.
+    if (held && held.id === taken?.id) warn = true
+    else lost = true
     review.hide()
     day = ''
     slot = null
@@ -122,16 +160,17 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
 
   function reconcile(map: BookingAvailability, focus = false) {
     clearTimeout(timer)
-    const result = reconcileAvailability(map, slot)
+    const selected = slot
+    const result = reconcileAvailability(map, selected)
     schedule = result.days
     slot = result.retained
-    if (result.conflict) lostTime()
+    if (result.conflict) lostTime(selected)
     if (!schedule[day]) {
       day = ''
       step = 'date'
     }
     options()
-    draw(Object.keys(schedule).length ? step : 'empty',
+    draw(warn && !slot ? 'unconfirmed' : Object.keys(schedule).length ? step : 'empty',
       focus || (result.conflict && calendar.contains(document.activeElement)))
     if (Number.isFinite(result.expires)) {
       const delay = Math.min(2_147_483_647, Math.max(0, result.expires - Date.now()))
@@ -149,9 +188,15 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
   async function refresh(focus = false, finalCheck = false) {
     cancelRead()
     if (!active || signal.aborted || document.hidden || sending ||
-        step === 'pending' || step === 'confirmed') return false
+        step === 'pending' || step === 'confirmed') return 'stopped'
     const controller = read = new AbortController()
-    draw('loading')
+    // Half-filled details stay on screen, with their focus, while the calendar updates.
+    const quiet = Boolean(slot) && (step === 'details' || step === 'review')
+    if (!quiet) {
+      focus ||= calendar.contains(document.activeElement)
+      draw('loading')
+    }
+    let outcome: 'open' | 'lost' | 'failed'
     try {
       const response = await fetch('/api/bookings/available?days=21', {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
@@ -159,25 +204,28 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
       })
       const result = await response.json()
       if (!response.ok || !result?.success || !result.data) throw new Error('Calendar unavailable')
-      if (read !== controller) return false
-      const retained = reconcile(result.data, focus)
-      if (!finalCheck && step === 'review') review.activate(true)
-      return retained
+      if (read !== controller) return 'stopped'
+      outcome = reconcile(result.data, focus) ? 'open' : 'lost'
     } catch {
-      if (read === controller) draw('error', focus)
-      return false
+      if (read !== controller) return 'stopped'
+      outcome = 'failed'
+      // A quiet failure can wait: the time is checked again before anything is sent.
+      if (!quiet) draw('error', focus)
+      else if (!reconcile(schedule)) outcome = 'lost'
     } finally {
       if (read === controller) read = undefined
     }
+    if (!finalCheck && step === 'review') review.activate(true)
+    return outcome
   }
 
   slots.addEventListener('click', event => {
     const button = event.target instanceof Element && event.target.closest('button')
-    if (!button || read) return
+    if (!button) return
     if ('day' in button.dataset && schedule[button.value]) {
       if (day !== button.value) slot = null
       day = button.value
-      conflict.hidden = true
+      lost = false
       step = 'time'
       reconcile(schedule, true)
     } else if ('hour' in button.dataset) {
@@ -187,12 +235,12 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
   }, { signal })
   slots.addEventListener('submit', event => {
     event.preventDefault()
-    if (!read && slot && reconcile(schedule)) draw('details', true)
+    if (slot && reconcile(schedule)) draw('details', true)
   }, { signal })
   required(request, '[data-return]').addEventListener('click', () => draw('time', true), { signal })
   request.addEventListener('submit', event => {
     event.preventDefault()
-    if (read || request.hidden || !slot || !review.validate() || !reconcile(schedule)) return
+    if (request.hidden || !slot || !review.validate() || !reconcile(schedule)) return
     draw('review')
     review.show(when(slot))
   }, { signal })
@@ -202,34 +250,47 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
     draw('details', true)
   }, { signal })
   review.confirm.addEventListener('click', async () => {
-    if (!slot || sending || read) return
+    if (!slot || sending) return
     const challenge = review.begin()
     if (!challenge) return
     // Recheck the selected slot before sending. Only Admin can claim it atomically.
-    if (!await refresh(false, true) || !slot || !active || signal.aborted) {
+    const check = await refresh(false, true)
+    if (signal.aborted) return
+    if (check === 'failed') {
+      review.fail('I couldn’t check that this time is still open, so nothing was sent. Please try again.')
+      return
+    }
+    if (check !== 'open' || !slot || !active) {
       review.end()
       return
     }
+    const earlier = held
+    // Recorded before sending, so a reload or a closed connection cannot lose it.
+    hold(slot)
     sending = true
     clearTimeout(timer)
     indicate('Sending')
     const { status, body } = await send<BookingResult>('booking', { ...challenge.data, slotId: slot.id }, challenge.turnstileToken, signal)
     sending = false
     if (signal.aborted) return
+    if (!isUnconfirmed(status, body?.success === false ? body.error.code : undefined)) hold(earlier)
     if (status === 409 || status === 404) {
       review.end()
-      lostTime()
+      lostTime(slot)
       playSound('alert')
       await refresh(true)
       return
     }
     const result = body?.success && body.data
     if (status !== 200 || !result || !result.id || !['PENDING', 'CONFIRMED'].includes(result.status)) {
-      indicate('Check request')
-      review.reject(status, body)
-      reconcile(schedule)
+      review.end()
+      if (reconcile(schedule)) {
+        indicate('Check request')
+        review.reject(status, body)
+      }
       return
     }
+    hold(null)
     const pending = result.status === 'PENDING'
     const time = when({
       id: slot.id, date: result.date, startTime: result.time,
@@ -247,7 +308,11 @@ export function mountBooking(panel: HTMLElement, signal: AbortSignal, indicate: 
     review.hide()
     void refresh(true)
   }, { signal })
-  retry.addEventListener('click', () => void refresh(true), { signal })
+  retry.addEventListener('click', () => {
+    if (calendar.dataset.stage !== 'unconfirmed') return void refresh(true)
+    warn = false
+    reconcile(schedule, true)
+  }, { signal })
   signal.addEventListener('abort', cancelRead, { once: true })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelRead()
